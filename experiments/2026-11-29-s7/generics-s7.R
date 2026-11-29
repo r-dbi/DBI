@@ -4,7 +4,7 @@
 # - `viaimport` uses `import(DBI)` and `setMethod()`, as RSQLite and duckdb do;
 # - `vias7` registers its methods with `S7::method<-` and `S7_on_load()`.
 # Run as: R_LIBS=$WORK/lib/s7gen Rscript generics-s7.R
-work <- Sys.getenv("WORK", file.path(Sys.getenv("TMPDIR", "/tmp"), "s7-795"))
+work <- Sys.getenv("WORK", file.path(if (nzchar(Sys.getenv("TMPDIR"))) Sys.getenv("TMPDIR") else "/tmp", "s7-795"))
 lib <- file.path(work, "lib", "generics-s7")
 unlink(lib, recursive = TRUE)
 dir.create(lib, recursive = TRUE)

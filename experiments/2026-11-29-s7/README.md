@@ -99,7 +99,8 @@ The scripts, each run against these libraries:
 - Whether a backend's connection has `.dbi` depends on the DBI version the backend was installed against
   ([`output/probe-backend.txt`](output/probe-backend.txt)).
   This holds for an S4 slot (`pr794`) and for an S7 property (`s7`) alike.
-  Installed against `pr794` or `s7`, `con@.dbi` is `list()` with every variant except `s7gen`, where `dbConnect()` fails.
+  Installed against `pr794` or `s7`, `con@.dbi` is `list()` when loaded with `pr794` or `s7`;
+  loaded with `s7gen`, `dbConnect()` fails, and the backend cannot be installed against `s7gen` at all.
   Installed against `main` or `s7-nodbi`, `con@.dbi` fails with "no slot of name", and `attr(con, ".dbi")` is `NULL`.
   The RSQLite and duckdb binaries behave as the latter.
 - S7 subclasses cache their parent too ([`output/s7-subclass-cache.txt`](output/s7-subclass-cache.txt)).
