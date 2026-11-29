@@ -130,6 +130,7 @@ Other DBIResult generics:
 Other DBIResultArrow generics:
 \code{\link{DBIResultArrow-class}},
 \code{\link[=dbBind]{dbBind()}},
+\code{\link[=dbClearArrowChunk]{dbClearArrowChunk()}},
 \code{\link[=dbFetchArrow]{dbFetchArrow()}},
 \code{\link[=dbFetchArrowChunk]{dbFetchArrowChunk()}},
 \code{\link[=dbHasCompleted]{dbHasCompleted()}},
@@ -137,6 +138,7 @@ Other DBIResultArrow generics:
 
 Other data retrieval generics:
 \code{\link[=dbBind]{dbBind()}},
+\code{\link[=dbClearArrowChunk]{dbClearArrowChunk()}},
 \code{\link[=dbFetch]{dbFetch()}},
 \code{\link[=dbFetchArrow]{dbFetchArrow()}},
 \code{\link[=dbFetchArrowChunk]{dbFetchArrowChunk()}},

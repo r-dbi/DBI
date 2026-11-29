@@ -19,6 +19,7 @@
 #' @param res An object inheriting from [DBI::DBIResultArrow][DBIResultArrow-class], created by [dbSendQueryArrow()].
 #' @param ... Other arguments passed on to methods.
 #' @seealso Close the result set with [dbClearResult()] as soon as you finish retrieving the records you want.
+#'   Release a chunk early with [dbClearArrowChunk()] when memory is tight.
 #' @family DBIResultArrow generics
 #' @family data retrieval generics
 #' @export

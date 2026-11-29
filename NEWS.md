@@ -1,4 +1,23 @@
-<!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
+# DBI 1.3.0.9018 (2026-11-29)
+
+## Chore
+
+- Auto-update from GitHub Actions (#789).
+
+## Continuous integration
+
+- Sync the workflows with cynkra/cynkratemplate (#788).
+
+- Add the release workflows from krlmlr/r-release-actions (#785).
+
+## Documentation
+
+- State the goals and non-goals (#752).
+
+- Autolink the driver generators in the README (#761).
+
+- Name the real driver generators, qualified with their packages (#760).
+
 
 # DBI 1.3.0.9017 (2026-11-28)
 
