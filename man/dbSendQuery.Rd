@@ -39,6 +39,14 @@ some drivers may choose to leave the output on the server and transfer them piec
 others may transfer all the data to the client -- but not necessarily to the memory that R manages.
 See individual drivers' \code{dbSendQuery()} documentation for details.
 }
+\section{State kept by DBI}{
+
+The \code{dbSendQuery()} generic keeps its \code{conn} argument as \code{conn}
+in the \code{.dbi} slot of the returned result, a named list.
+Read the slot with \code{attr(res, ".dbi", exact = TRUE)}, not \code{res@.dbi},
+see \link[=DBIResult-class]{DBIResult}.
+}
+
 \section{The data retrieval flow}{
 
 

@@ -31,11 +31,13 @@ Use \code{\link[=dbCanConnect]{dbCanConnect()}} to check if a connection can be 
 
 \Sexpr[results=rd,stage=render]{DBI:::methods_as_rd("dbConnect")}
 }
-\section{DBI-level arguments}{
+\section{State kept by DBI}{
 
-The \code{dbConnect()} generic keeps the arguments in \code{...}
-that DBI itself needs, if any,
+The \code{dbConnect()} generic keeps its \code{drv} argument as \code{drv}
 in the \code{.dbi} slot of the returned connection, a named list.
+For a \link[=DBIConnector-class]{DBIConnector}, this is the connector, not the driver it wraps.
+The generic also keeps the arguments in \code{...}
+that DBI itself needs, if any, under their own names.
 Other arguments are neither evaluated nor kept.
 All arguments are still passed on to the method.
 Read the slot with \code{attr(con, ".dbi", exact = TRUE)}, not \code{con@.dbi},

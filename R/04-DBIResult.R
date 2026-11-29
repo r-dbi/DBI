@@ -12,12 +12,25 @@ NULL
 #'
 #' The default show method displays a summary of the query using other DBI generics.
 #'
+#' The `.dbi` slot, a named list, is reserved for DBI.
+#' [dbSendQuery()] or [dbSendStatement()] keeps the connection there as `conn`.
+#' Backends must not write to it.
+#' Read it with `attr(res, ".dbi", exact = TRUE)`, not `res@.dbi`:
+#' objects from a backend installed against an older version of DBI,
+#' or deserialized from one, lack the slot,
+#' and `attr()` returns `NULL` for them.
+#'
 #' @name DBIResult-class
 #' @docType class
 #' @family DBI classes
 #' @family DBIResult generics
 #' @export
-setClass("DBIResult", contains = c("DBIObject", "VIRTUAL"))
+setClass(
+  "DBIResult",
+  slots = c(.dbi = "list"),
+  prototype = prototype(.dbi = list()),
+  contains = c("DBIObject", "VIRTUAL")
+)
 
 show_result <- function(object) {
   cat("<", is(object)[1], ">\n", sep = "")

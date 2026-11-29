@@ -16,6 +16,17 @@ for returning data as an Arrow object.
 Individual drivers are free to allow single or multiple active results per connection.
 
 The default show method displays a summary of the query using other DBI generics.
+
+The \code{.dbi} slot, a named list, is reserved for DBI.
+\code{\link[=dbSendQueryArrow]{dbSendQueryArrow()}} keeps the connection there as \code{conn}.
+Backends must not write to it.
+Read it with \code{attr(res, ".dbi", exact = TRUE)}, not \code{res@.dbi}:
+objects from a backend installed against an older version of DBI,
+or deserialized from one, lack the slot,
+and \code{attr()} returns \code{NULL} for them.
+
+The default method of \code{\link[=dbSendQueryArrow]{dbSendQueryArrow()}} wraps a \link[=DBIResult-class]{DBIResult} object,
+and both keep the connection.
 }
 
 \seealso{

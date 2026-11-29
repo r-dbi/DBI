@@ -1,0 +1,91 @@
+# State that DBI keeps in the `.dbi` slot
+# of the DBIConnection, DBIResult and DBIResultArrow classes:
+# the driver in each connection, the connection in each result,
+# and the DBI-level arguments to dbConnect().
+# The slot is accessed with attr() and never with `@`,
+# because objects created by a backend that was installed
+# against an older version of DBI, or deserialized from it,
+# lack the slot.
+
+# The names of the arguments to dbConnect() that DBI itself needs.
+# Future DBI-level settings, such as lazy Arrow fetching (#783),
+# are added here.
+# Only these arguments are evaluated and kept, all others are left alone.
+dbi_connect_arg_names <- function() {
+  character()
+}
+
+# Called by the dbConnect() generic with its `...`.
+# Returns the DBI-level arguments as a named list.
+# Must never fail.
+dbi_connect_args <- function(...) {
+  tryCatch(
+    {
+      # Names only, without forcing any argument
+      dots_names <- ...names()
+      idx <- which(dots_names %in% dbi_connect_arg_names())
+
+      captured <- list()
+      for (i in idx) {
+        # Forces only the i-th argument
+        value <- tryCatch(list(...elt(i)), error = function(e) NULL)
+        if (!is.null(value)) {
+          captured[dots_names[[i]]] <- value
+        }
+      }
+      captured
+    },
+    error = function(e) list()
+  )
+}
+
+# Called by the generics that create connections and results
+# after the method has returned.
+# Merges the named list `values` into the `.dbi` slot of `obj`.
+# Must never fail and must always return `obj`.
+set_dbi_state <- function(obj, values) {
+  tryCatch(
+    {
+      if (!is_dbi_state_object(obj) || length(values) == 0L) {
+        return(obj)
+      }
+
+      state <- attr(obj, ".dbi", exact = TRUE)
+      if (!is.list(state)) {
+        state <- list()
+      }
+      # `[<-` keeps NULL values and does not merge nested lists
+      state[names(values)] <- values
+      attr(obj, ".dbi") <- state
+      obj
+    },
+    error = function(e) obj
+  )
+}
+
+is_dbi_state_object <- function(obj) {
+  isS4(obj) &&
+    (is(obj, "DBIConnection") ||
+      is(obj, "DBIResult") ||
+      is(obj, "DBIResultArrow"))
+}
+
+# Reads a value kept by DBI for use in DBI's own methods.
+dbi_setting <- function(obj, name, default = NULL) {
+  state <- attr(obj, ".dbi", exact = TRUE)
+  if (!is.list(state) || !(name %in% names(state))) {
+    return(default)
+  }
+  state[[name]]
+}
+
+# The `drv` argument to the dbConnect() call that created the connection,
+# or NULL
+dbi_driver <- function(con) {
+  dbi_setting(con, "drv")
+}
+
+# The connection that created the result, or NULL
+dbi_connection <- function(res) {
+  dbi_setting(res, "conn")
+}
