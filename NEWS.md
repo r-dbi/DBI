@@ -1,5 +1,3 @@
-<!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
-
 # DBI 1.3.0.9018 (2026-11-29)
 
 ## Chore

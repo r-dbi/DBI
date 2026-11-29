@@ -4886,6 +4886,17 @@ See the "Specification" and "Value" sections for details on their usage.
 </p>
 <p>The <code>param</code> argument allows passing query parameters, see <code>dbBind()</code> for details.
 </p>
+<h3>Specification</h3>
+<p>The object returned by <code>dbGetQueryArrow()</code> can also be passed to <code>nanoarrow::as_nanoarrow_array_stream()</code>
+to create a nanoarrow array stream object that can be used to read the result set in batches.
+The chunk size is implementation-specific.
+The schema of the result is available before any batch is consumed:
+<code>nanoarrow::infer_nanoarrow_schema()</code> applied to the object returned by <code>dbGetQueryArrow()</code>
+gives a struct schema with one child per column, named like the columns.
+Inspecting the schema does not consume the stream.
+The schema is complete even if the result has zero rows:
+it has as many children as the result has columns, named like the columns.
+</p>
 <h3>Specification for the <code>immediate</code> argument</h3>
 <p>The <code>immediate</code> argument supports distinguishing between "direct"
 and "prepared" APIs offered by many database drivers.

@@ -27,6 +27,7 @@
 #' @inherit DBItest::spec_arrow_get_query_arrow return
 #' @inheritSection DBItest::spec_arrow_get_query_arrow Failure modes
 #' @inheritSection DBItest::spec_arrow_get_query_arrow Additional arguments
+#' @inheritSection DBItest::spec_arrow_get_query_arrow Specification
 #' @inheritSection DBItest::spec_arrow_get_query_arrow Specification for the `immediate` argument
 #'
 #' @section Implementation notes:
