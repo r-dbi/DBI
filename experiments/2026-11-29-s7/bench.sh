@@ -3,7 +3,7 @@
 # Requires build-dbi.R (main, s7) and build-rsqlite.sh to have run.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-WORK=${WORK:-/tmp/claude-0/s7-795}
+WORK=${WORK:-${TMPDIR:-/tmp}/s7-795}
 L=$WORK/lib
 for round in 1 2 3; do
   echo "# round $round"

@@ -10,7 +10,7 @@
 #   as DBI backends write `contains = "DBIConnection"`.
 # Each is installed against base7 1.0, then run with base7 2.0, then reinstalled against 2.0.
 # Run as: Rscript s7-subclass-cache.R
-work <- Sys.getenv("WORK", "/tmp/claude-0/s7-795")
+work <- Sys.getenv("WORK", file.path(Sys.getenv("TMPDIR", "/tmp"), "s7-795"))
 lib <- file.path(work, "lib", "s7-subclass-cache")
 unlink(lib, recursive = TRUE)
 dir.create(lib, recursive = TRUE)

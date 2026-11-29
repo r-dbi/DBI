@@ -11,7 +11,7 @@ args <- commandArgs(TRUE)
 src <- normalizePath(args[[1]])
 variant <- args[[2]]
 name <- if (length(args) >= 3) args[[3]] else variant
-work <- Sys.getenv("WORK", "/tmp/claude-0/s7-795")
+work <- Sys.getenv("WORK", file.path(Sys.getenv("TMPDIR", "/tmp"), "s7-795"))
 
 dir <- file.path(work, "src", name)
 unlink(dir, recursive = TRUE)

@@ -99,7 +99,7 @@ The scripts, each run against these libraries:
 - Whether a backend's connection has `.dbi` depends on the DBI version the backend was installed against
   ([`output/probe-backend.txt`](output/probe-backend.txt)).
   This holds for an S4 slot (`pr794`) and for an S7 property (`s7`) alike.
-  Installed against `pr794` or `s7`, `con@.dbi` is `list()` with every variant.
+  Installed against `pr794` or `s7`, `con@.dbi` is `list()` with every variant except `s7gen`, where `dbConnect()` fails.
   Installed against `main` or `s7-nodbi`, `con@.dbi` fails with "no slot of name", and `attr(con, ".dbi")` is `NULL`.
   The RSQLite and duckdb binaries behave as the latter.
 - S7 subclasses cache their parent too ([`output/s7-subclass-cache.txt`](output/s7-subclass-cache.txt)).
@@ -111,7 +111,8 @@ The scripts, each run against these libraries:
   "Can't extend S7 class <base7::Base> with S4 because property d has a custom getter or setter".
   With a plain `contains = "base7::Base"`, as DBI backends write it, the class installs.
   The property then becomes an ordinary slot holding `character(0)`, without the getter.
-- `@` on an S4 object is R's slot access, so the `attr()` workaround of #794 stays necessary under S7.
+- Because a new slot or property reaches only backends installed against the new DBI, as shown above,
+  the `attr()` workaround of #794 stays necessary under S7.
 
 ### Costs
 
@@ -128,7 +129,8 @@ The scripts, each run against these libraries:
 - CRAN listed 287 packages that depend on, import or link to DBI, and 151 that suggest it, on 2026-11-29.
   With `s7`, none of them has to change or be reinstalled for the cases tested here.
   Any S7 generic would need every backend that defines a method for it to change its source and be reinstalled.
-  The backends that are not updated fail to load.
+  Of the backends tested without such an update, the RSQLite binary fails to load,
+  and the minimal backend loads with a warning but `dbConnect()` finds no method.
 
 ## Conclusion
 
@@ -137,7 +139,8 @@ The installed RSQLite and duckdb binaries and a minimal S4 backend keep working 
 That move gains nothing for #794, because S4 backends see the classes as S4 classes.
 A new property reaches only backends reinstalled against the new DBI, as a slot does, and dynamic properties do not reach S4 subclasses.
 S7 itself caches parent classes in subclasses, so even a backend rewritten in S7 would need reinstalling to see a new property.
-Moving the generics to S7 breaks every installed backend that defines methods for them.
+Moving the generics to S7 breaks the installed RSQLite binary and the minimal backend installed against `main`.
+The duckdb binary was not reached with that variant, because the script stops after RSQLite fails to load.
 It also makes dispatch on S4 objects more than 100 times slower.
 The `attr(x, ".dbi")` approach of #794 is needed with S7 as it is with S4.
 
@@ -151,10 +154,13 @@ The `attr(x, ".dbi")` approach of #794 is needed with S7 as it is with S4.
 ## Replicating
 
 ```sh
+git -C <DBI checkout> fetch origin claude/dbconnect-args-slot
 git -C <DBI checkout> worktree add /tmp/dbi-794 a8b440e
 experiments/2026-11-29-s7/run-all.sh <DBI checkout> /tmp/dbi-794
 ```
 
-`run-all.sh` keeps libraries, sources and logs in `$WORK`, by default `/tmp/claude-0/s7-795`.
+`run-all.sh` keeps libraries, sources and logs in `$WORK`, by default `${TMPDIR:-/tmp}/s7-795`.
+It expects the RSQLite 3.53.3 and duckdb 2.0.1 binaries, DBItest, testthat and roxygen2 to be installed already;
+newer binaries can change the results.
 It installs S7, bench and cpp11 into the default library if missing, and downloads the RSQLite 3.54.1 source tarball from CRAN.
 It takes about 30 minutes.

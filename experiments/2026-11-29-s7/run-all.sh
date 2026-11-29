@@ -6,7 +6,7 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 dbi=$(cd "$1" && pwd)
 pr794=$(cd "$2" && pwd)
-export WORK=${WORK:-/tmp/claude-0/s7-795}
+export WORK=${WORK:-${TMPDIR:-/tmp}/s7-795}
 out=$WORK/out
 mkdir -p "$out"
 cd "$WORK"

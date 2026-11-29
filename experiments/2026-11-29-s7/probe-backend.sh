@@ -4,7 +4,7 @@
 # Requires the DBI variants built by build-dbi.R under $WORK/lib/.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
-WORK=${WORK:-/tmp/claude-0/s7-795}
+WORK=${WORK:-${TMPDIR:-/tmp}/s7-795}
 out=$WORK/out
 mkdir -p "$out" "$WORK/check"
 variants="main pr794 s7-nodbi s7 s7gen"

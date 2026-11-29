@@ -2,7 +2,7 @@
 # Installs RSQLite 3.54.1 from the CRAN source tarball against the DBI variants main and s7,
 # into $WORK/lib/rsqlite-<variant>.
 set -eu
-WORK=${WORK:-/tmp/claude-0/s7-795}
+WORK=${WORK:-${TMPDIR:-/tmp}/s7-795}
 mkdir -p "$WORK/dl"
 cd "$WORK/dl"
 # The source tarball from CRAN itself:
