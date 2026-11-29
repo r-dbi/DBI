@@ -907,7 +907,9 @@ See also `vignette("dbi-advanced")` for a walkthrough.
     `dbBind()`. This is required only if the query contains placeholders
     such as `⁠?⁠` or `⁠\$1⁠`, depending on the database backend.
 
-3.  Use `dbFetchArrow()` to get a data stream.
+3.  Use `dbFetchArrow()` to get a data stream, or `dbFetchArrowChunk()`
+    to get the next chunk. Optionally, release a chunk early with
+    `dbClearArrowChunk()`.
 
 4.  Repeat the last two steps as necessary.
 
@@ -3852,7 +3854,9 @@ See also `vignette("dbi-advanced")` for a walkthrough.
     `dbBind()`. This is required only if the query contains placeholders
     such as `⁠?⁠` or `⁠\$1⁠`, depending on the database backend.
 
-3.  Use `dbFetchArrow()` to get a data stream.
+3.  Use `dbFetchArrow()` to get a data stream, or `dbFetchArrowChunk()`
+    to get the next chunk. Optionally, release a chunk early with
+    `dbClearArrowChunk()`.
 
 4.  Repeat the last two steps as necessary.
 
@@ -3933,7 +3937,9 @@ See also `vignette("dbi-advanced")` for a walkthrough.
     `dbBind()`. This is required only if the query contains placeholders
     such as `⁠?⁠` or `⁠\$1⁠`, depending on the database backend.
 
-3.  Use `dbFetchArrow()` to get a data stream.
+3.  Use `dbFetchArrow()` to get a data stream, or `dbFetchArrowChunk()`
+    to get the next chunk. Optionally, release a chunk early with
+    `dbClearArrowChunk()`.
 
 4.  Repeat the last two steps as necessary.
 
@@ -4024,7 +4030,9 @@ See also `vignette("dbi-advanced")` for a walkthrough.
     `dbBind()`. This is required only if the query contains placeholders
     such as `⁠?⁠` or `⁠\$1⁠`, depending on the database backend.
 
-3.  Use `dbFetchArrow()` to get a data stream.
+3.  Use `dbFetchArrow()` to get a data stream, or `dbFetchArrowChunk()`
+    to get the next chunk. Optionally, release a chunk early with
+    `dbClearArrowChunk()`.
 
 4.  Repeat the last two steps as necessary.
 
