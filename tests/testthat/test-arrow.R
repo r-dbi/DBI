@@ -84,6 +84,7 @@ test_that("dbClearArrowChunk() default method is a harmless no-op", {
 
   expect_invisible(out <- dbClearArrowChunk(res, chunk))
   expect_true(out)
+  expect_error(dbClearArrowChunk(res), "`chunk` is missing")
   # Clearing twice is harmless
   expect_true(dbClearArrowChunk(res, chunk))
   # The result set remains valid

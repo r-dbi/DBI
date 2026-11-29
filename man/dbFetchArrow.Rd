@@ -41,7 +41,9 @@ See also \code{vignette("dbi-advanced")} for a walkthrough.
 \item Optionally, bind query parameters with \code{\link[=dbBindArrow]{dbBindArrow()}} or \code{\link[=dbBind]{dbBind()}}.
 This is required only if the query contains placeholders
 such as \verb{?} or \verb{$1}, depending on the database backend.
-\item Use \code{\link[=dbFetchArrow]{dbFetchArrow()}} to get a data stream.
+\item Use \code{\link[=dbFetchArrow]{dbFetchArrow()}} to get a data stream,
+or \code{\link[=dbFetchArrowChunk]{dbFetchArrowChunk()}} to get the next chunk.
+Optionally, release a chunk early with \code{\link[=dbClearArrowChunk]{dbClearArrowChunk()}}.
 \item Repeat the last two steps as necessary.
 \item Use \code{\link[=dbClearResult]{dbClearResult()}} to clean up the result set object.
 This step is mandatory even if no rows have been fetched
