@@ -25,7 +25,7 @@ attr(,"package")
 attr(,"package")
 [1] "minibackend"
 > names(attributes(res))
-[1] "conn"      "statement" "state"     "class"    
+[1] "conn"      "statement" "state"     "class"
 > dbClearResult(res)
 (invisible, no error)
 
@@ -37,14 +37,14 @@ attr(,"package")
 [1] "RSQLite"
 > names(attributes(con))
  [1] "ptr"                 "dbname"              "loadable.extensions"
- [4] "flags"               "vfs"                 "ref"                
- [7] "bigint"              "extended_types"      "check_utf8"         
-[10] "class"              
+ [4] "flags"               "vfs"                 "ref"
+ [7] "bigint"              "extended_types"      "check_utf8"
+[10] "class"
 > class(res <- dbSendQuery(con, "SELECT 1 AS x"))
 [1] "SQLiteResult"
 attr(,"package")
 [1] "RSQLite"
 > names(attributes(res))
-[1] "sql"    "ptr"    "conn"   "bigint" "class" 
+[1] "sql"    "ptr"    "conn"   "bigint" "class"
 > dbClearResult(res)
 (invisible, no error)

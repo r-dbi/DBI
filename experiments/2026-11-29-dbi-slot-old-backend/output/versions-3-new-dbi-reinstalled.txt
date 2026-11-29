@@ -3,28 +3,28 @@
 > packageVersion("methods")
 [1] ‘4.5.3’
 > .libPaths()
-[1] "<lib>"           
-[2] "<R library>"
-[3] "<R home>/library"             
+[1] "<lib>"
+[2] "<user library>"
+[3] "<R home>/library"
 
 DBI 1.3.0.9018
   library: <lib>/DBI
-  built: R 4.5.3; ; 2026-11-29 18:36:04 UTC; unix
+  built: R 4.5.3; ; 2026-11-29 18:47:46 UTC; unix
   installed from: source at git e8769ad
-  packaged: 2026-11-29 18:36:03 UTC
+  packaged: 2026-11-29 18:47:45 UTC
 
 minibackend 0.0.1
   library: <lib>/minibackend
-  built: R 4.5.3; ; 2026-11-29 18:36:08 UTC; unix
+  built: R 4.5.3; ; 2026-11-29 18:47:51 UTC; unix
   installed from: source
 
 minicopy 0.0.1
   library: <lib>/minicopy
-  built: R 4.5.3; ; 2026-11-29 18:35:56 UTC; unix
+  built: R 4.5.3; ; 2026-11-29 18:47:37 UTC; unix
   installed from: source
 
 RSQLite 3.54.1
   library: <lib>/RSQLite
-  built: R 4.5.3; x86_64-pc-linux-gnu; 2026-11-29 18:36:12 UTC; unix
+  built: R 4.5.3; x86_64-pc-linux-gnu; 2026-11-29 18:47:55 UTC; unix
   installed from: source, Repository field: CRAN
   packaged: 2026-11-28 00:04:45 UTC

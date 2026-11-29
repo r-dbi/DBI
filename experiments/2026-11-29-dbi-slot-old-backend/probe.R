@@ -85,6 +85,7 @@ for (pkg in names(backends)) {
   p(lapply(attr(con, ".dbi", exact = TRUE), class))
   p(lapply(con@.dbi, class))
   p(lapply(slot(con, ".dbi"), class))
+  p(identical(con@.dbi, list()))
   p(validObject(con))
   p(validObject(con, complete = TRUE))
   p(is(con, "DBIConnection"))
@@ -119,6 +120,7 @@ for (pkg in names(backends)) {
   p(names(attr(res, ".dbi", exact = TRUE)))
   p(identical(attr(res, ".dbi", exact = TRUE)$conn, con))
   p(names(res@.dbi))
+  p(identical(res@.dbi, list()))
   p(validObject(res, complete = TRUE))
   p(dbFetch(res))
   p(dbClearResult(res))
@@ -144,7 +146,7 @@ for (pkg in names(backends)) {
   p(dbFetch(old_res))
 }
 
-section("minicopy: a package that imports no class from DBI")
+section("minicopy: a package that does not import DBI's class metadata")
 p(names(getClass("DBIConnection")@slots))
 p(names(get(".__C__DBIConnection", envir = asNamespace("DBI"))@slots))
 p(loadNamespace("minicopy"))
@@ -162,3 +164,11 @@ p(names(attributes(new("CopyConnection", name = "copy"))))
 p(slotNames("MiniConnection"))
 p(names(attributes(new("MiniConnection", name = "direct", state = new.env()))))
 p(is(new("CopyConnection", name = "copy"), "DBIConnection"))
+p(setClass(
+  "LaterConnection",
+  contains = "DBIConnection",
+  slots = c(name = "character"),
+  where = globalenv()
+))
+p(slotNames("LaterConnection"))
+p(names(attributes(new("LaterConnection", name = "later"))))

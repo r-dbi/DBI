@@ -24,17 +24,21 @@ export R_LIBS
 R_USER_LIB=$(Rscript -e 'cat(path.expand(Sys.getenv("R_LIBS_USER")))')
 R_HOME_DIR=$(Rscript -e 'cat(R.home())')
 
-# Replaces the paths of this machine by placeholders.
+# Replaces the paths of this machine by placeholders, skipping empty ones,
+# and strips the trailing padding that R prints after paths, which depends on their length.
 redact() {
-  sed \
-    -e "s|$LIB|<lib>|g" \
-    -e "s|$WORK|<work>|g" \
-    -e "s|$CHECKOUT|<DBI checkout>|g" \
-    -e "s|$R_USER_LIB|<R library>|g" \
-    -e "s|$R_HOME_DIR|<R home>|g" \
-    -e "s|$HOME|~|g" \
+  set --
+  for pair in "$LIB=<lib>" "$WORK=<work>" "$CHECKOUT=<DBI checkout>" \
+    "$R_USER_LIB=<user library>" "$R_HOME_DIR=<R home>" "$HOME=~"; do
+    path=${pair%%=*}
+    if [ -n "$path" ]; then
+      set -- "$@" -e "s|$path|${pair#*=}|g"
+    fi
+  done
+  sed "$@" \
     -e "s|/tmp/Rtmp[A-Za-z0-9]*|<tempdir>|g" \
-    -e "s|<environment: 0x[0-9a-f]*>|<environment>|g"
+    -e "s|<environment: 0x[0-9a-f]*>|<environment>|g" \
+    -e "s|[[:space:]]*$||"
 }
 
 log() {

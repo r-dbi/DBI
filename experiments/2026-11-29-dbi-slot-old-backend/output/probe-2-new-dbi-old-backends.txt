@@ -32,17 +32,17 @@
 > identical(getClass("MiniConnection"), get(".__C__MiniConnection", envir = asNamespace("minibackend")))
 [1] TRUE
 > grep("^[.]__C__", ls(asNamespace("minibackend"), all.names = TRUE), value = TRUE)
-[1] ".__C__MiniConnection" ".__C__MiniDriver"     ".__C__MiniResult"    
+[1] ".__C__MiniConnection" ".__C__MiniDriver"     ".__C__MiniResult"
 > names(getClass("DBIConnection")@slots)
 [1] ".dbi"
 > names(getClass("MiniConnection")@contains)
-[1] "DBIConnection" "DBIObject"    
+[1] "DBIConnection" "DBIObject"
 > isVirtualClass("MiniConnection")
 [1] FALSE
 > isVirtualClass("DBIConnection")
 [1] TRUE
 > slotNames("MiniResult")
-[1] "conn"      "statement" "state"    
+[1] "conn"      "statement" "state"
 
 ## minibackend: connection from dbConnect()
 
@@ -55,7 +55,7 @@ attr(,"package")
 attr(,"package")
 [1] "minibackend"
 > names(attributes(con))
-[1] "name"  "state" "class" ".dbi" 
+[1] "name"  "state" "class" ".dbi"
 > lapply(attr(con, ".dbi", exact = TRUE), class)
 $drv
 [1] "MiniDriver"
@@ -74,6 +74,8 @@ $drv
 attr(,"package")
 [1] "minibackend"
 
+> identical(con@.dbi, list())
+[1] FALSE
 > validObject(con)
 [1] TRUE
 > validObject(con, complete = TRUE)
@@ -87,7 +89,7 @@ attr(,"package")
 > str(con, give.attr = FALSE)
 Formal class 'MiniConnection' [package "minibackend"] with 2 slots
   ..@ name : chr "mini"
-  ..@ state:<environment> 
+  ..@ state:<environment>
 (invisible, no error)
 
 ## minibackend: connection from new()
@@ -132,13 +134,15 @@ list()
 attr(,"package")
 [1] "minibackend"
 > names(attributes(res))
-[1] "conn"      "statement" "state"     "class"     ".dbi"     
+[1] "conn"      "statement" "state"     "class"     ".dbi"
 > names(attr(res, ".dbi", exact = TRUE))
 [1] "conn"
 > identical(attr(res, ".dbi", exact = TRUE)$conn, con)
 [1] TRUE
 > names(res@.dbi)
 [1] "conn"
+> identical(res@.dbi, list())
+[1] FALSE
 > validObject(res, complete = TRUE)
 [1] TRUE
 > dbFetch(res)
@@ -179,7 +183,7 @@ attr(,"package")
 attr(,"package")
 [1] "minibackend"
 > names(attributes(old_res))
-[1] "conn"      "statement" "state"     "class"    
+[1] "conn"      "statement" "state"     "class"
 > old_res@.dbi
 Error: no slot of name ".dbi" for this object of class "MiniResult"
 > dbFetch(old_res)
@@ -197,22 +201,22 @@ Error: no slot of name ".dbi" for this object of class "MiniResult"
 
 > slotNames("SQLiteConnection")
 [1] "ptr"                 "dbname"              "loadable.extensions"
-[4] "flags"               "vfs"                 "ref"                
-[7] "bigint"              "extended_types"      "check_utf8"         
+[4] "flags"               "vfs"                 "ref"
+[7] "bigint"              "extended_types"      "check_utf8"
 > names(getClass("SQLiteConnection")@slots)
 [1] "ptr"                 "dbname"              "loadable.extensions"
-[4] "flags"               "vfs"                 "ref"                
-[7] "bigint"              "extended_types"      "check_utf8"         
+[4] "flags"               "vfs"                 "ref"
+[7] "bigint"              "extended_types"      "check_utf8"
 > getClass("SQLiteConnection")@package
 [1] "RSQLite"
 > identical(getClass("SQLiteConnection"), get(".__C__SQLiteConnection", envir = asNamespace("RSQLite")))
 [1] TRUE
 > grep("^[.]__C__", ls(asNamespace("RSQLite"), all.names = TRUE), value = TRUE)
-[1] ".__C__SQLiteConnection" ".__C__SQLiteDriver"     ".__C__SQLiteResult"    
+[1] ".__C__SQLiteConnection" ".__C__SQLiteDriver"     ".__C__SQLiteResult"
 > names(getClass("DBIConnection")@slots)
 [1] ".dbi"
 > names(getClass("SQLiteConnection")@contains)
-[1] "DBIConnection" "DBIObject"    
+[1] "DBIConnection" "DBIObject"
 > isVirtualClass("SQLiteConnection")
 [1] FALSE
 > isVirtualClass("DBIConnection")
@@ -232,9 +236,9 @@ attr(,"package")
 [1] "RSQLite"
 > names(attributes(con))
  [1] "ptr"                 "dbname"              "loadable.extensions"
- [4] "flags"               "vfs"                 "ref"                
- [7] "bigint"              "extended_types"      "check_utf8"         
-[10] "class"               ".dbi"               
+ [4] "flags"               "vfs"                 "ref"
+ [7] "bigint"              "extended_types"      "check_utf8"
+[10] "class"               ".dbi"
 > lapply(attr(con, ".dbi", exact = TRUE), class)
 $drv
 [1] "SQLiteDriver"
@@ -253,6 +257,8 @@ $drv
 attr(,"package")
 [1] "RSQLite"
 
+> identical(con@.dbi, list())
+[1] FALSE
 > validObject(con)
 [1] TRUE
 > validObject(con, complete = TRUE)
@@ -265,12 +271,12 @@ attr(,"package")
 [1] FALSE
 > str(con, give.attr = FALSE)
 Formal class 'SQLiteConnection' [package "RSQLite"] with 9 slots
-  ..@ ptr                :<externalptr> 
+  ..@ ptr                :<externalptr>
   ..@ dbname             : chr ":memory:"
   ..@ loadable.extensions: logi TRUE
   ..@ flags              : int 70
   ..@ vfs                : chr ""
-  ..@ ref                :<environment> 
+  ..@ ref                :<environment>
   ..@ bigint             : chr "integer64"
   ..@ extended_types     : logi FALSE
   ..@ check_utf8         : logi FALSE
@@ -284,9 +290,9 @@ attr(,"package")
 [1] "RSQLite"
 > names(attributes(direct))
  [1] "ptr"                 "dbname"              "loadable.extensions"
- [4] "flags"               "vfs"                 "ref"                
- [7] "bigint"              "extended_types"      "check_utf8"         
-[10] "class"              
+ [4] "flags"               "vfs"                 "ref"
+ [7] "bigint"              "extended_types"      "check_utf8"
+[10] "class"
 > attr(direct, ".dbi", exact = TRUE)
 NULL
 > direct@.dbi
@@ -321,13 +327,15 @@ list()
 attr(,"package")
 [1] "RSQLite"
 > names(attributes(res))
-[1] "sql"    "ptr"    "conn"   "bigint" "class"  ".dbi"  
+[1] "sql"    "ptr"    "conn"   "bigint" "class"  ".dbi"
 > names(attr(res, ".dbi", exact = TRUE))
 [1] "conn"
 > identical(attr(res, ".dbi", exact = TRUE)$conn, con)
 [1] TRUE
 > names(res@.dbi)
 [1] "conn"
+> identical(res@.dbi, list())
+[1] FALSE
 > validObject(res, complete = TRUE)
 [1] TRUE
 > dbFetch(res)
@@ -346,9 +354,9 @@ attr(,"package")
 [1] "RSQLite"
 > names(attributes(old_con))
  [1] "ptr"                 "dbname"              "loadable.extensions"
- [4] "flags"               "vfs"                 "ref"                
- [7] "bigint"              "extended_types"      "check_utf8"         
-[10] "class"              
+ [4] "flags"               "vfs"                 "ref"
+ [7] "bigint"              "extended_types"      "check_utf8"
+[10] "class"
 > attr(old_con, ".dbi", exact = TRUE)
 NULL
 > old_con@.dbi
@@ -368,13 +376,13 @@ Error: error in evaluating the argument 'res' in selecting a method for function
 attr(,"package")
 [1] "RSQLite"
 > names(attributes(old_res))
-[1] "sql"    "ptr"    "conn"   "bigint" "class" 
+[1] "sql"    "ptr"    "conn"   "bigint" "class"
 > old_res@.dbi
 Error: no slot of name ".dbi" for this object of class "SQLiteResult"
 > dbFetch(old_res)
 Error: Invalid result set
 
-## minicopy: a package that imports no class from DBI
+## minicopy: a package that does not import DBI's class metadata
 
 > names(getClass("DBIConnection")@slots)
 [1] ".dbi"
@@ -383,7 +391,7 @@ Error: Invalid result set
 > loadNamespace("minicopy")
 <environment: namespace:minicopy>
 > grep("^[.]__C__", ls(asNamespace("minicopy"), all.names = TRUE), value = TRUE)
-[1] ".__C__CopyConnection" ".__C__DBIConnection"  ".__C__DBIObject"     
+[1] ".__C__CopyConnection" ".__C__DBIConnection"  ".__C__DBIObject"
 > names(get(".__C__DBIConnection", envir = asNamespace("minicopy"))@slots)
 NULL
 > names(getClass("DBIConnection")@slots)
@@ -402,3 +410,9 @@ NULL
 [1] "name"  "state" "class"
 > is(new("CopyConnection", name = "copy"), "DBIConnection")
 [1] TRUE
+> setClass("LaterConnection", contains = "DBIConnection", slots = c(name = "character"), where = globalenv())
+(invisible, no error)
+> slotNames("LaterConnection")
+[1] "name"
+> names(attributes(new("LaterConnection", name = "later")))
+[1] "name"  "class"
