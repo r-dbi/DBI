@@ -71,6 +71,13 @@ test_that("dbConnect() never fails because of the state DBI keeps", {
   expect_identical(con, ArgsConnection(dbname = "db"))
 })
 
+test_that("DBI's state survives a classed list written by a backend", {
+  con <- ArgsConnection(dbname = "db")
+  attr(con, ".dbi") <- data.frame(a = 1)
+  res <- set_dbi_state(con, list(drv = 1))
+  expect_identical(attr(res, ".dbi", exact = TRUE)$drv, 1)
+})
+
 test_that("dbConnect() keeps the state in connections without the slot", {
   local_mocked_bindings(dbi_connect_arg_names = function() "dbi_test_arg")
   drv <- ArgsDriver(kind = "noslot")

@@ -37,7 +37,8 @@ The \code{dbConnect()} generic keeps its \code{drv} argument as \code{drv}
 in the \code{.dbi} slot of the returned connection, a named list.
 For a \link[=DBIConnector-class]{DBIConnector}, this is the connector, not the driver it wraps.
 For a connection, which creates a clone,
-this is the driver kept in that connection, if any.
+this is the driver kept in that connection, if any,
+and otherwise what the backend's method stores, if anything.
 The generic also keeps the arguments in \code{...}
 that DBI itself needs, if any, under their own names.
 Other arguments are neither evaluated nor kept.

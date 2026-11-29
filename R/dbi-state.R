@@ -69,6 +69,10 @@ set_dbi_state <- function(obj, values) {
   }
 
   state <- attr(obj, ".dbi", exact = TRUE)
+  # A classed list would dispatch on `[` below, and that can fail
+  if (is.object(state)) {
+    state <- unclass(state)
+  }
   # Nothing to do if the values are stored already,
   # as for the result of the default dbSendStatement() method,
   # which calls dbSendQuery().
