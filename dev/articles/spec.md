@@ -628,9 +628,13 @@ error is raised, but a subsequent call to
 proper `n` argument succeeds.
 
 Calling [`dbFetch()`](https://dbi.r-dbi.org/dev/reference/dbFetch.md) on
-a result set from a data manipulation query created by
+a result set from a statement such as `⁠CREATE TABLE⁠` or `INSERT` created
+by
 [`dbSendStatement()`](https://dbi.r-dbi.org/dev/reference/dbSendStatement.md)
-can be fetched and return an empty data frame, with a warning.
+returns an empty data frame, with a warning. Such result sets are meant
+for side effects only and should not be fetched; use
+[`dbSendQuery()`](https://dbi.r-dbi.org/dev/reference/dbSendQuery.md)
+for queries that return data.
 
 ### Specification
 
@@ -4019,6 +4023,11 @@ warning. The newly opened result set is valid and must be cleared with
 
 The `param` argument allows passing query parameters, see
 [`dbBind()`](https://dbi.r-dbi.org/dev/reference/dbBind.md) for details.
+The schema of the result does not depend on the values bound to a query:
+for a column with a declared type, executing the same query with
+different parameters via
+[`dbBind()`](https://dbi.r-dbi.org/dev/reference/dbBind.md) returns
+chunks whose children have the same names and formats.
 
 ### Specification for the `immediate` argument
 
@@ -4224,7 +4233,13 @@ the entire result. The object returned by
 can also be passed to
 [`nanoarrow::as_nanoarrow_array_stream()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_array_stream.html)
 to create a nanoarrow array stream object that can be used to read the
-result set in batches. The chunk size is implementation-specific.
+result set in batches. The chunk size is implementation-specific. The
+schema of the result is available before any batch is consumed:
+[`nanoarrow::infer_nanoarrow_schema()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_schema.html)
+applied to the object returned by
+[`dbFetchArrow()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrow.md)
+gives a struct schema with one child per column, named like the columns.
+Inspecting the schema does not consume the stream.
 
 ### Examples
 
@@ -4327,7 +4342,15 @@ returned by
 can also be passed to
 [`nanoarrow::as_nanoarrow_array()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_array.html)
 to create a nanoarrow array object. The chunk size is
-implementation-specific.
+implementation-specific. Each chunk carries the schema of the result:
+[`nanoarrow::infer_nanoarrow_schema()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_schema.html)
+applied to the object returned by
+[`dbFetchArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrowChunk.md)
+gives a struct schema with one child per column, named like the columns.
+The names and formats of the children are the same for all chunks of a
+result, including the zero-length chunk returned after
+[`dbHasCompleted()`](https://dbi.r-dbi.org/dev/reference/dbHasCompleted.md)
+has returned `TRUE`.
 
 ### Examples
 
@@ -4401,6 +4424,23 @@ They must be provided as named arguments. See the “Specification” and
 The `param` argument allows passing query parameters, see
 [`dbBind()`](https://dbi.r-dbi.org/dev/reference/dbBind.md) for details.
 
+### Specification
+
+The object returned by
+[`dbGetQueryArrow()`](https://dbi.r-dbi.org/dev/reference/dbGetQueryArrow.md)
+can also be passed to
+[`nanoarrow::as_nanoarrow_array_stream()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_array_stream.html)
+to create a nanoarrow array stream object that can be used to read the
+result set in batches. The chunk size is implementation-specific. The
+schema of the result is available before any batch is consumed:
+[`nanoarrow::infer_nanoarrow_schema()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_schema.html)
+applied to the object returned by
+[`dbGetQueryArrow()`](https://dbi.r-dbi.org/dev/reference/dbGetQueryArrow.md)
+gives a struct schema with one child per column, named like the columns.
+Inspecting the schema does not consume the stream. The schema is
+complete even if the result has zero rows: it has as many children as
+the result has columns, named like the columns.
+
 ### Specification for the `immediate` argument
 
 The `immediate` argument supports distinguishing between “direct” and
@@ -4471,12 +4511,7 @@ performance optimization.
 
 An error is raised when issuing a query over a closed or invalid
 connection, if the syntax of the query is invalid, or if the query is
-not a non-`NA` string. The object returned by
-[`dbGetQueryArrow()`](https://dbi.r-dbi.org/dev/reference/dbGetQueryArrow.md)
-can also be passed to
-[`nanoarrow::as_nanoarrow_array_stream()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_array_stream.html)
-to create a nanoarrow array stream object that can be used to read the
-result set in batches. The chunk size is implementation-specific.
+not a non-`NA` string.
 
 ### Examples
 
@@ -4527,7 +4562,9 @@ table, effectively the result of calling
 [`dbGetQueryArrow()`](https://dbi.r-dbi.org/dev/reference/dbGetQueryArrow.md)
 with `⁠SELECT * FROM <name>⁠`.
 
-An empty table is returned as an Arrow object with zero rows.
+An empty table is returned as an Arrow object with zero rows. A column
+of type `BIGINT` is returned as an Arrow column of type `int64`, which
+converts to bit64::integer64 without loss of precision.
 
 ### Failure modes
 

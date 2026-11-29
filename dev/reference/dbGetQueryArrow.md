@@ -95,6 +95,20 @@ They must be provided as named arguments. See the "Specification" and
 The `param` argument allows passing query parameters, see
 [`dbBind()`](https://dbi.r-dbi.org/dev/reference/dbBind.md) for details.
 
+## Specification
+
+The object returned by `dbGetQueryArrow()` can also be passed to
+[`nanoarrow::as_nanoarrow_array_stream()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_array_stream.html)
+to create a nanoarrow array stream object that can be used to read the
+result set in batches. The chunk size is implementation-specific. The
+schema of the result is available before any batch is consumed:
+[`nanoarrow::infer_nanoarrow_schema()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_schema.html)
+applied to the object returned by `dbGetQueryArrow()` gives a struct
+schema with one child per column, named like the columns. Inspecting the
+schema does not consume the stream. The schema is complete even if the
+result has zero rows: it has as many children as the result has columns,
+named like the columns.
+
 ## Specification for the `immediate` argument
 
 The `immediate` argument supports distinguishing between "direct" and

@@ -31,7 +31,7 @@ pool::dbGetQueryArrow(&quot;Pool&quot;)
 
     <a class="navbar-brand me-2" href="../index.html">DBI</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.3.0.9017</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.3.0.9018</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -140,6 +140,21 @@ but are part of the DBI specification:</p><ul><li><p><code>params</code> (defaul
 </ul><p>They must be provided as named arguments.
 See the "Specification" and "Value" sections for details on their usage.</p>
 <p>The <code>param</code> argument allows passing query parameters, see <code><a href="dbBind.html">dbBind()</a></code> for details.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="specification">Specification<a class="anchor" aria-label="anchor" href="#specification"></a></h2>
+
+
+
+<p>The object returned by <code>dbGetQueryArrow()</code> can also be passed to <code><a href="https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_array_stream.html" class="external-link">nanoarrow::as_nanoarrow_array_stream()</a></code>
+to create a nanoarrow array stream object that can be used to read the result set in batches.
+The chunk size is implementation-specific.
+The schema of the result is available before any batch is consumed:
+<code><a href="https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_schema.html" class="external-link">nanoarrow::infer_nanoarrow_schema()</a></code> applied to the object returned by <code>dbGetQueryArrow()</code>
+gives a struct schema with one child per column, named like the columns.
+Inspecting the schema does not consume the stream.
+The schema is complete even if the result has zero rows:
+it has as many children as the result has columns, named like the columns.</p>
     </div>
     <div class="section level2">
     <h2 id="specification-for-the-immediate-argument">Specification for the <code>immediate</code> argument<a class="anchor" aria-label="anchor" href="#specification-for-the-immediate-argument"></a></h2>

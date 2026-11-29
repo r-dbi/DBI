@@ -1,5 +1,31 @@
 # Changelog
 
+## DBI 1.3.0.9018 (2026-11-29)
+
+### Chore
+
+- Auto-update from GitHub Actions
+  ([\#789](https://github.com/r-dbi/DBI/issues/789)).
+
+### Continuous integration
+
+- Sync the workflows with cynkra/cynkratemplate
+  ([\#788](https://github.com/r-dbi/DBI/issues/788)).
+
+- Add the release workflows from krlmlr/r-release-actions
+  ([\#785](https://github.com/r-dbi/DBI/issues/785)).
+
+### Documentation
+
+- State the goals and non-goals
+  ([\#752](https://github.com/r-dbi/DBI/issues/752)).
+
+- Autolink the driver generators in the README
+  ([\#761](https://github.com/r-dbi/DBI/issues/761)).
+
+- Name the real driver generators, qualified with their packages
+  ([\#760](https://github.com/r-dbi/DBI/issues/760)).
+
 ## DBI 1.3.0.9017 (2026-11-28)
 
 ### Chore

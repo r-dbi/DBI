@@ -227,9 +227,9 @@ Other DBIResult generics:
 ``` r
 dbGetInfo(RSQLite::SQLite())
 #> $driver.version
-#> [1] ‘3.53.3’
+#> [1] ‘3.54.1’
 #> 
 #> $client.version
-#> [1] ‘3.53.3’
+#> [1] ‘3.54.1’
 #> 
 ```
