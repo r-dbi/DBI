@@ -179,7 +179,7 @@ individual database backends:
 
 - `DBIResult`: the result of a DBMS query or statement.
 
-All classes are *virtual*: they cannot be instantiated directly and
+These classes are *virtual*: they cannot be instantiated directly and
 instead must be subclassed.
 
 ## Further Reading

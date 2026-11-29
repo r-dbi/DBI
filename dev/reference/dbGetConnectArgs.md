@@ -58,6 +58,6 @@ dbGetConnectArgs(cnr, eval = FALSE)
 #> $password
 #> function () 
 #> "supersecret"
-#> <environment: 0x5cfb52b68b90>
+#> <environment: 0x5f1ddeb30f80>
 #> 
 ```

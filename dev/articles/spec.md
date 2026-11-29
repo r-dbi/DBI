@@ -16,9 +16,9 @@ the tests will be reflected in this document.
 ## DBI: R Database Interface
 
 DBI defines an interface for communication between R and relational
-database management systems. All classes in this package are virtual and
-need to be extended by the various R/DBMS implementations (so-called
-*DBI backends*).
+database management systems. The base classes for drivers, connections
+and results in this package are virtual and need to be extended by the
+various R/DBMS implementations (so-called *DBI backends*).
 
 ### Definition
 
