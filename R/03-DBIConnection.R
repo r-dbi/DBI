@@ -6,7 +6,7 @@
 #' @section Implementation note:
 #' Individual drivers are free to implement single or multiple simultaneous connections.
 #'
-#' The `.dbi` slot, a named list, is reserved for DBI.
+#' The `.dbi` slot, a list, is reserved for DBI.
 #' [dbConnect()] keeps the DBI-level arguments there.
 #' Backends must not write to it.
 #' Read it with `attr(con, ".dbi", exact = TRUE)`, not `con@.dbi`:
