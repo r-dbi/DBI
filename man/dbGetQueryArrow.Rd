@@ -179,6 +179,7 @@ Other DBIConnection generics:
 
 Other data retrieval generics:
 \code{\link[=dbBind]{dbBind()}},
+\code{\link[=dbClearArrowChunk]{dbClearArrowChunk()}},
 \code{\link[=dbClearResult]{dbClearResult()}},
 \code{\link[=dbFetch]{dbFetch()}},
 \code{\link[=dbFetchArrow]{dbFetchArrow()}},

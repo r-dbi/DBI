@@ -99,6 +99,7 @@ reference:
   - dbBindArrow
   - dbFetchArrow
   - dbFetchArrowChunk
+  - dbClearArrowChunk
 
 - title: Classes
   desc: S4 classes defined by DBI.

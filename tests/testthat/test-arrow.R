@@ -68,3 +68,29 @@ test_that("write arrow to sqlite", {
   )
   tbl$release()
 })
+
+test_that("dbClearArrowChunk() default method is a harmless no-op", {
+  skip_if_not_installed("nanoarrow")
+  skip_if_not_installed("RSQLite")
+
+  con <- dbConnect(RSQLite::SQLite(), ":memory:")
+  on.exit(dbDisconnect(con))
+
+  dbWriteTable(con, "data_tbl", data.frame(a = 1:3))
+
+  res <- dbSendQueryArrow(con, "SELECT * FROM data_tbl")
+  chunk <- dbFetchArrowChunk(res)
+  expect_equal(as.data.frame(chunk)$a, 1:3)
+
+  expect_invisible(out <- dbClearArrowChunk(res, chunk))
+  expect_true(out)
+  # Clearing twice is harmless
+  expect_true(dbClearArrowChunk(res, chunk))
+  # The result set remains valid
+  expect_true(dbIsValid(res))
+  expect_equal(nrow(as.data.frame(dbFetchArrowChunk(res))), 0L)
+
+  dbClearResult(res)
+  # Clearing after dbClearResult() is allowed
+  expect_true(dbClearArrowChunk(res, chunk))
+})

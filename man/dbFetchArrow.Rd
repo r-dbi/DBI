@@ -93,6 +93,7 @@ Close the result set with \code{\link[=dbClearResult]{dbClearResult()}} as soon 
 Other DBIResultArrow generics:
 \code{\link{DBIResultArrow-class}},
 \code{\link[=dbBind]{dbBind()}},
+\code{\link[=dbClearArrowChunk]{dbClearArrowChunk()}},
 \code{\link[=dbClearResult]{dbClearResult()}},
 \code{\link[=dbFetchArrowChunk]{dbFetchArrowChunk()}},
 \code{\link[=dbHasCompleted]{dbHasCompleted()}},
@@ -100,6 +101,7 @@ Other DBIResultArrow generics:
 
 Other data retrieval generics:
 \code{\link[=dbBind]{dbBind()}},
+\code{\link[=dbClearArrowChunk]{dbClearArrowChunk()}},
 \code{\link[=dbClearResult]{dbClearResult()}},
 \code{\link[=dbFetch]{dbFetch()}},
 \code{\link[=dbFetchArrowChunk]{dbFetchArrowChunk()}},

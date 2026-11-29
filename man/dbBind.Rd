@@ -328,6 +328,7 @@ Other DBIResult generics:
 
 Other DBIResultArrow generics:
 \code{\link{DBIResultArrow-class}},
+\code{\link[=dbClearArrowChunk]{dbClearArrowChunk()}},
 \code{\link[=dbClearResult]{dbClearResult()}},
 \code{\link[=dbFetchArrow]{dbFetchArrow()}},
 \code{\link[=dbFetchArrowChunk]{dbFetchArrowChunk()}},
@@ -335,6 +336,7 @@ Other DBIResultArrow generics:
 \code{\link[=dbIsValid]{dbIsValid()}}
 
 Other data retrieval generics:
+\code{\link[=dbClearArrowChunk]{dbClearArrowChunk()}},
 \code{\link[=dbClearResult]{dbClearResult()}},
 \code{\link[=dbFetch]{dbFetch()}},
 \code{\link[=dbFetchArrow]{dbFetchArrow()}},

@@ -189,6 +189,7 @@ Other DBIResult generics:
 
 Other data retrieval generics:
 \code{\link[=dbBind]{dbBind()}},
+\code{\link[=dbClearArrowChunk]{dbClearArrowChunk()}},
 \code{\link[=dbClearResult]{dbClearResult()}},
 \code{\link[=dbFetchArrow]{dbFetchArrow()}},
 \code{\link[=dbFetchArrowChunk]{dbFetchArrowChunk()}},

@@ -3,20 +3,20 @@
 %   R/SQLKeywords_missing.R, R/dbAppendTableArrow_DBIConnection.R,
 %   R/dbAppendTable_DBIConnection.R, R/dbBindArrow_DBIResult.R,
 %   R/dbBindArrow_DBIResultArrowDefault.R, R/dbBind_DBIResultArrow.R,
-%   R/dbCanConnect_DBIDriver.R, R/dbClearResult_DBIResultArrow.R,
-%   R/dbConnect_DBIConnector.R, R/dbCreateTableArrow_DBIConnection.R,
-%   R/dbCreateTable_DBIConnection.R, R/dbDataType_DBIConnector.R,
-%   R/dbDataType_DBIObject.R, R/dbDriver_character.R,
-%   R/dbExecute_DBIConnection_character.R, R/dbExistsTable_DBIConnection_Id.R,
-%   R/dbFetchArrowChunk_DBIResultArrow.R, R/dbFetchArrow_DBIResultArrow.R,
-%   R/dbFetch_DBIResult.R, R/dbFetch_DBIResultArrow.R,
-%   R/dbGetConnectArgs_DBIConnector.R, R/dbGetInfo_DBIResult.R,
-%   R/dbGetInfo_DBIResultArrow.R, R/dbGetQueryArrow_DBIConnection.R,
-%   R/dbGetQuery_DBIConnection_character.R, R/dbGetRowCount_DBIResultArrow.R,
-%   R/dbGetRowsAffected_DBIResultArrow.R, R/dbGetStatement_DBIResultArrow.R,
-%   R/dbHasCompleted_DBIResultArrow.R, R/dbIsReadOnly_DBIConnector.R,
-%   R/dbIsReadOnly_DBIObject.R, R/dbIsValid_DBIResultArrowDefault.R,
-%   R/dbListFields_DBIConnection_Id.R,
+%   R/dbCanConnect_DBIDriver.R, R/dbClearArrowChunk_DBIResultArrow.R,
+%   R/dbClearResult_DBIResultArrow.R, R/dbConnect_DBIConnector.R,
+%   R/dbCreateTableArrow_DBIConnection.R, R/dbCreateTable_DBIConnection.R,
+%   R/dbDataType_DBIConnector.R, R/dbDataType_DBIObject.R,
+%   R/dbDriver_character.R, R/dbExecute_DBIConnection_character.R,
+%   R/dbExistsTable_DBIConnection_Id.R, R/dbFetchArrowChunk_DBIResultArrow.R,
+%   R/dbFetchArrow_DBIResultArrow.R, R/dbFetch_DBIResult.R,
+%   R/dbFetch_DBIResultArrow.R, R/dbGetConnectArgs_DBIConnector.R,
+%   R/dbGetInfo_DBIResult.R, R/dbGetInfo_DBIResultArrow.R,
+%   R/dbGetQueryArrow_DBIConnection.R, R/dbGetQuery_DBIConnection_character.R,
+%   R/dbGetRowCount_DBIResultArrow.R, R/dbGetRowsAffected_DBIResultArrow.R,
+%   R/dbGetStatement_DBIResultArrow.R, R/dbHasCompleted_DBIResultArrow.R,
+%   R/dbIsReadOnly_DBIConnector.R, R/dbIsReadOnly_DBIObject.R,
+%   R/dbIsValid_DBIResultArrowDefault.R, R/dbListFields_DBIConnection_Id.R,
 %   R/dbListFields_DBIConnection_character.R,
 %   R/dbListObjects_DBIConnection_ANY.R, R/dbQuoteIdentifier_DBIConnection.R,
 %   R/dbQuoteLiteral_DBIConnection.R, R/dbQuoteString_DBIConnection.R,
@@ -52,6 +52,8 @@
 \alias{dbBind,DBIResultArrow-method}
 \alias{dbCanConnect_DBIDriver}
 \alias{dbCanConnect,DBIDriver-method}
+\alias{dbClearArrowChunk_DBIResultArrow}
+\alias{dbClearArrowChunk,DBIResultArrow-method}
 \alias{dbClearResult_DBIResultArrow}
 \alias{dbClearResult,DBIResultArrow-method}
 \alias{dbConnect_DBIConnector}
@@ -184,6 +186,8 @@
 \S4method{dbBind}{DBIResultArrow}(res, params, ...)
 
 \S4method{dbCanConnect}{DBIDriver}(drv, ...)
+
+\S4method{dbClearArrowChunk}{DBIResultArrow}(res, chunk, ...)
 
 \S4method{dbClearResult}{DBIResultArrow}(res, ...)
 
