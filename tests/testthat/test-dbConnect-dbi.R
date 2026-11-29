@@ -183,6 +183,46 @@ test_that("a connection from a connector keeps DBI-level arguments", {
   )
 })
 
+test_that("a connector that wraps a connector or a connection is unwrapped fully", {
+  drv <- ArgsDriver()
+  inner <- new("DBIConnector", .drv = drv, .conn_args = list(password = "a"))
+  outer <- new("DBIConnector", .drv = drv, .conn_args = list())
+  attr(outer, ".drv") <- inner
+  expect_identical(dbi_connect_driver(outer), list(drv = drv))
+
+  con <- dbConnect(drv, dbname = "db")
+  cnr <- new("DBIConnector", .drv = drv, .conn_args = list())
+  attr(cnr, ".drv") <- con
+  expect_identical(dbi_connect_driver(cnr), list(drv = drv))
+
+  # A deep chain of connectors is not followed forever,
+  # and nothing is kept
+  deep <- inner
+  for (i in 1:10) {
+    wrapper <- new("DBIConnector", .drv = drv, .conn_args = list())
+    attr(wrapper, ".drv") <- deep
+    deep <- wrapper
+  }
+  expect_identical(dbi_connect_driver(deep), list())
+})
+
+test_that("a connector's credentials are not kept by connections and results", {
+  skip_if_not_installed("RSQLite")
+
+  cnr <- new(
+    "DBIConnector",
+    .drv = RSQLite::SQLite(),
+    .conn_args = list(dbname = ":memory:", password = "s3cr3t")
+  )
+  con <- dbConnect(cnr)
+  on.exit(dbDisconnect(con), add = TRUE)
+  res <- dbSendQuery(con, "SELECT 1")
+  on.exit(dbClearResult(res), add = TRUE, after = FALSE)
+
+  expect_length(grepRaw("s3cr3t", serialize(con, NULL)), 0)
+  expect_length(grepRaw("s3cr3t", serialize(res, NULL)), 0)
+})
+
 test_that("a clone keeps the driver of the original connection", {
   drv <- ArgsDriver()
   c1 <- dbConnect(drv, dbname = "db")

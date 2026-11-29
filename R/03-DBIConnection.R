@@ -9,6 +9,8 @@
 #' The `.dbi` slot, a named list, is reserved for DBI.
 #' [dbConnect()] keeps its `drv` argument there as `drv`,
 #' and the DBI-level arguments under their own names.
+#' See [dbConnect()] for what is kept
+#' if it is called with a connector or with a connection.
 #' Backends must not write to it.
 #' Read it with `attr(con, ".dbi", exact = TRUE)`, not `con@.dbi`,
 #' because objects from a backend installed against an older version of DBI,

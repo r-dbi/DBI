@@ -26,19 +26,23 @@ dbi_connect_arg_names <- function() {
 # so that it does not keep the original connection alive.
 # Must never fail.
 dbi_connect_driver <- function(drv) {
-  if (inherits(drv, "DBIConnector")) {
-    # attr() does not fail, unlike `@` for an object without the slot
-    drv <- attr(drv, ".drv", exact = TRUE)
-    if (is.null(drv)) {
-      return(list())
+  # The unwrapped value may be a connector or a connection again,
+  # if `.drv` was set to one, so unwrap repeatedly, up to a small depth.
+  # Whatever is still wrapped after that is not kept.
+  for (i in 1:5) {
+    if (inherits(drv, "DBIConnector")) {
+      # attr() does not fail, unlike `@` for an object without the slot
+      drv <- attr(drv, ".drv", exact = TRUE)
+    } else if (inherits(drv, "DBIConnection")) {
+      drv <- dbi_driver(drv)
+    } else {
+      return(list(drv = drv))
     }
-  } else if (inherits(drv, "DBIConnection")) {
-    drv <- dbi_driver(drv)
     if (is.null(drv)) {
       return(list())
     }
   }
-  list(drv = drv)
+  list()
 }
 
 # Called by the dbConnect() generic with its `...`.
