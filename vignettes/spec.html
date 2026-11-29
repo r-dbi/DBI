@@ -200,6 +200,18 @@ This object is used to communicate with the database engine.
 <p>A <code>format()</code> method is defined for the connection object.
 It returns a string that consists of a single line of text.
 </p>
+<h3>State kept by DBI</h3>
+<p>The <code>dbConnect()</code> generic keeps its <code>drv</code> argument as <code>drv</code>
+in the <code>.dbi</code> slot of the returned connection, a named list.
+For a DBIConnector, this is the driver it wraps,
+so that the connector's arguments, which may contain credentials,
+are not kept in the connection.
+For a connection, which creates a clone,
+this is the driver kept in that connection, if any,
+and otherwise what the backend's method stores, if anything.
+Read the slot with <code>attr(con, ".dbi", exact = TRUE)</code>, not <code>con@.dbi</code>,
+see DBIConnection.
+</p>
 <h3>Specification</h3>
 <p>DBI recommends using the following argument names for authentication
 parameters, with <code>NULL</code> default:
@@ -459,6 +471,12 @@ See individual drivers' <code>dbSendQuery()</code> documentation for details.
 an S4 object that inherits from DBIResult.
 The result set can be used with <code>dbFetch()</code> to extract records.
 Once you have finished using a result, make sure to clear it with <code>dbClearResult()</code>.
+</p>
+<h3>State kept by DBI</h3>
+<p>The <code>dbSendQuery()</code> generic keeps its <code>conn</code> argument as <code>conn</code>
+in the <code>.dbi</code> slot of the returned result, a named list.
+Read the slot with <code>attr(res, ".dbi", exact = TRUE)</code>, not <code>res@.dbi</code>,
+see DBIResult.
 </p>
 <h3>The data retrieval flow</h3>
 <p>This section gives a complete overview over the flow for the execution of queries that return tabular data as data frames.
@@ -1700,6 +1718,12 @@ to support backends that only implement the latter.
 an S4 object that inherits from DBIResult.
 The result set can be used with <code>dbGetRowsAffected()</code> to determine the number of rows affected by the query.
 Once you have finished using a result, make sure to clear it with <code>dbClearResult()</code>.
+</p>
+<h3>State kept by DBI</h3>
+<p>The <code>dbSendStatement()</code> generic keeps its <code>conn</code> argument as <code>conn</code>
+in the <code>.dbi</code> slot of the returned result, a named list.
+Read the slot with <code>attr(res, ".dbi", exact = TRUE)</code>, not <code>res@.dbi</code>,
+see DBIResult.
 </p>
 <h3>The command execution flow</h3>
 <p>This section gives a complete overview over the flow for the execution of SQL statements that have side effects
@@ -4561,6 +4585,12 @@ However, callers are strongly encouraged to use <code>dbSendStatement()</code> f
 an S4 object that inherits from DBIResultArrow.
 The result set can be used with <code>dbFetchArrow()</code> to extract records.
 Once you have finished using a result, make sure to clear it with <code>dbClearResult()</code>.
+</p>
+<h3>State kept by DBI</h3>
+<p>The <code>dbSendQueryArrow()</code> generic keeps its <code>conn</code> argument as <code>conn</code>
+in the <code>.dbi</code> slot of the returned result, a named list.
+Read the slot with <code>attr(res, ".dbi", exact = TRUE)</code>, not <code>res@.dbi</code>,
+see DBIResultArrow.
 </p>
 <h3>The data retrieval flow for Arrow streams</h3>
 <p>This section gives a complete overview over the flow for the execution of queries that return tabular data as an Arrow stream.

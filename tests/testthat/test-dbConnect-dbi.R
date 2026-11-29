@@ -71,15 +71,24 @@ test_that("a wrapper connection leaves the inner connection alone", {
   expect_identical(attr(inner, ".dbi", exact = TRUE), list(drv = ArgsDriver()))
 })
 
-test_that("a connection from a connector keeps the connector", {
+test_that("a connection from a connector keeps the inner driver", {
+  drv <- ArgsDriver()
   cnr <- new(
     "DBIConnector",
-    .drv = ArgsDriver(),
-    .conn_args = list(dbname = "a")
+    .drv = drv,
+    .conn_args = list(dbname = "a", password = "secret")
   )
   con <- dbConnect(cnr)
-  expect_identical(attr(con, ".dbi", exact = TRUE), list(drv = cnr))
-  expect_identical(dbi_driver(con), cnr)
+  expect_identical(con@dbname, "a")
+  expect_identical(attr(con, ".dbi", exact = TRUE), list(drv = drv))
+  expect_identical(dbi_driver(con), drv)
+
+  # A clone of such a connection keeps the inner driver, too
+  expect_identical(dbi_driver(dbConnect(con)), drv)
+
+  # Nothing is kept for a connector without a driver
+  attr(cnr, ".drv") <- NULL
+  expect_identical(dbi_connect_driver(cnr), list())
 })
 
 test_that("a clone keeps the driver of the original connection", {

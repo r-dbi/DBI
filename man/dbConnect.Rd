@@ -35,7 +35,9 @@ Use \code{\link[=dbCanConnect]{dbCanConnect()}} to check if a connection can be 
 
 The \code{dbConnect()} generic keeps its \code{drv} argument as \code{drv}
 in the \code{.dbi} slot of the returned connection, a named list.
-For a \link[=DBIConnector-class]{DBIConnector}, this is the connector, not the driver it wraps.
+For a \link[=DBIConnector-class]{DBIConnector}, this is the driver it wraps,
+so that the connector's arguments, which may contain credentials,
+are not kept in the connection.
 For a connection, which creates a clone,
 this is the driver kept in that connection, if any,
 and otherwise what the backend's method stores, if anything.

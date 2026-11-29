@@ -21,7 +21,9 @@
 #' @section State kept by DBI:
 #' The `dbConnect()` generic keeps its `drv` argument as `drv`
 #' in the `.dbi` slot of the returned connection, a named list.
-#' For a [DBIConnector-class], this is the connector, not the driver it wraps.
+#' For a [DBIConnector-class], this is the driver it wraps,
+#' so that the connector's arguments, which may contain credentials,
+#' are not kept in the connection.
 #' For a connection, which creates a clone,
 #' this is the driver kept in that connection, if any,
 #' and otherwise what the backend's method stores, if anything.

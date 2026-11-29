@@ -183,6 +183,17 @@ This object is used to communicate with the database engine.
 A `format()` method is defined for the connection object. It returns a
 string that consists of a single line of text.
 
+### State kept by DBI
+
+The `dbConnect()` generic keeps its `drv` argument as `drv` in the
+`.dbi` slot of the returned connection, a named list. For a
+DBIConnector, this is the driver it wraps, so that the connector's
+arguments, which may contain credentials, are not kept in the
+connection. For a connection, which creates a clone, this is the driver
+kept in that connection, if any, and otherwise what the backend's method
+stores, if anything. Read the slot with
+`attr(con, ".dbi", exact = TRUE)`, not `con@.dbi`, see DBIConnection.
+
 ### Specification
 
 DBI recommends using the following argument names for authentication
@@ -389,6 +400,12 @@ See individual drivers' `dbSendQuery()` documentation for details.
 result set can be used with `dbFetch()` to extract records. Once you
 have finished using a result, make sure to clear it with
 `dbClearResult()`.
+
+### State kept by DBI
+
+The `dbSendQuery()` generic keeps its `conn` argument as `conn` in the
+`.dbi` slot of the returned result, a named list. Read the slot with
+`attr(res, ".dbi", exact = TRUE)`, not `res@.dbi`, see DBIResult.
 
 ### The data retrieval flow
 
@@ -1367,6 +1384,12 @@ latter.
 The result set can be used with `dbGetRowsAffected()` to determine the
 number of rows affected by the query. Once you have finished using a
 result, make sure to clear it with `dbClearResult()`.
+
+### State kept by DBI
+
+The `dbSendStatement()` generic keeps its `conn` argument as `conn` in
+the `.dbi` slot of the returned result, a named list. Read the slot with
+`attr(res, ".dbi", exact = TRUE)`, not `res@.dbi`, see DBIResult.
 
 ### The command execution flow
 
@@ -3833,6 +3856,12 @@ data manipulation statements.
 DBIResultArrow. The result set can be used with `dbFetchArrow()` to
 extract records. Once you have finished using a result, make sure to
 clear it with `dbClearResult()`.
+
+### State kept by DBI
+
+The `dbSendQueryArrow()` generic keeps its `conn` argument as `conn` in
+the `.dbi` slot of the returned result, a named list. Read the slot with
+`attr(res, ".dbi", exact = TRUE)`, not `res@.dbi`, see DBIResultArrow.
 
 ### The data retrieval flow for Arrow streams
 

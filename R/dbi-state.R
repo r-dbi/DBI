@@ -8,11 +8,22 @@
 
 # Called by the dbConnect() generic with its `drv` argument.
 # Returns the driver to keep as a named list.
+# A connection created from a connector keeps the driver that the connector wraps,
+# so that the connector's arguments, which may contain credentials,
+# are not copied into connections and results.
+# The outermost dbConnect() call wins,
+# so the call with the connector must unwrap it.
 # A clone, created from a connection, keeps the driver of the original connection,
 # so that it does not keep the original connection alive.
 # Must never fail.
 dbi_connect_driver <- function(drv) {
-  if (inherits(drv, "DBIConnection")) {
+  if (inherits(drv, "DBIConnector")) {
+    # attr() does not fail, unlike `@` for an object without the slot
+    drv <- attr(drv, ".drv", exact = TRUE)
+    if (is.null(drv)) {
+      return(list())
+    }
+  } else if (inherits(drv, "DBIConnection")) {
     drv <- dbi_driver(drv)
     if (is.null(drv)) {
       return(list())
