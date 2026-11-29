@@ -44,6 +44,15 @@ tables <- function(env) {
 for (pkg in c("RSQLite", "duckdb")) {
   cat("\n#", pkg, format(packageVersion(pkg)), "\n")
   cat("Built:", packageDescription(pkg)$Built, "\n")
+  for (field in c("Depends", "Imports", "LinkingTo")) {
+    cat(
+      field,
+      ": ",
+      gsub("\\s+", " ", packageDescription(pkg)[[field]] %||% ""),
+      "\n",
+      sep = ""
+    )
+  }
   db <- new.env()
   lazyLoad(file.path(find.package(pkg), "R", pkg), envir = db)
   installed <- names(db)

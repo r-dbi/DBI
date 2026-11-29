@@ -72,7 +72,7 @@ try_(
   getMethod("dbGetQuery", c("DBIConnection", "character"))(local, "SELECT 1")
 )
 try_(
-  "selectMethod('dbGetQuery', c('LocalConnection', 'character'), )@defined",
+  "selectMethod('dbGetQuery', c('LocalConnection', 'character'))@defined",
   selectMethod("dbGetQuery", c("LocalConnection", "character"))@defined[[1]]
 )
 
@@ -122,6 +122,9 @@ for (backend in c("RSQLite", "duckdb")) {
     con@.dbi <- list(a = 1)
     deparse(con@.dbi)
   })
-  try_("dbGetQuery() after con@.dbi <-", DBI::dbGetQuery(con, "SELECT 1 AS a")[[1]])
+  try_(
+    "dbGetQuery() after con@.dbi <-",
+    DBI::dbGetQuery(con, "SELECT 1 AS a")[[1]]
+  )
   try_("dbDisconnect()", DBI::dbDisconnect(con))
 }

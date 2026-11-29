@@ -7,13 +7,13 @@ try_ <- function(label, expr) {
   )
   cat("  ", label, ": ", res, "\n", sep = "")
 }
-withCallingHandlers(
+invisible(withCallingHandlers(
   loadNamespace("pkgB"),
   warning = function(w) {
     cat("  warning while loading:", conditionMessage(w), "\n")
   },
   message = function(m) cat("  message while loading:", conditionMessage(m))
-)
+))
 library(methods)
 cat("  pkgA", format(packageVersion("pkgA")), "\n")
 try_("slots of A", names(getClass("A")@slots))
@@ -33,7 +33,7 @@ try_("validObject(b)", {
   validObject(b)
   "valid"
 })
-setGeneric("describe", function(x) standardGeneric("describe"))
+invisible(setGeneric("describe", function(x) standardGeneric("describe")))
 setMethod("describe", "Base", function(x) "method for Base")
 setMethod("describe", "ANY", function(x) "method for ANY")
 try_("describe(b), with methods for Base and ANY", describe(b))
