@@ -13,7 +13,9 @@ and it provides access to dynamic queries, result sets, DBMS session management 
 Individual drivers are free to implement single or multiple simultaneous connections.
 
 The \code{.dbi} slot, a named list, is reserved for DBI.
-\code{\link[=dbConnect]{dbConnect()}} keeps its \code{drv} argument there as \code{drv}.
+\code{\link[=dbConnect]{dbConnect()}} keeps the driver there as \code{drv}.
+See \code{\link[=dbConnect]{dbConnect()}} for what is kept
+if it is called with a connector or with a connection.
 Backends must not write to it.
 Read it with \code{attr(con, ".dbi", exact = TRUE)}, not \code{con@.dbi},
 because objects from a backend installed against an older version of DBI,
