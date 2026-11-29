@@ -39,7 +39,7 @@ area(Circle(r = 1))
 #> ! Must be called from within an S7 generic.
 ```
 
-In packages, it is worse: an installed package whose `NAMESPACE` has `exportMethods(area)` fails to load with "Functions found when exporting methods from the namespace '<pkg>' which are not S4 generic: 'area'". One with `setMethod()` and `import(<pkg>)` installs, but registers its methods on a new S4 generic in its own namespace, which the S7 generic does not see. An earlier experiment record in the same pull request, https://github.com/r-dbi/DBI/tree/e7387806ce1d39e6cc941946fa0266484a06036b/experiments/2026-11-29-s7, shows both with DBI's `dbConnect()` and the RSQLite binary.
+In packages, it is worse: an installed package whose `NAMESPACE` has `exportMethods(area)` fails to load with "Functions found when exporting methods from the namespace '<pkg>' which are not S4 generic: 'area'". One with `setMethod()` and `import(<pkg>)` installs, but registers its methods on a new S4 generic in its own namespace, which the S7 generic does not see. An earlier experiment record in the same pull request, https://github.com/r-dbi/DBI/tree/ca42bd8ff5d03616d78499f22eccd6799bc1a8b8/experiments/2026-11-29-s7, shows both with DBI's `dbConnect()` and the RSQLite binary.
 
 ## Expected and actual
 
@@ -104,4 +104,4 @@ In the record, DBI's `dbConnect()`, `dbDisconnect()` and `dbGetQuery()` made thi
 Limits: by design, methods registered with `setMethod()` take precedence over S7 methods, even for a less specific class, so the owning package should register all of its own methods with `method<-` (the record did not test such a conflict). In the record, S4 code that asks for the owning package's methods by name, such as `getMethod("dbGetQuery", c("DBIConnection", "character"))` or `existsMethod()`, no longer finds them, while `callNextMethod()` from an S4 method reaches them through the S4 default method. The implementation in the record is a new `R/S4-generic.R` of about 120 lines, half of them documentation, plus a few lines that let `as_generic()`, `method()` and `method_explain()` unwrap the S4 generic. It relies on the fixes for dispatch on S4 subclasses of S7 classes in separate issues.
 
 
-Found while investigating a move of DBI's classes and generics from S4 to S7, in https://github.com/r-dbi/DBI/pull/795. The experiment record with the adapted S7 and the complete patch is at https://github.com/r-dbi/DBI/tree/e7387806ce1d39e6cc941946fa0266484a06036b/experiments/2026-11-29-s7-vendored.
+Found while investigating a move of DBI's classes and generics from S4 to S7, in https://github.com/r-dbi/DBI/pull/795. The experiment record with the adapted S7 and the complete patch is at https://github.com/r-dbi/DBI/tree/ca42bd8ff5d03616d78499f22eccd6799bc1a8b8/experiments/2026-11-29-s7-vendored.
