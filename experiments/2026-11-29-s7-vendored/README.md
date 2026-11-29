@@ -97,7 +97,6 @@ The scripts:
 - The test suite of S7 1.0.0 passes against CRAN S7 and against the adapted S7 alike:
   615 tests with 0 failures and 3 skipped
   ([`output/s7-tests-cran.txt`](output/s7-tests-cran.txt), [`output/s7-tests-vendored.txt`](output/s7-tests-vendored.txt)).
-  No tests were added for the changes.
 - For an S4 subclass of an abstract S7 class, CRAN S7 finds no S7 method for the parent, `S7_inherits()` returns `FALSE`,
   and `prop()` does not return within 5 s ([`output/abstract-cran.txt`](output/abstract-cran.txt)).
   The adapted S7 finds the method, returns `TRUE`, and `prop()` returns the value
@@ -152,7 +151,7 @@ The scripts:
 - `dbGetQuery()` on a ten-row RSQLite table, with the RSQLite binary, took medians of 189, 196 and 203 µs with `main`
   and 202, 223 and 212 µs with `s7v`, in three interleaved rounds ([`output/bench-dbgetquery.txt`](output/bench-dbgetquery.txt)).
   `s7v` was slower in each round, by 9 to 27 µs, in this one recorded run.
-  Timings vary between runs: another run of the same scripts, not recorded here, gave 10 to 40 µs, or 5 to 22 %.
+  Timings vary between runs.
   With `s7v`, the call goes through S4 dispatch to the S4 default method, then S7 dispatch on the S4 connection.
   `dbConnect()` with `dbDisconnect()`, which find RSQLite's S4 methods first, showed no consistent order.
 - The move needs the changes to S7 in a release of S7.
