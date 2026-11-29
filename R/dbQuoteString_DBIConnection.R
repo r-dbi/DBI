@@ -12,13 +12,13 @@ dbQuoteString_DBIConnection <- function(conn, x, ...) {
   x <- gsub("'", "''", enc2utf8(x))
 
   if (length(x) == 0L) {
-    SQL(character())
+    SQL(character(), names = names(x))
   } else {
     # Not calling encodeString() here, see also https://stackoverflow.com/a/549244/946850
     # and especially the comment by Álvaro González
     str <- paste("'", x, "'", sep = "")
     str[is.na(x)] <- "NULL"
-    SQL(str)
+    SQL(str, names = names(x))
   }
 }
 
