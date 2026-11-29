@@ -1,10 +1,19 @@
 # State that DBI keeps in the `.dbi` slot
 # of the DBIConnection, DBIResult and DBIResultArrow classes:
-# the driver in each connection and the connection in each result.
+# the driver in each connection, the connection in each result,
+# and the DBI-level arguments to dbConnect().
 # The slot is accessed with attr() and never with `@`,
 # because objects created by a backend that was installed
 # against an older version of DBI, or deserialized from it,
 # lack the slot.
+
+# The names of the arguments to dbConnect() that DBI itself needs.
+# Future DBI-level settings, such as lazy Arrow fetching (#783),
+# are added here.
+# Only these arguments are evaluated and kept, all others are left alone.
+dbi_connect_arg_names <- function() {
+  character()
+}
 
 # Called by the dbConnect() generic with its `drv` argument.
 # Returns the driver to keep as a named list.
@@ -30,6 +39,30 @@ dbi_connect_driver <- function(drv) {
     }
   }
   list(drv = drv)
+}
+
+# Called by the dbConnect() generic with its `...`.
+# Returns the DBI-level arguments as a named list.
+# Must never fail.
+dbi_connect_args <- function(...) {
+  tryCatch(
+    {
+      # Names only, without forcing any argument
+      dots_names <- ...names()
+      idx <- which(dots_names %in% dbi_connect_arg_names())
+
+      captured <- list()
+      for (i in idx) {
+        # Forces only the i-th argument
+        value <- tryCatch(list(...elt(i)), error = function(e) NULL)
+        if (!is.null(value)) {
+          captured[dots_names[[i]]] <- value
+        }
+      }
+      captured
+    },
+    error = function(e) list()
+  )
 }
 
 # Called by the generics that create connections and results

@@ -41,6 +41,12 @@ are not kept in the connection.
 For a connection, which creates a clone,
 this is the driver kept in that connection, if any,
 and otherwise what the backend's method stores, if anything.
+The generic also keeps the arguments in \code{...}
+that DBI itself needs, if any, under their own names.
+For a \link[=DBIConnector-class]{DBIConnector}, these include the arguments it stores,
+and arguments passed to \code{dbConnect()} win over them.
+Other arguments are neither evaluated nor kept.
+All arguments are still passed on to the method.
 Read the slot with \code{attr(con, ".dbi", exact = TRUE)}, not \code{con@.dbi},
 see \link[=DBIConnection-class]{DBIConnection}.
 }

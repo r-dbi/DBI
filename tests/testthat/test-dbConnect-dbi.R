@@ -7,7 +7,65 @@ test_that("dbConnect() keeps the driver", {
   expect_true(validObject(con))
 })
 
+test_that("dbConnect() keeps DBI-level arguments", {
+  local_mocked_bindings(dbi_connect_arg_names = function() "dbi_test_arg")
+  con <- dbConnect(ArgsDriver(), dbname = "db", dbi_test_arg = 42)
+  expect_identical(
+    attr(con, ".dbi", exact = TRUE),
+    list(drv = ArgsDriver(), dbi_test_arg = 42)
+  )
+  expect_identical(con@dbname, "db")
+})
+
+test_that("dbConnect() neither keeps nor evaluates other arguments", {
+  local_mocked_bindings(dbi_connect_arg_names = function() "dbi_test_arg")
+  count <- 0
+  con <- dbConnect(
+    ArgsDriver(),
+    dbname = "db",
+    dbi_test_arg = TRUE,
+    other = stop("boom"),
+    counted = {
+      count <- count + 1
+    }
+  )
+  expect_identical(
+    attr(con, ".dbi", exact = TRUE),
+    list(drv = ArgsDriver(), dbi_test_arg = TRUE)
+  )
+  expect_identical(count, 0)
+})
+
+test_that("dbConnect() keeps only the driver without DBI-level arguments", {
+  local_mocked_bindings(dbi_connect_arg_names = function() "dbi_test_arg")
+  con <- dbConnect(ArgsDriver(), "db", user = "me")
+  expect_identical(attr(con, ".dbi", exact = TRUE), list(drv = ArgsDriver()))
+  attr(con, ".dbi") <- list()
+  expect_identical(con, ArgsConnection(dbname = "db"))
+})
+
+test_that("dbConnect() skips a DBI-level argument that fails", {
+  local_mocked_bindings(
+    dbi_connect_arg_names = function() c("dbi_test_arg", "dbi_test_arg2")
+  )
+  con <- dbConnect(
+    ArgsDriver(),
+    dbname = "db",
+    dbi_test_arg = stop("boom"),
+    dbi_test_arg2 = "ok"
+  )
+  expect_s4_class(con, "ArgsConnection")
+  expect_identical(
+    attr(con, ".dbi", exact = TRUE),
+    list(drv = ArgsDriver(), dbi_test_arg2 = "ok")
+  )
+})
+
 test_that("dbConnect() never fails because of the state DBI keeps", {
+  local_mocked_bindings(dbi_connect_arg_names = function() stop("boom"))
+  con <- dbConnect(ArgsDriver(), dbname = "db", dbi_test_arg = 1)
+  expect_identical(attr(con, ".dbi", exact = TRUE), list(drv = ArgsDriver()))
+
   local_mocked_bindings(merge_dbi_state = function(state, values) stop("boom"))
   con <- dbConnect(ArgsDriver(), dbname = "db")
   expect_identical(con, ArgsConnection(dbname = "db"))
@@ -21,9 +79,13 @@ test_that("DBI's state survives a classed list written by a backend", {
 })
 
 test_that("dbConnect() keeps the state in connections without the slot", {
+  local_mocked_bindings(dbi_connect_arg_names = function() "dbi_test_arg")
   drv <- ArgsDriver(kind = "noslot")
-  con <- dbConnect(drv, dbname = "db")
-  expect_identical(attr(con, ".dbi", exact = TRUE), list(drv = drv))
+  con <- dbConnect(drv, dbname = "db", dbi_test_arg = 1)
+  expect_identical(
+    attr(con, ".dbi", exact = TRUE),
+    list(drv = drv, dbi_test_arg = 1)
+  )
   expect_identical(dbi_driver(con), drv)
   expect_true(validObject(con))
 })
@@ -55,7 +117,7 @@ test_that("a wrapper connection leaves the inner connection alone", {
 
   inner <- NULL
   setMethod("dbConnect", "ArgsWrapperDriver", function(drv, ...) {
-    inner <<- dbConnect(ArgsDriver(), dbname = "inner")
+    inner <<- dbConnect(ArgsDriver(), dbname = "inner", dbi_test_arg = "inner")
     new("ArgsWrapper", inner)
   })
   on.exit(
@@ -64,11 +126,18 @@ test_that("a wrapper connection leaves the inner connection alone", {
     after = FALSE
   )
 
+  local_mocked_bindings(dbi_connect_arg_names = function() "dbi_test_arg")
   drv <- new("ArgsWrapperDriver")
-  con <- dbConnect(drv)
+  con <- dbConnect(drv, dbi_test_arg = "outer")
   expect_s4_class(con, "ArgsWrapper")
-  expect_identical(attr(con, ".dbi", exact = TRUE), list(drv = drv))
-  expect_identical(attr(inner, ".dbi", exact = TRUE), list(drv = ArgsDriver()))
+  expect_identical(
+    attr(con, ".dbi", exact = TRUE),
+    list(drv = drv, dbi_test_arg = "outer")
+  )
+  expect_identical(
+    attr(inner, ".dbi", exact = TRUE),
+    list(drv = ArgsDriver(), dbi_test_arg = "inner")
+  )
 })
 
 test_that("a connection from a connector keeps the inner driver", {
@@ -89,6 +158,29 @@ test_that("a connection from a connector keeps the inner driver", {
   # Nothing is kept for a connector without a driver
   attr(cnr, ".drv") <- NULL
   expect_identical(dbi_connect_driver(cnr), list())
+})
+
+test_that("a connection from a connector keeps DBI-level arguments", {
+  local_mocked_bindings(dbi_connect_arg_names = function() "dbi_test_arg")
+  drv <- ArgsDriver()
+  cnr <- new(
+    "DBIConnector",
+    .drv = drv,
+    .conn_args = list(dbname = "a", dbi_test_arg = "connector")
+  )
+  con <- dbConnect(cnr)
+  expect_identical(
+    attr(con, ".dbi", exact = TRUE),
+    list(drv = drv, dbi_test_arg = "connector")
+  )
+  expect_identical(dbi_driver(con), drv)
+
+  # Arguments passed to dbConnect() win over connector arguments
+  con <- dbConnect(cnr, dbi_test_arg = "call")
+  expect_identical(
+    attr(con, ".dbi", exact = TRUE),
+    list(drv = drv, dbi_test_arg = "call")
+  )
 })
 
 test_that("a clone keeps the driver of the original connection", {
