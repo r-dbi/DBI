@@ -1,4 +1,4 @@
-# Test backend for the arguments that dbConnect() stores in the connection
+# Test backend for the DBI-level arguments that dbConnect() keeps
 ArgsDriver <- setClass(
   "ArgsDriver",
   contains = "DBIDriver",
@@ -10,21 +10,15 @@ ArgsConnection <- setClass(
   contains = "DBIConnection",
   slots = c(dbname = "character")
 )
-ArgsRefConnection <- setRefClass(
-  "ArgsRefConnection",
-  contains = "DBIConnection",
-  fields = list(dbname = "character")
-)
 setMethod("dbConnect", "ArgsDriver", function(drv, dbname = "", ...) {
   switch(
     drv@kind,
     slots = ArgsConnection(dbname = dbname),
-    ref = ArgsRefConnection$new(dbname = dbname),
     # Simulates a backend installed against a version of DBI
-    # whose DBIConnection class has no .dbi_state slot
+    # whose DBIConnection class has no .dbi slot
     noslot = {
       con <- ArgsConnection(dbname = dbname)
-      attr(con, ".dbi_state") <- NULL
+      attr(con, ".dbi") <- NULL
       con
     }
   )

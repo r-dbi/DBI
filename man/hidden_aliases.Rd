@@ -10,13 +10,13 @@
 %   R/dbExecute_DBIConnection_character.R, R/dbExistsTable_DBIConnection_Id.R,
 %   R/dbFetchArrowChunk_DBIResultArrow.R, R/dbFetchArrow_DBIResultArrow.R,
 %   R/dbFetch_DBIResult.R, R/dbFetch_DBIResultArrow.R,
-%   R/dbGetConnectArgs_DBIConnection.R, R/dbGetConnectArgs_DBIConnector.R,
-%   R/dbGetInfo_DBIResult.R, R/dbGetInfo_DBIResultArrow.R,
-%   R/dbGetQueryArrow_DBIConnection.R, R/dbGetQuery_DBIConnection_character.R,
-%   R/dbGetRowCount_DBIResultArrow.R, R/dbGetRowsAffected_DBIResultArrow.R,
-%   R/dbGetStatement_DBIResultArrow.R, R/dbHasCompleted_DBIResultArrow.R,
-%   R/dbIsReadOnly_DBIConnector.R, R/dbIsReadOnly_DBIObject.R,
-%   R/dbIsValid_DBIResultArrowDefault.R, R/dbListFields_DBIConnection_Id.R,
+%   R/dbGetConnectArgs_DBIConnector.R, R/dbGetInfo_DBIResult.R,
+%   R/dbGetInfo_DBIResultArrow.R, R/dbGetQueryArrow_DBIConnection.R,
+%   R/dbGetQuery_DBIConnection_character.R, R/dbGetRowCount_DBIResultArrow.R,
+%   R/dbGetRowsAffected_DBIResultArrow.R, R/dbGetStatement_DBIResultArrow.R,
+%   R/dbHasCompleted_DBIResultArrow.R, R/dbIsReadOnly_DBIConnector.R,
+%   R/dbIsReadOnly_DBIObject.R, R/dbIsValid_DBIResultArrowDefault.R,
+%   R/dbListFields_DBIConnection_Id.R,
 %   R/dbListFields_DBIConnection_character.R,
 %   R/dbListObjects_DBIConnection_ANY.R, R/dbQuoteIdentifier_DBIConnection.R,
 %   R/dbQuoteLiteral_DBIConnection.R, R/dbQuoteString_DBIConnection.R,
@@ -78,8 +78,6 @@
 \alias{dbFetch,DBIResult-method}
 \alias{dbFetch_DBIResultArrow}
 \alias{dbFetch,DBIResultArrow-method}
-\alias{dbGetConnectArgs_DBIConnection}
-\alias{dbGetConnectArgs,DBIConnection-method}
 \alias{dbGetConnectArgs_DBIConnector}
 \alias{dbGetConnectArgs,DBIConnector-method}
 \alias{dbGetInfo_DBIResult}
@@ -212,8 +210,6 @@
 \S4method{dbFetch}{DBIResult}(res, n = -1, ...)
 
 \S4method{dbFetch}{DBIResultArrow}(res, n = -1, ...)
-
-\S4method{dbGetConnectArgs}{DBIConnection}(drv, eval = TRUE, ...)
 
 \S4method{dbGetConnectArgs}{DBIConnector}(drv, eval = TRUE, ...)
 

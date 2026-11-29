@@ -12,13 +12,13 @@ and it provides access to dynamic queries, result sets, DBMS session management 
 
 Individual drivers are free to implement single or multiple simultaneous connections.
 
-The \code{.dbi_state} slot is reserved for DBI.
-\code{\link[=dbConnect]{dbConnect()}} fills it with a fresh environment
-that holds the arguments of the call, see \code{\link[=dbGetConnectArgs]{dbGetConnectArgs()}}.
-Backends never need to set or read it.
-The classes of a backend that was installed against an older version of DBI
-lack the slot, as do objects deserialized from such a version.
-DBI therefore reads and writes it with \code{\link[=attr]{attr()}} and never with \code{@}.
+The \code{.dbi} slot, a named list, is reserved for DBI.
+\code{\link[=dbConnect]{dbConnect()}} keeps the DBI-level arguments there.
+Backends must not write to it.
+Read it with \code{attr(con, ".dbi", exact = TRUE)}, not \code{con@.dbi}:
+objects from a backend installed against an older version of DBI,
+or deserialized from one, lack the slot,
+and \code{attr()} returns \code{NULL} for them.
 }
 
 \examples{

@@ -1,14 +1,7 @@
 #' @rdname hidden_aliases
 #' @usage NULL
 dbConnect_DBIConnector <- function(drv, ...) {
-  all_args <- merge_connector_args(drv, list(...), eval = TRUE)
-  do.call(dbConnect, all_args)
-}
-#' @rdname hidden_aliases
-#' @export
-setMethod("dbConnect", signature("DBIConnector"), dbConnect_DBIConnector)
-
-merge_connector_args <- function(drv, dots_args, eval) {
+  dots_args <- list(...)
   has_name <- names2(dots_args) != ""
 
   # Unnamed dots come first (they are not picked up by modifyList())
@@ -20,13 +13,18 @@ merge_connector_args <- function(drv, dots_args, eval) {
 
   # Named dots are supplemented with connector args
   extra_args <- utils::modifyList(
-    dbGetConnectArgs(drv, eval = eval),
+    dbGetConnectArgs(drv),
     named_dots
   )
 
-  c(
+  all_args <- c(
     list(drv = drv@.drv),
     unnamed_dots,
     extra_args
   )
+
+  do.call(dbConnect, all_args)
 }
+#' @rdname hidden_aliases
+#' @export
+setMethod("dbConnect", signature("DBIConnector"), dbConnect_DBIConnector)

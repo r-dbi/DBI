@@ -6,13 +6,13 @@
 #' @section Implementation note:
 #' Individual drivers are free to implement single or multiple simultaneous connections.
 #'
-#' The `.dbi_state` slot is reserved for DBI.
-#' [dbConnect()] fills it with a fresh environment
-#' that holds the arguments of the call, see [dbGetConnectArgs()].
-#' Backends never need to set or read it.
-#' The classes of a backend that was installed against an older version of DBI
-#' lack the slot, as do objects deserialized from such a version.
-#' DBI therefore reads and writes it with [attr()] and never with `@`.
+#' The `.dbi` slot, a named list, is reserved for DBI.
+#' [dbConnect()] keeps the DBI-level arguments there.
+#' Backends must not write to it.
+#' Read it with `attr(con, ".dbi", exact = TRUE)`, not `con@.dbi`:
+#' objects from a backend installed against an older version of DBI,
+#' or deserialized from one, lack the slot,
+#' and `attr()` returns `NULL` for them.
 #'
 #' @docType class
 #' @name DBIConnection-class
@@ -30,8 +30,8 @@
 #' @export
 setClass(
   "DBIConnection",
-  slots = c(.dbi_state = "environment"),
-  prototype = prototype(.dbi_state = emptyenv()),
+  slots = c(.dbi = "list"),
+  prototype = prototype(.dbi = list()),
   contains = c("DBIObject", "VIRTUAL")
 )
 
