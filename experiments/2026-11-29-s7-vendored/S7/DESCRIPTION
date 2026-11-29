@@ -23,6 +23,9 @@ Description: A new object oriented programming system designed to be a
     Object-Oriented Programming Working Group, which includes
     representatives from R-Core, 'Bioconductor', 'Posit'/'tidyverse', and
     the wider R community.
+    This is a copy of S7 1.0.0 adapted for an experiment in
+    <https://github.com/r-dbi/DBI/pull/795>, not a release of S7:
+    report problems with it there, not to the S7 maintainer.
 License: MIT + file LICENSE
 URL: https://rconsortium.github.io/S7/,
         https://github.com/RConsortium/S7
@@ -52,5 +55,4 @@ Author: Object-Oriented Programming Working Group [cph],
   Hadley Wickham [aut, cre] (ORCID:
     <https://orcid.org/0000-0003-4757-117X>)
 Maintainer: Hadley Wickham <hadley@posit.co>
-Repository: CRAN
 Date/Publication: 2026-11-19 08:40:02 UTC

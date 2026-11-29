@@ -1,6 +1,6 @@
 # `prop()` never returns for an S4 subclass of an abstract S7 class
 
-`prop()` loops forever, and cannot be interrupted, when called on an object of an S4 class that extends an abstract S7 class registered with `S4_register()`. The same works for a concrete S7 parent.
+`prop()` loops forever when called on an object of an S4 class that extends an abstract S7 class registered with `S4_register()`. The same works for a concrete S7 parent.
 
 ## Reprex
 
@@ -39,18 +39,18 @@ callr::r(
 # but the R-level check_is_S7() that is meant to signal the error accepts it:
 x <- methods::new("Child4", a = 1)
 check_is_S7(x)
-# Expected: an error, or nothing if prop() accepts the object too
+# Expected: the same verdict as prop(): an error if prop() rejects x, nothing if it accepts it
 S7_inherits(x)
 #> [1] TRUE
 ```
 
 ## Expected and actual
 
-Expected: `prop(x, "a")` returns `1`, as it does when `Base` is not abstract, or signals an error. Actual: it never returns, and the process has to be killed.
+Expected: `prop(x, "a")` returns `1`, as it does when `Base` is not abstract, or signals an error. Actual: it never returns. It cannot be interrupted either, which the reprex does not show: it follows from the busy loop `while(1);` in C, which never checks for an interrupt (https://github.com/RConsortium/S7/blob/584d1a160acede153f1891a42268ad719387e9c9/src/prop.c#L97, tag v1.0.0).
 
 ## Cause
 
-The C function `prop_()` checks `is_s7_object()`, which looks for `"S7_object"` in the class or in the `.S3Class` slot. An S4 class that extends an abstract S7 class has neither, because `S4_register()` registers an abstract class as a virtual S4 class without `setOldClass()`. `prop_()` then calls `signal_is_not_S7()`, which calls the R function `check_is_S7()` to signal the error and follows it with `while(1);`. But `check_is_S7()` uses `has_S7_class()`, which finds the `_S7_class` slot that the S4 subclass inherits from the registered class's prototype, so it returns without an error, and the C code spins.
+The C function `prop_()` checks `is_s7_object()`, which looks for `"S7_object"` in the class or in the `.S3Class` slot. An S4 class that extends an abstract S7 class has neither, because `S4_register()` registers an abstract class as a virtual S4 class without `setOldClass()`. `prop_()` then calls `signal_is_not_S7()`, which calls the R function `check_is_S7()` to signal the error and follows it with `while(1);` (https://github.com/RConsortium/S7/blob/584d1a160acede153f1891a42268ad719387e9c9/src/prop.c#L97). But `check_is_S7()` uses `has_S7_class()`, which finds the `_S7_class` slot that the S4 subclass inherits from the registered class's prototype, so it returns without an error, and the C code spins.
 
 ## Proposed fix
 

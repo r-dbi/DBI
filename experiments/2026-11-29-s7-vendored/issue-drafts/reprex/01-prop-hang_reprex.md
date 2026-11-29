@@ -31,7 +31,7 @@ callr::r(
 # but the R-level check_is_S7() that is meant to signal the error accepts it:
 x <- methods::new("Child4", a = 1)
 check_is_S7(x)
-# Expected: an error, or nothing if prop() accepts the object too
+# Expected: the same verdict as prop(): an error if prop() rejects x, nothing if it accepts it
 S7_inherits(x)
 #> [1] TRUE
 ```

@@ -31,6 +31,9 @@ The changes:
   The C code that signals the error no longer loops forever when the two checks disagree.
 - An S4 class that `S4_register()` created for an S7 class dispatches and registers under the S7 class's name,
   so S7 methods for an S7 class reach objects of S4 subclasses of it.
+  This changes behavior for code that uses S7 alone: for a registered abstract S7 class `A`,
+  `method(g, methods::getClass("A")) <-` stored its method under `S4/A` and now stores it under `A`,
+  the key of `method(g, A) <-`, so each of the two now overwrites the other.
 - `S7_inherits()` uses `methods::is()` for an S4 object and an S7 class registered with S4.
 - `S4_register()` accepts a concrete S7 class whose parent is an abstract S7 class registered with S4.
 - The dispatch vector of an S4 object is cached per class definition.
@@ -38,6 +41,11 @@ The changes:
   The S4 generic runs the S7 generic's body with `S7_dispatch()` replaced by `standardGeneric()`.
   S4 methods come first; the S4 default method dispatches on the S7 generic's methods.
   `method<-`, `method()` and `method_explain()` given the S4 generic use the S7 generic.
+
+The copy is not the upstream release:
+its `DESCRIPTION` keeps S7's authors, as its MIT license requires, but drops the `Repository: CRAN` field and says so,
+and problems with it belong to [#795](https://github.com/r-dbi/DBI/pull/795), not to S7's maintainer.
+No tests were added for the changes.
 
 DBI uses the adapted S7 as a separate package, installed into a library of its own, not vendored into DBI's `R/`.
 S7 has compiled code and defines classes and methods in its own namespace that S7 classes elsewhere refer to,
@@ -143,7 +151,8 @@ The scripts:
     and 7.3 µs for an S4 subclass of an abstract S7 class that finds the S7 method for its parent.
 - `dbGetQuery()` on a ten-row RSQLite table, with the RSQLite binary, took medians of 189, 196 and 203 µs with `main`
   and 202, 223 and 212 µs with `s7v`, in three interleaved rounds ([`output/bench-dbgetquery.txt`](output/bench-dbgetquery.txt)).
-  `s7v` was slower in each round, by 9 to 27 µs.
+  `s7v` was slower in each round, by 9 to 27 µs, in this one recorded run.
+  Timings vary between runs: another run of the same scripts, not recorded here, gave 10 to 40 µs, or 5 to 22 %.
   With `s7v`, the call goes through S4 dispatch to the S4 default method, then S7 dispatch on the S4 connection.
   `dbConnect()` with `dbDisconnect()`, which find RSQLite's S4 methods first, showed no consistent order.
 - The move needs the changes to S7 in a release of S7.
@@ -175,7 +184,7 @@ A minimal S7 backend works alongside them.
 S7 tools work on the S4 backends' objects, except properties, which reach only backends installed against the S7 DBI.
 The cost is S7 dispatch where DBI's own methods become S7 methods:
 about 7 µs per call on an S4 object against under 1 µs for S4 dispatch,
-and 5 to 14 % on a small `dbGetQuery()` on RSQLite.
+and 5 to 14 % on a small `dbGetQuery()` on RSQLite in the recorded run.
 S4 code that looks up one of DBI's methods by name with `getMethod()` breaks once that method is an S7 method.
 
 ## Not tested
@@ -187,6 +196,9 @@ S4 code that looks up one of DBI's methods by name with `getMethod()` breaks onc
 - A backend that registers an S4 method for one of DBI's own classes on a generic that DBI moved to S7.
   Such a method takes precedence over the S7 methods of more specific classes.
 - Redefining an S4 superclass in a running session, which the dispatch cache does not notice.
+- Tests for the changes to S7: S7's own test suite passes, but no test covers what the changes add.
+- Code that registers S7 methods both for a registered abstract S7 class and for its S4 class from `methods::getClass()`,
+  which the adapted S7 stores under one key.
 - Older R versions, and platforms other than Linux.
 
 ## Replicating
@@ -201,6 +213,7 @@ other binaries can change the results.
 It installs S7, bench and callr into the default library if missing,
 and downloads the source tarballs of S7 1.0.0 and RSQLite 3.54.1 from CRAN.
 It takes about 15 minutes.
+The recorded output replaces the work directory by `$WORK`, the default R library by `<R library>`, and the home directory by `~`.
 
 The issue drafts render their reprexes from [`issue-drafts/reprex/`](issue-drafts/reprex/)
 with `reprex::reprex(input = <file>, venue = "gh")`, against CRAN S7;

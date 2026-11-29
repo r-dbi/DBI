@@ -56,6 +56,7 @@ R_LIBS=$L/S7 Rscript "$here/bench-dispatch.R" > "$out/bench-dispatch-vendored.tx
 "$here/bench.sh" > "$out/bench-dbgetquery.txt" 2>&1
 
 mkdir -p "$here/output"
+rlib=$(Rscript -e 'cat(.libPaths()[[1]])')
 for f in versions s7-tests-cran s7-tests-vendored abstract-cran abstract-vendored register-child-cran \
   register-child-vendored installed-backends-main installed-backends-s7v probe-backends s7-tools-probe-main \
   s7-tools-probe-s7v tests-dbi-main tests-dbi-s7v tests-rsqlite-main tests-rsqlite-s7v bench-dispatch-cran \
@@ -64,6 +65,6 @@ for f in versions s7-tests-cran s7-tests-vendored abstract-cran abstract-vendore
   case $f in
     s7-tools-*) grep -v -E 'duckdb is storing|^ℹ|^This persists' "$out/$f.txt" ;;
     *) cat "$out/$f.txt" ;;
-  esac | sed -e "s|$WORK|\$WORK|g" -e "s|$HOME|~|g" > "$here/output/$f.txt"
+  esac | sed -e "s|$WORK|\$WORK|g" -e "s|$rlib|<R library>|g" -e "s|$HOME|~|g" > "$here/output/$f.txt"
 done
 (cd "$WORK/src" && diff -ru main s7v | grep -v '^diff -ru' | sed -E 's/^((\+\+\+|---) [^\t]*)\t.*/\1/') > "$here/output/dbi-s7v.diff" || true
