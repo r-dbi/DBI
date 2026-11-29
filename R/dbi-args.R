@@ -23,7 +23,7 @@ set_dbi_args <- function(con, ...) {
       }
 
       # Names only, without forcing any argument
-      dots_names <- names(substitute(list(...)))[-1L]
+      dots_names <- ...names()
       idx <- which(dots_names %in% dbi_connect_arg_names())
       if (length(idx) == 0L) {
         return(con)
@@ -32,10 +32,7 @@ set_dbi_args <- function(con, ...) {
       captured <- list()
       for (i in idx) {
         # Forces only the i-th argument
-        value <- tryCatch(
-          list(eval(as.name(paste0("..", i)))),
-          error = function(e) NULL
-        )
+        value <- tryCatch(list(...elt(i)), error = function(e) NULL)
         if (!is.null(value)) {
           captured[dots_names[[i]]] <- value
         }
