@@ -1,0 +1,53 @@
+DBI 1.3.0.9018 from s7mo; S7 1.0.0.9000 from S7m 
+
+## S4 tools on DBI's method for dbGetQuery()
+  existsMethod('dbGetQuery', c('DBIConnection', 'character')): TRUE
+  class(getMethod('dbGetQuery', c('DBIConnection', 'character'))): MethodDefinition
+  existsMethod('dbConnect', 'DBIConnector'): TRUE
+  showMethods('dbGetQuery'), without inherited methods:
+    Function: dbGetQuery (package DBI)
+    conn="ANY", statement="ANY"
+    conn="DBIConnection", statement="character"
+
+## S4 code that calls DBI's method for dbGetQuery()
+  callNextMethod() from an S4 method (an error from dbSendQuery() means it reached DBI's method): error: DBI's method called dbSendQuery()
+  getMethod('dbGetQuery', c('DBIConnection', 'character'))(local, 'SELECT 1'): error: DBI's method called dbSendQuery()
+  selectMethod('dbGetQuery', c('LocalConnection', 'character'))@defined: LocalConnection
+
+## RSQLite 
+  class: SQLiteConnection
+  dbGetQuery(): 1
+  S4 method selected for dbGetQuery(): DBIConnection
+  S7 method found for dbGetQuery(): <DBIConnection> <character>    
+  slots, namespace copy of the class: ptr                 dbname              loadable.extensions flags               vfs                 ref                 bigint              extended_types      check_utf8         
+  slots, getClass(): ptr                 dbname              loadable.extensions flags               vfs                 ref                 bigint              extended_types      check_utf8         
+  superclasses, getClass(): DBIConnection DBIObject    
+  attributes of the connection: ptr                 dbname              loadable.extensions flags               vfs                 ref                 bigint              extended_types      check_utf8          class              
+  is(con, 'DBIConnection'): TRUE
+  S7_inherits(con, DBIConnection): TRUE
+  validObject(con): valid
+  con@.dbi: error: no slot of name ".dbi" for this object of class "SQLiteConnection"
+  prop(con, '.dbi'): error: `new("SQLiteConnection", ptr = <pointer: 0x...>, dbname = "", ` must be an <S7_object>, no
+  prop(con, '.dbi') <- list(a = 1): error: `new("SQLiteConnection", ptr = <pointer: 0x...>, dbname = "", ` must be an <S7_object>, no
+  con@.dbi <- list(a = 1): error: ‘.dbi’ is not a slot in class “SQLiteConnection”
+  dbGetQuery() after con@.dbi <-: 1
+  dbDisconnect(): TRUE
+
+## duckdb 
+  class: duckdb_connection
+  dbGetQuery(): 1
+  S4 method selected for dbGetQuery(): DBIConnection
+  S7 method found for dbGetQuery(): <DBIConnection> <character>    
+  slots, namespace copy of the class: conn_ref       driver         debug          convert_opts   reserved_words timezone_out   tz_out_convert bigint        
+  slots, getClass(): conn_ref       driver         debug          convert_opts   reserved_words timezone_out   tz_out_convert bigint        
+  superclasses, getClass(): DBIConnection DBIObject    
+  attributes of the connection: conn_ref       driver         debug          convert_opts   reserved_words timezone_out   tz_out_convert bigint         class         
+  is(con, 'DBIConnection'): TRUE
+  S7_inherits(con, DBIConnection): TRUE
+  validObject(con): valid
+  con@.dbi: error: no slot of name ".dbi" for this object of class "duckdb_connection"
+  prop(con, '.dbi'): error: `new("duckdb_connection", conn_ref = <pointer: 0x...>, ` must be an <S7_object>, not a S4<
+  prop(con, '.dbi') <- list(a = 1): error: `new("duckdb_connection", conn_ref = <pointer: 0x...>, ` must be an <S7_object>, not a S4<
+  con@.dbi <- list(a = 1): error: ‘.dbi’ is not a slot in class “duckdb_connection”
+  dbGetQuery() after con@.dbi <-: 1
+  dbDisconnect(): TRUE

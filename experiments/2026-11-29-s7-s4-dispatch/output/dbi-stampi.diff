@@ -1,0 +1,13 @@
+--- main/R/01-DBIObject.R
++++ stampi/R/01-DBIObject.R
+@@ -42,4 +42,8 @@
+ #' dbDisconnect(con)
+ #' @export
+ #' @name DBIObject-class
+-setClass("DBIObject", "VIRTUAL")
++setClass(
++  "DBIObject",
++  representation("VIRTUAL", .dbi_abi = "integer"),
++  prototype = prototype(.dbi_abi = 2L)
++)
+Only in stampi/R: stale-check.R

@@ -1,0 +1,15 @@
+R 4.5.3 S7 1.0.0.9000 from S7f 
+# A tibble: 11 × 3
+   expression                                  min   median
+   <bch:expr>                             <bch:tm> <bch:tm>
+ 1 S4 generic, S4 object                  632.95ns 677.07ns
+ 2 S7 generic, S7 object                    1.54µs   2.06µs
+ 3 S7 generic, S4 object                    1.58µs   2.15µs
+ 4 one closure call                       120.96ns 132.01ns
+ 5 four nested closure calls              542.96ns 591.04ns
+ 6 obj_dispatch() in R, S7 object         876.96ns   1.05µs
+ 7 obj_dispatch() in R, S4 object           3.11µs   3.96µs
+ 8 S4_obj_dispatch() in R, cached            2.5µs   3.04µs
+ 9 methods::getClassDef()                 707.92ns 758.91ns
+10 method lookup in C, S7 dispatch vector 244.01ns    261ns
+11 method lookup in C, S4 dispatch vector 245.05ns  263.1ns

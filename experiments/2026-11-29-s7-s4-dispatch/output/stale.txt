@@ -1,0 +1,192 @@
+
+### R CMD check of probebackend against the variant stamp
+Status: OK
+
+### DBI variant stamp, R_DBI_STALE_BACKEND=error
+DBI 1.3.0.9018 from stamp ; R_DBI_STALE_BACKEND = error 
+
+## RSQLite 
+  create the driver: ok: SQLiteDriver
+  dbConnect(): error of class DBI_stale_backend, call NULL:
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'SQLiteDriver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("RSQLite").
+    Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
+
+## duckdb 
+  create the driver: ok: duckdb_driver
+  dbConnect(): error of class DBI_stale_backend, call NULL:
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb_driver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("duckdb").
+    Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
+
+## probebackend 
+  create the driver: ok: ProbeDriver
+  dbConnect(): ok: ProbeConnection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: 2 
+
+### DBI variant stamp, R_DBI_STALE_BACKEND=warn
+DBI 1.3.0.9018 from stamp ; R_DBI_STALE_BACKEND = warn 
+
+## RSQLite 
+  create the driver: ok: SQLiteDriver
+  dbConnect(): warning of class DBI_stale_backend:
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'SQLiteDriver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("RSQLite").
+  dbConnect(): ok: SQLiteConnection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: none 
+
+## duckdb 
+  create the driver: ok: duckdb_driver
+  dbConnect(): warning of class DBI_stale_backend:
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb_driver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("duckdb").
+  dbConnect(): ok: duckdb_connection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: none 
+
+## probebackend 
+  create the driver: ok: ProbeDriver
+  dbConnect(): ok: ProbeConnection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: 2 
+
+### DBI variant stamp, R_DBI_STALE_BACKEND=none
+DBI 1.3.0.9018 from stamp ; R_DBI_STALE_BACKEND = none 
+
+## RSQLite 
+  create the driver: ok: SQLiteDriver
+  dbConnect(): ok: SQLiteConnection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: none 
+
+## duckdb 
+  create the driver: ok: duckdb_driver
+  dbConnect(): ok: duckdb_connection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: none 
+
+## probebackend 
+  create the driver: ok: ProbeDriver
+  dbConnect(): ok: ProbeConnection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: 2 
+
+### DBI variant stampi, R_DBI_STALE_BACKEND=error
+DBI 1.3.0.9018 from stampi ; R_DBI_STALE_BACKEND = error 
+
+## RSQLite 
+  create the driver: error of class DBI_stale_backend, call NULL:
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'SQLiteDriver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("RSQLite").
+    Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
+
+## duckdb 
+  create the driver: error of class DBI_stale_backend, call NULL:
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb_driver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("duckdb").
+    Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
+
+## probebackend 
+  create the driver: ok: ProbeDriver
+  dbConnect(): ok: ProbeConnection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: 2 
+
+### DBI variant stampi, R_DBI_STALE_BACKEND=warn
+DBI 1.3.0.9018 from stampi ; R_DBI_STALE_BACKEND = warn 
+
+## RSQLite 
+  create the driver: warning of class DBI_stale_backend:
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'SQLiteDriver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("RSQLite").
+  create the driver: ok: SQLiteDriver
+  dbConnect(): warning of class DBI_stale_backend:
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'SQLiteConnection' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("RSQLite").
+  dbConnect(): warning of class DBI_stale_backend:
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'SQLiteResult' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("RSQLite").
+  dbConnect(): ok: SQLiteConnection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: none 
+
+## duckdb 
+  create the driver: warning of class DBI_stale_backend:
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb_driver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("duckdb").
+  create the driver: ok: duckdb_driver
+  dbConnect(): warning of class DBI_stale_backend:
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb_connection' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("duckdb").
+  dbConnect(): warning of class DBI_stale_backend:
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb_result' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("duckdb").
+  dbConnect(): ok: duckdb_connection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: none 
+
+## probebackend 
+  create the driver: ok: ProbeDriver
+  dbConnect(): ok: ProbeConnection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: 2 
+
+### DBI variant stampi, R_DBI_STALE_BACKEND=none
+DBI 1.3.0.9018 from stampi ; R_DBI_STALE_BACKEND = none 
+
+## RSQLite 
+  create the driver: ok: SQLiteDriver
+  dbConnect(): ok: SQLiteConnection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: none 
+
+## duckdb 
+  create the driver: ok: duckdb_driver
+  dbConnect(): ok: duckdb_connection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: none 
+
+## probebackend 
+  create the driver: ok: ProbeDriver
+  dbConnect(): ok: ProbeConnection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: 2 
+
+### Cost of the check, probebackend installed against each variant
+DBI from main 
+# A tibble: 3 × 3
+  expression                                      min   median
+  <bch:expr>                                 <bch:tm> <bch:tm>
+1 probebackend::Probe(), new() of the driver   3.43µs   4.71µs
+2 dbConnect(drv)                              38.45µs  49.75µs
+3 the check alone, for a class that passed    129.1ns  146.1ns
+DBI from stamp 
+# A tibble: 3 × 3
+  expression                                      min   median
+  <bch:expr>                                 <bch:tm> <bch:tm>
+1 probebackend::Probe(), new() of the driver   3.45µs   5.98µs
+2 dbConnect(drv)                              47.69µs  59.97µs
+3 the check alone, for a class that passed     1.78µs   2.49µs
+DBI from stampi 
+# A tibble: 3 × 3
+  expression                                      min   median
+  <bch:expr>                                 <bch:tm> <bch:tm>
+1 probebackend::Probe(), new() of the driver  44.58µs  51.85µs
+2 dbConnect(drv)                              83.28µs 108.74µs
+3 the check alone, for a class that passed     1.76µs   2.45µs

@@ -1,0 +1,67 @@
+S7 1.0.0.9000 from S7m 
+
+## Single dispatch
+  f(child): S7 method for Parent
+  f(Reg7()), registered S7 class: S7 method for Base7
+  f(Unreg7()), S7 class not registered with S4: S7 method for Unreg7
+  f(1L): S7 method for integer
+  f(1.5): S7 method for double
+  f(TRUE): S7 method for character or logical (a union)
+  f(data.frame()), S7 says: no method
+  f(data.frame()): S7 method for list
+  f(factor('a')), S7 says: no method
+  f(factor('a')): S7 method for integer
+  showMethods('f', inherited = FALSE):
+    Function: f (package .GlobalEnv)
+    x="ANY"
+    x="Base7"
+    x="character"
+    x="integer"
+    x="list"
+    x="logical"
+    x="Parent"
+  existsMethod('f', 'Parent'): TRUE
+  existsMethod('f', 'Base7'): TRUE
+  selectMethod('f', 'GrandChild')@defined: Parent
+
+## A method registered before S4_generic()
+  existsMethod('k', 'Parent'): TRUE
+  k(child): S7 method for Parent
+
+## A method registered with setMethod() for a less specific class
+  f(Reg7()), S7 method for Reg7 too: S7 method for Reg7
+  method(f, object = Reg7()): <Reg7>
+
+## Unregistering a method
+  f(child) after method(f, Parent) <- NULL: error: Can't find method for `f(S4<Child>)`.
+  existsMethod('f', 'Parent'): FALSE
+
+## super() and callNextMethod()
+  g(child): S7 method that calls super(): S7 method for Child, then S7 method for Parent
+  g(grandchild): S4 method that calls callNextMethod(): S4 method for GrandChild, then S7 method for Child, then S7 method for Parent
+  h(child): S7 method that calls callNextMethod(): S7 method for Child, then S7 method for Parent
+
+## Multiple dispatch
+  m(child, child), S7 says: S4<Child>, S4<Parent>
+  (message: Note: method with signature ‘Child#Parent’ chosen for function ‘m’,
+ target signature ‘Child#Child’.
+ "Parent#Child" would also be valid)
+  m(child, child): S7 method for Child, Parent
+  n(child, grandchild), S7 says: S4<Child>, <ANY>
+  (message: Note: method with signature ‘Parent#GrandChild’ chosen for function ‘n’,
+ target signature ‘Child#GrandChild’.
+ "Child#ANY" would also be valid)
+  n(child, grandchild): S7 method for Parent, GrandChild
+  method_explain(n, object = list(child, grandchild)):
+       n([S4/Child], [S4/GrandChild])
+       n([S4/Child], [S4/Child])
+       n([S4/Child], [S4/Parent])
+    -> n([S4/Child], [ANY])
+    *  n([S4/Parent], [S4/GrandChild])
+       n([S4/Parent], [S4/Child])
+       n([S4/Parent], [S4/Parent])
+       n([S4/Parent], [ANY])
+       n([ANY], [S4/GrandChild])
+       n([ANY], [S4/Child])
+       n([ANY], [S4/Parent])
+       n([ANY], [ANY])

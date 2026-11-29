@@ -1,0 +1,12 @@
+R 4.5.3 S7 1.0.0.9000 
+f7(s4): 1 
+# A tibble: 7 × 4
+  expression                                                     min   median `itr/sec`
+  <bch:expr>                                                <bch:tm> <bch:tm>     <dbl>
+1 S4 generic, S4 object                                     632.02ns    673ns   760741.
+2 S7 generic, S4 object                                       1.59µs   2.19µs   381807.
+3 S7 generic, S7 object                                       1.56µs   2.23µs   387701.
+4 S7 generic, S4 subclass of abstract S7 class                1.59µs    2.1µs   396448.
+5 S4_generic(), S4 object, S4 method                        629.11ns 928.06ns   807800.
+6 S4_generic(), S7 object, S7 method                          1.66µs   2.34µs   362003.
+7 S4_generic(), S4 subclass of abstract S7 class, S7 method 635.86ns 850.88ns   940073.

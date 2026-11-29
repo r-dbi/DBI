@@ -1,0 +1,152 @@
+## bench-dbi-dispatch.R
+# round 1
+DBI from main ; S7 from S7v 
+# A tibble: 2 × 3
+  expression                                        min   median
+  <bch:expr>                                   <bch:tm> <bch:tm>
+1 dbGetQuery(), DBI's method for DBIConnection  20.18µs  26.17µs
+2 dbSendQuery(), the backend's S4 method         5.55µs   6.67µs
+DBI from s7v ; S7 from S7v 
+# A tibble: 2 × 3
+  expression                                        min   median
+  <bch:expr>                                   <bch:tm> <bch:tm>
+1 dbGetQuery(), DBI's method for DBIConnection  31.77µs   40.9µs
+2 dbSendQuery(), the backend's S4 method         6.62µs    7.8µs
+DBI from s7m ; S7 from S7m 
+# A tibble: 2 × 3
+  expression                                        min   median
+  <bch:expr>                                   <bch:tm> <bch:tm>
+1 dbGetQuery(), DBI's method for DBIConnection  20.04µs  27.62µs
+2 dbSendQuery(), the backend's S4 method         6.96µs   8.96µs
+DBI from s7mo ; S7 from S7m 
+# A tibble: 2 × 3
+  expression                                        min   median
+  <bch:expr>                                   <bch:tm> <bch:tm>
+1 dbGetQuery(), DBI's method for DBIConnection  20.17µs  29.85µs
+2 dbSendQuery(), the backend's S4 method         7.12µs   8.88µs
+# round 2
+DBI from main ; S7 from S7v 
+# A tibble: 2 × 3
+  expression                                        min   median
+  <bch:expr>                                   <bch:tm> <bch:tm>
+1 dbGetQuery(), DBI's method for DBIConnection   24.8µs  32.48µs
+2 dbSendQuery(), the backend's S4 method         6.74µs   9.12µs
+DBI from s7v ; S7 from S7v 
+# A tibble: 2 × 3
+  expression                                        min   median
+  <bch:expr>                                   <bch:tm> <bch:tm>
+1 dbGetQuery(), DBI's method for DBIConnection  28.21µs   43.4µs
+2 dbSendQuery(), the backend's S4 method         6.79µs   9.44µs
+DBI from s7m ; S7 from S7m 
+# A tibble: 2 × 3
+  expression                                        min   median
+  <bch:expr>                                   <bch:tm> <bch:tm>
+1 dbGetQuery(), DBI's method for DBIConnection  24.86µs     32µs
+2 dbSendQuery(), the backend's S4 method         7.08µs    9.2µs
+DBI from s7mo ; S7 from S7m 
+# A tibble: 2 × 3
+  expression                                        min   median
+  <bch:expr>                                   <bch:tm> <bch:tm>
+1 dbGetQuery(), DBI's method for DBIConnection     24µs  31.34µs
+2 dbSendQuery(), the backend's S4 method            7µs   9.05µs
+# round 3
+DBI from main ; S7 from S7v 
+# A tibble: 2 × 3
+  expression                                        min   median
+  <bch:expr>                                   <bch:tm> <bch:tm>
+1 dbGetQuery(), DBI's method for DBIConnection  24.49µs   32.5µs
+2 dbSendQuery(), the backend's S4 method         5.69µs   8.28µs
+DBI from s7v ; S7 from S7v 
+# A tibble: 2 × 3
+  expression                                        min   median
+  <bch:expr>                                   <bch:tm> <bch:tm>
+1 dbGetQuery(), DBI's method for DBIConnection   27.3µs  41.99µs
+2 dbSendQuery(), the backend's S4 method          7.2µs   9.56µs
+DBI from s7m ; S7 from S7m 
+# A tibble: 2 × 3
+  expression                                        min   median
+  <bch:expr>                                   <bch:tm> <bch:tm>
+1 dbGetQuery(), DBI's method for DBIConnection  24.36µs  33.21µs
+2 dbSendQuery(), the backend's S4 method         7.18µs   9.34µs
+DBI from s7mo ; S7 from S7m 
+# A tibble: 2 × 3
+  expression                                        min   median
+  <bch:expr>                                   <bch:tm> <bch:tm>
+1 dbGetQuery(), DBI's method for DBIConnection   25.7µs  33.36µs
+2 dbSendQuery(), the backend's S4 method          5.6µs   7.38µs
+## bench-dbgetquery.R
+# round 1
+DBI variant main, RSQLite binary: DBI 1.3.0.9018 from main, RSQLite 3.54.1 from backends, attribute _S7_class on connection: FALSE
+# A tibble: 2 × 5
+  expression                  min   median `itr/sec` n_itr
+  <bch:expr>             <bch:tm> <bch:tm>     <dbl> <int>
+1 dbGetQuery                118µs    174µs     4845.  4983
+2 dbConnect_dbDisconnect    582µs      1ms      948.  4946
+DBI variant s7v, RSQLite binary: DBI 1.3.0.9018 from s7v, RSQLite 3.54.1 from backends, attribute _S7_class on connection: FALSE
+# A tibble: 2 × 5
+  expression                  min   median `itr/sec` n_itr
+  <bch:expr>             <bch:tm> <bch:tm>     <dbl> <int>
+1 dbGetQuery                135µs 203.64µs     4328.  4976
+2 dbConnect_dbDisconnect    666µs   1.01ms      923.  4928
+DBI variant s7m, RSQLite binary: DBI 1.3.0.9018 from s7m, RSQLite 3.54.1 from backends, attribute _S7_class on connection: FALSE
+# A tibble: 2 × 5
+  expression                  min   median `itr/sec` n_itr
+  <bch:expr>             <bch:tm> <bch:tm>     <dbl> <int>
+1 dbGetQuery                122µs  169.2µs     5325.  4978
+2 dbConnect_dbDisconnect    652µs    1.1ms      884.  4928
+DBI variant s7mo, RSQLite binary: DBI 1.3.0.9018 from s7mo, RSQLite 3.54.1 from backends, attribute _S7_class on connection: FALSE
+# A tibble: 2 × 5
+  expression                  min   median `itr/sec` n_itr
+  <bch:expr>             <bch:tm> <bch:tm>     <dbl> <int>
+1 dbGetQuery                116µs 146.36µs     6319.  4984
+2 dbConnect_dbDisconnect    648µs   1.08ms      860.  4948
+# round 2
+DBI variant main, RSQLite binary: DBI 1.3.0.9018 from main, RSQLite 3.54.1 from backends, attribute _S7_class on connection: FALSE
+# A tibble: 2 × 5
+  expression                  min   median `itr/sec` n_itr
+  <bch:expr>             <bch:tm> <bch:tm>     <dbl> <int>
+1 dbGetQuery                120µs 232.35µs     3733.  4983
+2 dbConnect_dbDisconnect    663µs   1.08ms      900.  4946
+DBI variant s7v, RSQLite binary: DBI 1.3.0.9018 from s7v, RSQLite 3.54.1 from backends, attribute _S7_class on connection: FALSE
+# A tibble: 2 × 5
+  expression                  min   median `itr/sec` n_itr
+  <bch:expr>             <bch:tm> <bch:tm>     <dbl> <int>
+1 dbGetQuery                134µs 189.78µs     4887.  4976
+2 dbConnect_dbDisconnect    649µs   1.03ms      941.  4928
+DBI variant s7m, RSQLite binary: DBI 1.3.0.9018 from s7m, RSQLite 3.54.1 from backends, attribute _S7_class on connection: FALSE
+# A tibble: 2 × 5
+  expression                  min   median `itr/sec` n_itr
+  <bch:expr>             <bch:tm> <bch:tm>     <dbl> <int>
+1 dbGetQuery                141µs    185µs     4878.  4978
+2 dbConnect_dbDisconnect    515µs    964µs      990.  4928
+DBI variant s7mo, RSQLite binary: DBI 1.3.0.9018 from s7mo, RSQLite 3.54.1 from backends, attribute _S7_class on connection: FALSE
+# A tibble: 2 × 5
+  expression                  min   median `itr/sec` n_itr
+  <bch:expr>             <bch:tm> <bch:tm>     <dbl> <int>
+1 dbGetQuery                119µs 174.18µs     4601.  4984
+2 dbConnect_dbDisconnect    602µs   1.06ms      904.  4948
+# round 3
+DBI variant main, RSQLite binary: DBI 1.3.0.9018 from main, RSQLite 3.54.1 from backends, attribute _S7_class on connection: FALSE
+# A tibble: 2 × 5
+  expression                  min   median `itr/sec` n_itr
+  <bch:expr>             <bch:tm> <bch:tm>     <dbl> <int>
+1 dbGetQuery                116µs 162.65µs     5433.  4983
+2 dbConnect_dbDisconnect    575µs   1.05ms      927.  4946
+DBI variant s7v, RSQLite binary: DBI 1.3.0.9018 from s7v, RSQLite 3.54.1 from backends, attribute _S7_class on connection: FALSE
+# A tibble: 2 × 5
+  expression                  min   median `itr/sec` n_itr
+  <bch:expr>             <bch:tm> <bch:tm>     <dbl> <int>
+1 dbGetQuery                151µs 186.93µs     4711.  4976
+2 dbConnect_dbDisconnect    520µs   1.02ms      920.  4928
+DBI variant s7m, RSQLite binary: DBI 1.3.0.9018 from s7m, RSQLite 3.54.1 from backends, attribute _S7_class on connection: FALSE
+# A tibble: 2 × 5
+  expression                  min   median `itr/sec` n_itr
+  <bch:expr>             <bch:tm> <bch:tm>     <dbl> <int>
+1 dbGetQuery                111µs    155µs     6007.  4978
+2 dbConnect_dbDisconnect    572µs    951µs     1013.  4928
+DBI variant s7mo, RSQLite binary: DBI 1.3.0.9018 from s7mo, RSQLite 3.54.1 from backends, attribute _S7_class on connection: FALSE
+# A tibble: 2 × 5
+  expression                  min   median `itr/sec` n_itr
+  <bch:expr>             <bch:tm> <bch:tm>     <dbl> <int>
+1 dbGetQuery                114µs 164.42µs     5669.  4984
+2 dbConnect_dbDisconnect    558µs   1.11ms      846.  4948

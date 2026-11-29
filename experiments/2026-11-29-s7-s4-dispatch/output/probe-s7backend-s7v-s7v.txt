@@ -1,0 +1,7 @@
+probes7 from probes7-s7v ; DBI from s7v ; S7 from S7v 
+  S4 method tables in the namespace of probes7: dbFetch:DBI         dbSendQuery:DBI     dbGetStatement:DBI  dbHasCompleted:DBI  initialize:methods  dbClearResult:DBI   slotsFromS3:methods dbIsValid:DBI      
+  class(con)[[1]]: probes7::ProbeS7Connection
+  dbGetQuery(): 1
+  existsMethod('dbDisconnect', class(con)[[1]]): FALSE
+  selectMethod('dbDisconnect', class(con)[[1]])@defined: ANY
+  existsMethod('dbConnect', class(probes7::ProbeS7())[[1]]): FALSE
