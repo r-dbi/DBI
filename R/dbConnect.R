@@ -37,6 +37,9 @@
 #' If its evaluation fails,
 #' the argument is dropped silently
 #' and `dbConnect()` still succeeds.
+#' A method that forces all its arguments,
+#' such as the one for a [DBIConnector-class],
+#' lets such an error propagate.
 #' Other arguments are neither evaluated nor kept.
 #' All arguments are still passed on to the method.
 #' Read the slot with `attr(con, ".dbi", exact = TRUE)`, not `con@.dbi`,

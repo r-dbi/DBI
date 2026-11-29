@@ -51,6 +51,9 @@ i.e., after the connection is open.
 If its evaluation fails,
 the argument is dropped silently
 and \code{dbConnect()} still succeeds.
+A method that forces all its arguments,
+such as the one for a \link[=DBIConnector-class]{DBIConnector},
+lets such an error propagate.
 Other arguments are neither evaluated nor kept.
 All arguments are still passed on to the method.
 Read the slot with \code{attr(con, ".dbi", exact = TRUE)}, not \code{con@.dbi},
