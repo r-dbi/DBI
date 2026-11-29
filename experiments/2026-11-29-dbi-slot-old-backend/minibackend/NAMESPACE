@@ -1,0 +1,5 @@
+import(DBI)
+import(methods)
+export(mini)
+exportClasses(MiniDriver, MiniConnection, MiniResult)
+exportMethods(dbConnect, dbDisconnect, dbSendQuery, dbFetch, dbClearResult, dbHasCompleted)

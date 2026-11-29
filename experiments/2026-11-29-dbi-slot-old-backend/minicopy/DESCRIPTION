@@ -1,0 +1,10 @@
+Package: minicopy
+Title: Minimal DBI Connection Class Without Importing DBI's Classes
+Version: 0.0.1
+Authors@R: person("DBI experiment", role = c("aut", "cre"), email = "noreply@example.com")
+Description: A connection class that extends DBI's connection class
+    while importing only a generic from DBI, used to show the copies of DBI's
+    class definitions that such a package keeps.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Imports: DBI, methods
