@@ -165,7 +165,7 @@ Three which are each extended by individual database backends:
 
 - `DBIResult`: the result of a DBMS query or statement.
 
-All classes are *virtual*: they cannot be instantiated directly and instead must be subclassed.
+These classes are *virtual*: they cannot be instantiated directly and instead must be subclassed.
 
 ## Further Reading
 
