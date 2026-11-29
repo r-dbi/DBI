@@ -2,19 +2,16 @@
 
 <span id="topic+DBI"></span>
 <span id="topic+DBI-package"></span>
-<p>DBI defines an interface for communication between R and relational database
-management systems.
-All classes in this package are virtual and need to be extended by
-the various R/DBMS implementations (so-called <em>DBI backends</em>).
+<p>DBI defines an interface for communication between R and relational database management systems.
+All classes in this package are virtual and need to be extended by the various R/DBMS implementations (so-called <em>DBI backends</em>).
 </p>
 <h3>Definition</h3>
 <p>A DBI backend is an R package
 which imports the <span class="pkg">DBI</span>
 and <span class="pkg">methods</span>
 packages.
-For better or worse, the names of many existing backends start with
-‘R’, e.g., <span class="pkg">RSQLite</span>, <span class="pkg">RMySQL</span>, <span class="pkg">RSQLServer</span>; it is up
-to the backend author to adopt this convention or not.
+For better or worse, the names of many existing backends start with ‘R’, e.g., <span class="pkg">RSQLite</span>, <span class="pkg">RMySQL</span>, <span class="pkg">RSQLServer</span>;
+it is up to the backend author to adopt this convention or not.
 </p>
 <h3>DBI classes and methods</h3>
 <p>A backend defines three classes,
@@ -22,18 +19,13 @@ which are subclasses of
 DBIDriver,
 DBIConnection,
 and DBIResult.
-The backend provides implementation for all methods
-of these base classes
-that are defined but not implemented by DBI.
-All methods defined in <span class="pkg">DBI</span> are reexported (so that the package can
-be used without having to attach <span class="pkg">DBI</span>),
+The backend provides implementation for all methods of these base classes that are defined but not implemented by DBI.
+All methods defined in <span class="pkg">DBI</span> are reexported (so that the package can be used without having to attach <span class="pkg">DBI</span>),
 and have an ellipsis <code>...</code> in their formals for extensibility.
 </p>
 <h3>Construction of the DBIDriver object</h3>
-<p>The backend must support creation of an instance of its DBIDriver subclass
-with a <dfn>constructor function</dfn>.
-By default, its name is the package name without the leading ‘R’
-(if it exists), e.g., <code>SQLite</code> for the <span class="pkg">RSQLite</span> package.
+<p>The backend must support creation of an instance of its DBIDriver subclass with a <dfn>constructor function</dfn>.
+By default, its name is the package name without the leading ‘R’ (if it exists), e.g., <code>SQLite</code> for the <span class="pkg">RSQLite</span> package.
 However, backend authors may choose a different name.
 The constructor must be exported, and
 it must be a function
@@ -52,13 +44,11 @@ RSQLite::SQLite()
 <pre class="r"><code class="language-R">dbDataType(dbObj, obj, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Returns an SQL string that describes the SQL data type to be used for an
-object.
-The default implementation of this generic determines the SQL type of an
-R object according to the SQL 92 specification, which may serve as a starting
-point for driver implementations. DBI also provides an implementation
-for data.frame which will return a character vector giving the type for each
-column in the dataframe.
+<p>Returns an SQL string that describes the SQL data type to be used for an object.
+The default implementation of this generic determines the SQL type of an R object according to the SQL 92 specification,
+which may serve as a starting point for driver implementations.
+DBI also provides an implementation for data.frame
+which will return a character vector giving the type for each column in the dataframe.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
@@ -89,26 +79,23 @@ but the mapping between the primitive types is straightforward:
 </p>
 <ul>
 <li>
-<p> Any of the many fixed and varying length character types are mapped to
-character vectors
+<p> Any of the many fixed and varying length character types are mapped to character vectors
 </p>
 </li>
 <li>
-<p> Fixed-precision (non-IEEE) numbers are mapped into either numeric or
-integer vectors.
+<p> Fixed-precision (non-IEEE) numbers are mapped into either numeric or integer vectors.
 </p>
 </li>
 </ul>
 
-<p>Notice that many DBMS do not follow IEEE arithmetic, so there are potential
-problems with under/overflows and loss of precision.
+<p>Notice that many DBMS do not follow IEEE arithmetic,
+so there are potential problems with under/overflows and loss of precision.
 </p>
 <h3>Value</h3>
 <p><code>dbDataType()</code> returns the SQL type that corresponds to the <code>obj</code> argument
 as a non-empty
 character string.
-For data frames, a character vector with one element per column
-is returned.
+For data frames, a character vector with one element per column is returned.
 </p>
 <h3>Failure modes</h3>
 <p>An error is raised for invalid values for the <code>obj</code> argument such as a
@@ -133,8 +120,7 @@ and difftime.
 If the database supports blobs,
 this method also must accept lists of raw vectors,
 and blob::blob objects.
-As-is objects (i.e., wrapped by <code>I()</code>) must be
-supported and return the same results as their unwrapped counterparts.
+As-is objects (i.e., wrapped by <code>I()</code>) must be supported and return the same results as their unwrapped counterparts.
 The SQL data type for factor and
 ordered is the same as for character.
 The behavior for other object types is not specified.
@@ -182,11 +168,10 @@ dbDisconnect(con)
 </code></pre>
 <h3>Description</h3>
 <p>Connect to a DBMS going through the appropriate authentication procedure.
-Some implementations may allow you to have multiple connections open, so you
-may invoke this function repeatedly assigning its output to different
-objects.
-The authentication mechanism is left unspecified, so check the
-documentation of individual drivers for details.
+Some implementations may allow you to have multiple connections open,
+so you may invoke this function repeatedly assigning its output to different objects.
+The authentication mechanism is left unspecified,
+so check the documentation of individual drivers for details.
 Use <code>dbCanConnect()</code> to check if a connection can be established.
 </p>
 <h3>Arguments</h3>
@@ -195,15 +180,14 @@ Use <code>dbCanConnect()</code> to check if a connection can be established.
 <td><code id="dbConnect_+3A_drv">drv</code></td>
 <td>
 <p>An object that inherits from DBIDriver,
-or an existing DBIConnection
-object (in order to clone an existing connection).</p>
+or an existing DBIConnection object (in order to clone an existing connection).</p>
 </td>
 </tr>
 <tr>
 <td><code id="dbConnect_+3A_...">...</code></td>
 <td>
-<p>Authentication arguments needed by the DBMS instance; these
-typically include <code>user</code>, <code>password</code>, <code>host</code>, <code>port</code>, <code>dbname</code>, etc.
+<p>Authentication arguments needed by the DBMS instance;
+these typically include <code>user</code>, <code>password</code>, <code>host</code>, <code>port</code>, <code>dbname</code>, etc.
 For details see the appropriate <code>DBIDriver</code>.</p>
 </td>
 </tr>
@@ -239,12 +223,11 @@ name
 </li>
 </ul>
 
-<p>The defaults should provide reasonable behavior, in particular a
-local connection for <code>host = NULL</code>.  For some DBMS (e.g., PostgreSQL),
-this is different to a TCP/IP connection to <code>localhost</code>.
+<p>The defaults should provide reasonable behavior, in particular a local connection for <code>host = NULL</code>.
+For some DBMS (e.g., PostgreSQL), this is different to a TCP/IP connection to <code>localhost</code>.
 </p>
-<p>In addition, DBI supports the <code>bigint</code> argument that governs how
-64-bit integer data is returned.  The following values are supported:
+<p>In addition, DBI supports the <code>bigint</code> argument that governs how 64-bit integer data is returned.
+The following values are supported:
 </p>
 <ul>
 <li> <p><code>"integer"</code>: always return as <code>integer</code>, silently overflow
@@ -256,9 +239,8 @@ this is different to a TCP/IP connection to <code>localhost</code>.
 <li> <p><code>"character"</code>: always return the decimal representation as <code>character</code>
 </p>
 </li>
-<li> <p><code>"integer64"</code>: return as a data type that can be coerced using
-<code>as.integer()</code> (with warning on overflow), <code>as.numeric()</code>
-and <code>as.character()</code>
+<li> <p><code>"integer64"</code>: return as a data type that can be coerced using <code>as.integer()</code> (with warning on overflow),
+<code>as.numeric()</code> and <code>as.character()</code>
 </p>
 </li>
 </ul>
@@ -288,16 +270,14 @@ dbListTables(con &lt;- dbConnect(RSQLite::SQLite(), ":memory:"))
 <pre class="r"><code class="language-R">dbDisconnect(conn, ...)
 </code></pre>
 <h3>Description</h3>
-<p>This closes the connection, discards all pending work, and frees
-resources (e.g., memory, sockets).
+<p>This closes the connection, discards all pending work, and frees resources (e.g., memory, sockets).
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbDisconnect_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -315,8 +295,7 @@ as returned by <code>dbConnect()</code>.</p>
 <p>A warning is issued on garbage collection when a connection has been
 released without calling <code>dbDisconnect()</code>,
 but this cannot be tested automatically.
-At least one warning is issued immediately when calling <code>dbDisconnect()</code> on an
-already disconnected
+At least one warning is issued immediately when calling <code>dbDisconnect()</code> on an already disconnected
 or invalid connection.
 </p>
 <h3>Examples</h3>
@@ -332,22 +311,18 @@ dbDisconnect(con)
 <pre class="r"><code class="language-R">dbSendQuery(conn, statement, ...)
 </code></pre>
 <h3>Description</h3>
-<p>The <code>dbSendQuery()</code> method only submits and synchronously executes the
-SQL query to the database engine.  It does <em>not</em> extract any
-records — for that you need to use the <code>dbFetch()</code> method, and
-then you must call <code>dbClearResult()</code> when you finish fetching the
-records you need.
+<p>The <code>dbSendQuery()</code> method only submits and synchronously executes the SQL query to the database engine.
+It does <em>not</em> extract any records — for that you need to use the <code>dbFetch()</code> method,
+and then you must call <code>dbClearResult()</code> when you finish fetching the records you need.
 For interactive use, you should almost always prefer <code>dbGetQuery()</code>.
-Use <code>dbSendQueryArrow()</code> or <code>dbGetQueryArrow()</code> instead to retrieve the results
-as an Arrow object.
+Use <code>dbSendQueryArrow()</code> or <code>dbGetQueryArrow()</code> instead to retrieve the results as an Arrow object.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbSendQuery_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -383,14 +358,11 @@ See the "Specification" sections for details on their usage.
 </p>
 <h3>Specification</h3>
 <p>No warnings occur under normal conditions.
-When done, the DBIResult object must be cleared with a call to
-<code>dbClearResult()</code>.
-Failure to clear the result set leads to a warning
-when the connection is closed.
+When done, the DBIResult object must be cleared with a call to <code>dbClearResult()</code>.
+Failure to clear the result set leads to a warning when the connection is closed.
 </p>
 <p>If the backend supports only one open result set per connection,
-issuing a second query invalidates an already open result set
-and raises a warning.
+issuing a second query invalidates an already open result set and raises a warning.
 The newly opened result set is valid
 and must be cleared with <code>dbClearResult()</code>.
 </p>
@@ -401,11 +373,9 @@ and must be cleared with <code>dbClearResult()</code>.
 and "prepared" APIs offered by many database drivers.
 Passing <code>immediate = TRUE</code> leads to immediate execution of the
 query or statement, via the "direct" API (if supported by the driver).
-The default <code>NULL</code> means that the backend should choose whatever API
-makes the most sense for the database, and (if relevant) tries the
-other API if the first attempt fails. A successful second attempt
-should result in a message that suggests passing the correct
-<code>immediate</code> argument.
+The default <code>NULL</code> means that the backend should choose whatever API makes the most sense for the database,
+and (if relevant) tries the other API if the first attempt fails.
+A successful second attempt should result in a message that suggests passing the correct <code>immediate</code> argument.
 Examples for possible behaviors:
 </p>
 <ol>
@@ -474,28 +444,24 @@ the backend tries <code>immediate = TRUE</code> (and gives a message)
 </ol>
 
 <h3>Details</h3>
-<p>This method is for <code>SELECT</code> queries only.  Some backends may
-support data manipulation queries through this method for compatibility
-reasons.  However, callers are strongly encouraged to use
-<code>dbSendStatement()</code> for data manipulation statements.
+<p>This method is for <code>SELECT</code> queries only.
+Some backends may support data manipulation queries through this method for compatibility reasons.
+However, callers are strongly encouraged to use <code>dbSendStatement()</code> for data manipulation statements.
 </p>
-<p>The query is submitted to the database server and the DBMS executes it,
-possibly generating vast amounts of data. Where these data live
-is driver-specific: some drivers may choose to leave the output on the server
-and transfer them piecemeal to R, others may transfer all the data to the
-client – but not necessarily to the memory that R manages. See individual
-drivers' <code>dbSendQuery()</code> documentation for details.
+<p>The query is submitted to the database server and the DBMS executes it, possibly generating vast amounts of data.
+Where these data live is driver-specific:
+some drivers may choose to leave the output on the server and transfer them piecemeal to R,
+others may transfer all the data to the client – but not necessarily to the memory that R manages.
+See individual drivers' <code>dbSendQuery()</code> documentation for details.
 </p>
 <h3>Value</h3>
 <p><code>dbSendQuery()</code> returns
 an S4 object that inherits from DBIResult.
 The result set can be used with <code>dbFetch()</code> to extract records.
-Once you have finished using a result, make sure to clear it
-with <code>dbClearResult()</code>.
+Once you have finished using a result, make sure to clear it with <code>dbClearResult()</code>.
 </p>
 <h3>The data retrieval flow</h3>
-<p>This section gives a complete overview over the flow
-for the execution of queries that return tabular data as data frames.
+<p>This section gives a complete overview over the flow for the execution of queries that return tabular data as data frames.
 </p>
 <p>Most of this flow, except repeated calling of <code>dbBind()</code> or <code>dbBindArrow()</code>,
 is implemented by <code>dbGetQuery()</code>, which should be sufficient
@@ -506,8 +472,7 @@ See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendQuery()</code> to create a result set object of class
-DBIResult.
+<p> Use <code>dbSendQuery()</code> to create a result set object of class DBIResult.
 </p>
 </li>
 <li>
@@ -517,18 +482,14 @@ such as <code style="white-space: pre;">⁠?⁠</code> or <code style="white-spa
 </p>
 </li>
 <li>
-<p> Optionally, use <code>dbColumnInfo()</code> to retrieve the structure of the result set
-without retrieving actual data.
+<p> Optionally, use <code>dbColumnInfo()</code> to retrieve the structure of the result set without retrieving actual data.
 </p>
 </li>
 <li>
-<p> Use <code>dbFetch()</code> to get the entire result set, a page of results,
-or the remaining rows.
-Fetching zero rows is also possible to retrieve the structure of the result set
-as a data frame.
+<p> Use <code>dbFetch()</code> to get the entire result set, a page of results, or the remaining rows.
+Fetching zero rows is also possible to retrieve the structure of the result set as a data frame.
 This step can be called multiple times.
-Only forward paging is supported, you need to cache previous pages
-if you need to navigate backwards.
+Only forward paging is supported, you need to cache previous pages if you need to navigate backwards.
 </p>
 </li>
 <li>
@@ -554,8 +515,7 @@ to ensure that this step is always executed.
 <p>An error is raised when issuing a query over a closed
 or invalid connection,
 or if the query is not a non-<code>NA</code> string.
-An error is also raised if the syntax of the query is invalid
-and all query parameters are given (by passing the <code>params</code> argument)
+An error is also raised if the syntax of the query is invalid and all query parameters are given (by passing the <code>params</code> argument)
 or the <code>immediate</code> argument is set to <code>TRUE</code>.
 </p>
 <h3>Examples</h3>
@@ -597,25 +557,22 @@ dbDisconnect(con)
 fetch(res, n = -1, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Fetch the next <code>n</code> elements (rows) from the result set and return them
-as a data.frame.
+<p>Fetch the next <code>n</code> elements (rows) from the result set and return them as a data.frame.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbFetch_+3A_res">res</code></td>
 <td>
-<p>An object inheriting from DBIResult,
-created by <code>dbSendQuery()</code>.</p>
+<p>An object inheriting from DBIResult, created by <code>dbSendQuery()</code>.</p>
 </td>
 </tr>
 <tr>
 <td><code id="dbFetch_+3A_n">n</code></td>
 <td>
-<p>maximum number of records to retrieve per fetch. Use <code>n = -1</code>
-or <code>n = Inf</code>
-to retrieve all pending records.  Some implementations may recognize other
-special values.</p>
+<p>maximum number of records to retrieve per fetch.
+Use <code>n = -1</code> or <code>n = Inf</code> to retrieve all pending records.
+Some implementations may recognize other special values.</p>
 </td>
 </tr>
 <tr>
@@ -627,24 +584,20 @@ special values.</p>
 </table>
 
 <h3>Details</h3>
-<p><code>fetch()</code> is provided for compatibility with older DBI clients - for all
-new code you are strongly encouraged to use <code>dbFetch()</code>. The default
-implementation for <code>dbFetch()</code> calls <code>fetch()</code> so that it is compatible with
-existing code. Modern backends should implement for <code>dbFetch()</code> only.
+<p><code>fetch()</code> is provided for compatibility with older DBI clients - for all new code you are strongly encouraged to use <code>dbFetch()</code>.
+The default implementation for <code>dbFetch()</code> calls <code>fetch()</code> so that it is compatible with existing code.
+Modern backends should implement for <code>dbFetch()</code> only.
 </p>
 <h3>Value</h3>
-<p><code>dbFetch()</code> always returns a data.frame with
-as many rows as records were fetched and as many
-columns as fields in the result set,
+<p><code>dbFetch()</code> always returns a data.frame with as many rows as records were fetched and as many columns as fields in the result set,
 even if the result is a single value
 or has one
 or zero rows.
-Passing <code>n = NA</code> is supported and returns an arbitrary number of rows (at least one)
-as specified by the driver, but at most the remaining rows in the result set.
+Passing <code>n = NA</code> is supported and returns an arbitrary number of rows (at least one) as specified by the driver,
+but at most the remaining rows in the result set.
 </p>
 <h3>The data retrieval flow</h3>
-<p>This section gives a complete overview over the flow
-for the execution of queries that return tabular data as data frames.
+<p>This section gives a complete overview over the flow for the execution of queries that return tabular data as data frames.
 </p>
 <p>Most of this flow, except repeated calling of <code>dbBind()</code> or <code>dbBindArrow()</code>,
 is implemented by <code>dbGetQuery()</code>, which should be sufficient
@@ -655,8 +608,7 @@ See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendQuery()</code> to create a result set object of class
-DBIResult.
+<p> Use <code>dbSendQuery()</code> to create a result set object of class DBIResult.
 </p>
 </li>
 <li>
@@ -666,18 +618,14 @@ such as <code style="white-space: pre;">⁠?⁠</code> or <code style="white-spa
 </p>
 </li>
 <li>
-<p> Optionally, use <code>dbColumnInfo()</code> to retrieve the structure of the result set
-without retrieving actual data.
+<p> Optionally, use <code>dbColumnInfo()</code> to retrieve the structure of the result set without retrieving actual data.
 </p>
 </li>
 <li>
-<p> Use <code>dbFetch()</code> to get the entire result set, a page of results,
-or the remaining rows.
-Fetching zero rows is also possible to retrieve the structure of the result set
-as a data frame.
+<p> Use <code>dbFetch()</code> to get the entire result set, a page of results, or the remaining rows.
+Fetching zero rows is also possible to retrieve the structure of the result set as a data frame.
 This step can be called multiple times.
-Only forward paging is supported, you need to cache previous pages
-if you need to navigate backwards.
+Only forward paging is supported, you need to cache previous pages if you need to navigate backwards.
 </p>
 </li>
 <li>
@@ -701,13 +649,13 @@ to ensure that this step is always executed.
 
 <h3>Failure modes</h3>
 <p>An attempt to fetch from a closed result set raises an error.
-If the <code>n</code> argument is not an atomic whole number
-greater or equal to -1 or Inf, an error is raised,
+If the <code>n</code> argument is not an atomic whole number greater or equal to -1 or Inf, an error is raised,
 but a subsequent call to <code>dbFetch()</code> with proper <code>n</code> argument succeeds.
 </p>
-<p>Calling <code>dbFetch()</code> on a result set from a data manipulation query
-created by <code>dbSendStatement()</code> can
-be fetched and return an empty data frame, with a warning.
+<p>Calling <code>dbFetch()</code> on a result set from a statement such as <code style="white-space: pre;">⁠CREATE TABLE⁠</code> or <code>INSERT</code> created by <code>dbSendStatement()</code>
+returns an empty data frame, with a warning.
+Such result sets are meant for side effects only and should not be fetched;
+use <code>dbSendQuery()</code> for queries that return data.
 </p>
 <h3>Specification</h3>
 <p>Fetching multi-row queries with one
@@ -716,14 +664,10 @@ Multi-row queries can also be fetched progressively
 by passing a whole number (integer or
 numeric)
 as the <code>n</code> argument.
-A value of Inf for the <code>n</code> argument is supported
-and also returns the full result.
-If more rows than available are fetched, the result is returned in full
-without warning.
-If fewer rows than requested are returned, further fetches will
-return a data frame with zero rows.
-If zero rows are fetched, the columns of the data frame are still fully
-typed.
+A value of Inf for the <code>n</code> argument is supported and also returns the full result.
+If more rows than available are fetched, the result is returned in full without warning.
+If fewer rows than requested are returned, further fetches will return a data frame with zero rows.
+If zero rows are fetched, the columns of the data frame are still fully typed.
 Fetching fewer rows than available is permitted,
 no warning is issued when clearing the result set.
 </p>
@@ -773,8 +717,7 @@ with NA for SQL <code>NULL</code> values
 </li>
 </ul>
 
-<p>If dates and timestamps are supported by the backend, the following R types are
-used:
+<p>If dates and timestamps are supported by the backend, the following R types are used:
 </p>
 <ul>
 <li> <p>Date for dates
@@ -787,20 +730,18 @@ used:
 </li>
 </ul>
 
-<p>R has no built-in type with lossless support for the full range of 64-bit
-or larger integers. If 64-bit integers are returned from a query,
+<p>R has no built-in type with lossless support for the full range of 64-bit or larger integers.
+If 64-bit integers are returned from a query,
 the following rules apply:
 </p>
 <ul>
 <li>
-<p> Values are returned in a container with support for the full range of
-valid 64-bit values (such as the <code>integer64</code> class of the <span class="pkg">bit64</span>
-package)
+<p> Values are returned in a container with support for the full range of valid 64-bit values
+(such as the <code>integer64</code> class of the <span class="pkg">bit64</span> package)
 </p>
 </li>
 <li>
-<p> Coercion to numeric always returns a number that is as close as possible
-to the true value
+<p> Coercion to numeric always returns a number that is as close as possible to the true value
 </p>
 </li>
 <li>
@@ -808,8 +749,7 @@ to the true value
 </p>
 </li>
 <li>
-<p> Conversion to character always returns a lossless decimal representation
-of the data
+<p> Conversion to character always returns a lossless decimal representation of the data
 </p>
 </li>
 </ul>
@@ -844,8 +784,7 @@ dbDisconnect(con)
 </code></pre>
 <h3>Description</h3>
 <p>Frees all resources (local and remote) associated with a result set.
-This step is mandatory for all objects obtained by calling
-<code>dbSendQuery()</code> or <code>dbSendStatement()</code>.
+This step is mandatory for all objects obtained by calling <code>dbSendQuery()</code> or <code>dbSendStatement()</code>.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
@@ -864,14 +803,12 @@ This step is mandatory for all objects obtained by calling
 </table>
 
 <h3>Value</h3>
-<p><code>dbClearResult()</code> returns <code>TRUE</code>, invisibly, for result sets obtained from
-<code>dbSendQuery()</code>,
+<p><code>dbClearResult()</code> returns <code>TRUE</code>, invisibly, for result sets obtained from <code>dbSendQuery()</code>,
 <code>dbSendStatement()</code>,
 or <code>dbSendQueryArrow()</code>,
 </p>
 <h3>The data retrieval flow</h3>
-<p>This section gives a complete overview over the flow
-for the execution of queries that return tabular data as data frames.
+<p>This section gives a complete overview over the flow for the execution of queries that return tabular data as data frames.
 </p>
 <p>Most of this flow, except repeated calling of <code>dbBind()</code> or <code>dbBindArrow()</code>,
 is implemented by <code>dbGetQuery()</code>, which should be sufficient
@@ -882,8 +819,7 @@ See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendQuery()</code> to create a result set object of class
-DBIResult.
+<p> Use <code>dbSendQuery()</code> to create a result set object of class DBIResult.
 </p>
 </li>
 <li>
@@ -893,18 +829,14 @@ such as <code style="white-space: pre;">⁠?⁠</code> or <code style="white-spa
 </p>
 </li>
 <li>
-<p> Optionally, use <code>dbColumnInfo()</code> to retrieve the structure of the result set
-without retrieving actual data.
+<p> Optionally, use <code>dbColumnInfo()</code> to retrieve the structure of the result set without retrieving actual data.
 </p>
 </li>
 <li>
-<p> Use <code>dbFetch()</code> to get the entire result set, a page of results,
-or the remaining rows.
-Fetching zero rows is also possible to retrieve the structure of the result set
-as a data frame.
+<p> Use <code>dbFetch()</code> to get the entire result set, a page of results, or the remaining rows.
+Fetching zero rows is also possible to retrieve the structure of the result set as a data frame.
 This step can be called multiple times.
-Only forward paging is supported, you need to cache previous pages
-if you need to navigate backwards.
+Only forward paging is supported, you need to cache previous pages if you need to navigate backwards.
 </p>
 </li>
 <li>
@@ -927,10 +859,8 @@ to ensure that this step is always executed.
 </ol>
 
 <h3>The command execution flow</h3>
-<p>This section gives a complete overview over the flow
-for the execution of SQL statements that have side effects
-such as stored procedures, inserting or deleting data,
-or setting database or connection options.
+<p>This section gives a complete overview over the flow for the execution of SQL statements that have side effects
+such as stored procedures, inserting or deleting data, or setting database or connection options.
 Most of this flow, except repeated calling of <code>dbBindArrow()</code>,
 is implemented by <code>dbExecute()</code>, which should be sufficient
 for non-parameterized queries.
@@ -939,8 +869,7 @@ See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendStatement()</code> to create a result set object of class
-DBIResult.
+<p> Use <code>dbSendStatement()</code> to create a result set object of class DBIResult.
 For some queries you need to pass <code>immediate = TRUE</code>.
 </p>
 </li>
@@ -951,8 +880,7 @@ such as <code style="white-space: pre;">⁠?⁠</code> or <code style="white-spa
 </p>
 </li>
 <li>
-<p> Optionally, use <code>dbGetRowsAffected()</code> to retrieve the number
-of rows affected by the query.
+<p> Optionally, use <code>dbGetRowsAffected()</code> to retrieve the number of rows affected by the query.
 </p>
 </li>
 <li>
@@ -1005,19 +933,15 @@ dbBindArrow(res, params, ...)
 <p>For parametrized or prepared statements,
 the <code>dbSendQuery()</code>, <code>dbSendQueryArrow()</code>, and <code>dbSendStatement()</code> functions
 can be called with statements that contain placeholders for values.
-The <code>dbBind()</code> and <code>dbBindArrow()</code> functions bind these placeholders
-to actual values,
-and are intended to be called on the result set
-before calling <code>dbFetch()</code> or <code>dbFetchArrow()</code>.
+The <code>dbBind()</code> and <code>dbBindArrow()</code> functions bind these placeholders to actual values,
+and are intended to be called on the result set before calling <code>dbFetch()</code> or <code>dbFetchArrow()</code>.
 The values are passed to <code>dbBind()</code> as lists or data frames,
-and to <code>dbBindArrow()</code> as a stream
-created by <code>nanoarrow::as_nanoarrow_array_stream()</code>.
+and to <code>dbBindArrow()</code> as a stream created by <code>nanoarrow::as_nanoarrow_array_stream()</code>.
 </p>
 <p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental"><img src="https://dbi.r-dbi.org/reference/figures/lifecycle-experimental.svg" alt="[Experimental]"></a>
 </p>
 <p><code>dbBindArrow()</code> is experimental, as are the other <code style="white-space: pre;">⁠*Arrow⁠</code> functions.
-<code>dbSendQuery()</code> is compatible with <code>dbBindArrow()</code>, and <code>dbSendQueryArrow()</code>
-is compatible with <code>dbBind()</code>.
+<code>dbSendQuery()</code> is compatible with <code>dbBindArrow()</code>, and <code>dbSendQueryArrow()</code> is compatible with <code>dbBind()</code>.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
@@ -1030,10 +954,9 @@ is compatible with <code>dbBind()</code>.
 <tr>
 <td><code id="dbBind_+3A_params">params</code></td>
 <td>
-<p>For <code>dbBind()</code>, a list of values, named or unnamed,
-or a data frame, with one element/column per query parameter.
-For <code>dbBindArrow()</code>, values as a nanoarrow stream,
-with one column per query parameter.</p>
+<p>For <code>dbBind()</code>, a list of values, named or unnamed, or a data frame,
+with one element/column per query parameter.
+For <code>dbBindArrow()</code>, values as a nanoarrow stream, with one column per query parameter.</p>
 </td>
 </tr>
 <tr>
@@ -1068,8 +991,7 @@ such as the execution plan, and execute it faster.
 <p>The placeholder format is currently not specified by <span class="pkg">DBI</span>;
 in the future, a uniform placeholder syntax may be supported.
 Consult the backend documentation for the supported formats.
-For automated testing, backend authors specify the placeholder syntax with
-the <code>placeholder_pattern</code> tweak.
+For automated testing, backend authors specify the placeholder syntax with the <code>placeholder_pattern</code> tweak.
 Known examples are:
 </p>
 <ul>
@@ -1088,12 +1010,10 @@ Known examples are:
 <p><code>dbBind()</code> returns the result set,
 invisibly,
 for queries issued by <code>dbSendQuery()</code> or <code>dbSendQueryArrow()</code> and
-also for data manipulation statements issued by
-<code>dbSendStatement()</code>.
+also for data manipulation statements issued by <code>dbSendStatement()</code>.
 </p>
 <h3>The data retrieval flow</h3>
-<p>This section gives a complete overview over the flow
-for the execution of queries that return tabular data as data frames.
+<p>This section gives a complete overview over the flow for the execution of queries that return tabular data as data frames.
 </p>
 <p>Most of this flow, except repeated calling of <code>dbBind()</code> or <code>dbBindArrow()</code>,
 is implemented by <code>dbGetQuery()</code>, which should be sufficient
@@ -1104,8 +1024,7 @@ See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendQuery()</code> to create a result set object of class
-DBIResult.
+<p> Use <code>dbSendQuery()</code> to create a result set object of class DBIResult.
 </p>
 </li>
 <li>
@@ -1115,18 +1034,14 @@ such as <code style="white-space: pre;">⁠?⁠</code> or <code style="white-spa
 </p>
 </li>
 <li>
-<p> Optionally, use <code>dbColumnInfo()</code> to retrieve the structure of the result set
-without retrieving actual data.
+<p> Optionally, use <code>dbColumnInfo()</code> to retrieve the structure of the result set without retrieving actual data.
 </p>
 </li>
 <li>
-<p> Use <code>dbFetch()</code> to get the entire result set, a page of results,
-or the remaining rows.
-Fetching zero rows is also possible to retrieve the structure of the result set
-as a data frame.
+<p> Use <code>dbFetch()</code> to get the entire result set, a page of results, or the remaining rows.
+Fetching zero rows is also possible to retrieve the structure of the result set as a data frame.
 This step can be called multiple times.
-Only forward paging is supported, you need to cache previous pages
-if you need to navigate backwards.
+Only forward paging is supported, you need to cache previous pages if you need to navigate backwards.
 </p>
 </li>
 <li>
@@ -1149,20 +1064,17 @@ to ensure that this step is always executed.
 </ol>
 
 <h3>The data retrieval flow for Arrow streams</h3>
-<p>This section gives a complete overview over the flow
-for the execution of queries that return tabular data as an Arrow stream.
+<p>This section gives a complete overview over the flow for the execution of queries that return tabular data as an Arrow stream.
 </p>
 <p>Most of this flow, except repeated calling of <code>dbBindArrow()</code> or <code>dbBind()</code>,
-is implemented by <code>dbGetQueryArrow()</code>,
-which should be sufficient
+is implemented by <code>dbGetQueryArrow()</code>, which should be sufficient
 unless you have a parameterized query that you want to reuse.
 This flow requires an active connection established by <code>dbConnect()</code>.
 See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendQueryArrow()</code> to create a result set object of class
-DBIResultArrow.
+<p> Use <code>dbSendQueryArrow()</code> to create a result set object of class DBIResultArrow.
 </p>
 </li>
 <li>
@@ -1190,10 +1102,8 @@ to ensure that this step is always executed.
 </ol>
 
 <h3>The command execution flow</h3>
-<p>This section gives a complete overview over the flow
-for the execution of SQL statements that have side effects
-such as stored procedures, inserting or deleting data,
-or setting database or connection options.
+<p>This section gives a complete overview over the flow for the execution of SQL statements that have side effects
+such as stored procedures, inserting or deleting data, or setting database or connection options.
 Most of this flow, except repeated calling of <code>dbBindArrow()</code>,
 is implemented by <code>dbExecute()</code>, which should be sufficient
 for non-parameterized queries.
@@ -1202,8 +1112,7 @@ See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendStatement()</code> to create a result set object of class
-DBIResult.
+<p> Use <code>dbSendStatement()</code> to create a result set object of class DBIResult.
 For some queries you need to pass <code>immediate = TRUE</code>.
 </p>
 </li>
@@ -1214,8 +1123,7 @@ such as <code style="white-space: pre;">⁠?⁠</code> or <code style="white-spa
 </p>
 </li>
 <li>
-<p> Optionally, use <code>dbGetRowsAffected()</code> to retrieve the number
-of rows affected by the query.
+<p> Optionally, use <code>dbGetRowsAffected()</code> to retrieve the number of rows affected by the query.
 </p>
 </li>
 <li>
@@ -1247,9 +1155,7 @@ all parameter values must have names
 or <code>NA</code>),
 and vice versa,
 otherwise an error is raised.
-The behavior for mixing placeholders of different types
-(in particular mixing positional and named placeholders)
-is not specified.
+The behavior for mixing placeholders of different types (in particular mixing positional and named placeholders) is not specified.
 </p>
 <p>Calling <code>dbBind()</code> on a result set already cleared by <code>dbClearResult()</code>
 also raises an error.
@@ -1259,14 +1165,11 @@ also raises an error.
 </p>
 <ol>
 <li>
-<p> Call <code>dbSendQuery()</code>, <code>dbSendQueryArrow()</code> or <code>dbSendStatement()</code>
-with a query or statement that contains placeholders,
+<p> Call <code>dbSendQuery()</code>, <code>dbSendQueryArrow()</code> or <code>dbSendStatement()</code> with a query or statement that contains placeholders,
 store the returned DBIResult object in a variable.
-Mixing placeholders (in particular, named and unnamed ones) is not
-recommended.
-It is good practice to register a call to <code>dbClearResult()</code> via
-<code>on.exit()</code> right after calling <code>dbSendQuery()</code> or <code>dbSendStatement()</code>
-(see the last enumeration item).
+Mixing placeholders (in particular, named and unnamed ones) is not recommended.
+It is good practice to register a call to <code>dbClearResult()</code> via <code>on.exit()</code> right after calling <code>dbSendQuery()</code>
+or <code>dbSendStatement()</code> (see the last enumeration item).
 Until <code>dbBind()</code> or <code>dbBindArrow()</code> have been called,
 the returned result set object has the following behavior:
 </p>
@@ -1295,14 +1198,13 @@ the returned result set object has the following behavior:
 
 <ul>
 <li>
-<p> For <code>dbBind()</code>, the <code>params</code> argument must be a list where all elements
-have the same lengths and contain values supported by the backend.
+<p> For <code>dbBind()</code>, the <code>params</code> argument must be a list where all elements have the same lengths
+and contain values supported by the backend.
 A data.frame is internally stored as such a list.
 </p>
 </li>
 <li>
-<p> For <code>dbBindArrow()</code>, the <code>params</code> argument must be a
-nanoarrow array stream, with one column per query parameter.
+<p> For <code>dbBindArrow()</code>, the <code>params</code> argument must be a nanoarrow array stream, with one column per query parameter.
 </p>
 </li>
 </ul>
@@ -1339,11 +1241,9 @@ the statement is processed entirely before the function returns.)
 vectors of arbitrary length
 (including length 0)
 are supported.
-For queries, calling <code>dbFetch()</code> binding such parameters returns
-concatenated results, equivalent to binding and fetching for each set
-of values and connecting via <code>rbind()</code>.
-For data manipulation statements, <code>dbGetRowsAffected()</code> returns the
-total number of rows affected if binding non-scalar parameters.
+For queries, calling <code>dbFetch()</code> binding such parameters returns concatenated results,
+equivalent to binding and fetching for each set of values and connecting via <code>rbind()</code>.
+For data manipulation statements, <code>dbGetRowsAffected()</code> returns the total number of rows affected if binding non-scalar parameters.
 <code>dbBind()</code> also accepts repeated calls on the same result set
 for both queries
 and data manipulation statements,
@@ -1466,10 +1366,9 @@ dbDisconnect(con)
 </code></pre>
 <h3>Description</h3>
 <p>Returns the result of a query as a data frame.
-<code>dbGetQuery()</code> comes with a default implementation
-(which should work with most backends) that calls
-<code>dbSendQuery()</code>, then <code>dbFetch()</code>, ensuring that
-the result is always freed by <code>dbClearResult()</code>.
+<code>dbGetQuery()</code> comes with a default implementation (which should work with most backends)
+that calls <code>dbSendQuery()</code>, then <code>dbFetch()</code>,
+ensuring that the result is always freed by <code>dbClearResult()</code>.
 For retrieving chunked/paged results or for passing query parameters,
 see <code>dbSendQuery()</code>, in particular the "The data retrieval flow" section.
 For retrieving results as an Arrow object, see <code>dbGetQueryArrow()</code>.
@@ -1479,8 +1378,7 @@ For retrieving results as an Arrow object, see <code>dbGetQueryArrow()</code>.
 <tr>
 <td><code id="dbGetQuery_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -1523,12 +1421,9 @@ See the "Specification" and "Value" sections for details on their usage.
 <p>The <code>n</code> argument specifies the number of rows to be fetched.
 If omitted, fetching multi-row queries with one
 or more columns returns the entire result.
-A value of Inf for the <code>n</code> argument is supported
-and also returns the full result.
-If more rows than available are fetched (by passing a too large value for
-<code>n</code>), the result is returned in full without warning.
-If zero rows are requested, the columns of the data frame are still fully
-typed.
+A value of Inf for the <code>n</code> argument is supported and also returns the full result.
+If more rows than available are fetched (by passing a too large value for <code>n</code>), the result is returned in full without warning.
+If zero rows are requested, the columns of the data frame are still fully typed.
 Fetching fewer rows than available is permitted,
 no warning is issued.
 </p>
@@ -1539,11 +1434,9 @@ no warning is issued.
 and "prepared" APIs offered by many database drivers.
 Passing <code>immediate = TRUE</code> leads to immediate execution of the
 query or statement, via the "direct" API (if supported by the driver).
-The default <code>NULL</code> means that the backend should choose whatever API
-makes the most sense for the database, and (if relevant) tries the
-other API if the first attempt fails. A successful second attempt
-should result in a message that suggests passing the correct
-<code>immediate</code> argument.
+The default <code>NULL</code> means that the backend should choose whatever API makes the most sense for the database,
+and (if relevant) tries the other API if the first attempt fails.
+A successful second attempt should result in a message that suggests passing the correct <code>immediate</code> argument.
 Examples for possible behaviors:
 </p>
 <ol>
@@ -1614,35 +1507,29 @@ the backend tries <code>immediate = TRUE</code> (and gives a message)
 <h3>Details</h3>
 <p>This method is for <code>SELECT</code> queries only
 (incl. other SQL statements that return a <code>SELECT</code>-alike result,
-e.g., execution of a stored procedure or data manipulation queries
-like <code style="white-space: pre;">⁠INSERT INTO ... RETURNING ...⁠</code>).
+e.g., execution of a stored procedure or data manipulation queries like <code style="white-space: pre;">⁠INSERT INTO ... RETURNING ...⁠</code>).
 To execute a stored procedure that does not return a result set,
 use <code>dbExecute()</code>.
 </p>
-<p>Some backends may
-support data manipulation statements through this method for compatibility
-reasons.  However, callers are strongly advised to use
-<code>dbExecute()</code> for data manipulation statements.
+<p>Some backends may support data manipulation statements through this method for compatibility reasons.
+However, callers are strongly advised to use <code>dbExecute()</code> for data manipulation statements.
 </p>
 <h3>Value</h3>
-<p><code>dbGetQuery()</code> always returns a data.frame, with
-as many rows as records were fetched and as many
-columns as fields in the result set,
+<p><code>dbGetQuery()</code> always returns a data.frame,
+with as many rows as records were fetched and as many columns as fields in the result set,
 even if the result is a single value
 or has one
 or zero rows.
 </p>
 <h3>Implementation notes</h3>
-<p>Subclasses should override this method only if they provide some sort of
-performance optimization.
+<p>Subclasses should override this method only if they provide some sort of performance optimization.
 </p>
 <h3>Failure modes</h3>
 <p>An error is raised when issuing a query over a closed
 or invalid connection,
 if the syntax of the query is invalid,
 or if the query is not a non-<code>NA</code> string.
-If the <code>n</code> argument is not an atomic whole number
-greater or equal to -1 or Inf, an error is raised,
+If the <code>n</code> argument is not an atomic whole number greater or equal to -1 or Inf, an error is raised,
 but a subsequent call to <code>dbGetQuery()</code> with proper <code>n</code> argument succeeds.
 </p>
 <h3>Examples</h3>
@@ -1673,21 +1560,18 @@ dbDisconnect(con)
 <pre class="r"><code class="language-R">dbSendStatement(conn, statement, ...)
 </code></pre>
 <h3>Description</h3>
-<p>The <code>dbSendStatement()</code> method only submits and synchronously executes the
-SQL data manipulation statement (e.g., <code>UPDATE</code>, <code>DELETE</code>,
-<code style="white-space: pre;">⁠INSERT INTO⁠</code>, <code style="white-space: pre;">⁠DROP TABLE⁠</code>, ...) to the database engine.  To query
-the number of affected rows, call <code>dbGetRowsAffected()</code> on the
-returned result object.  You must also call <code>dbClearResult()</code> after
-that. For interactive use, you should almost always prefer
-<code>dbExecute()</code>.
+<p>The <code>dbSendStatement()</code> method only submits and synchronously executes the SQL data manipulation statement
+(e.g., <code>UPDATE</code>, <code>DELETE</code>, <code style="white-space: pre;">⁠INSERT INTO⁠</code>, <code style="white-space: pre;">⁠DROP TABLE⁠</code>, ...) to the database engine.
+To query the number of affected rows, call <code>dbGetRowsAffected()</code> on the returned result object.
+You must also call <code>dbClearResult()</code> after that.
+For interactive use, you should almost always prefer <code>dbExecute()</code>.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbSendStatement_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -1723,13 +1607,10 @@ See the "Specification" sections for details on their usage.
 </p>
 <h3>Specification</h3>
 <p>No warnings occur under normal conditions.
-When done, the DBIResult object must be cleared with a call to
-<code>dbClearResult()</code>.
-Failure to clear the result set leads to a warning
-when the connection is closed.
+When done, the DBIResult object must be cleared with a call to <code>dbClearResult()</code>.
+Failure to clear the result set leads to a warning when the connection is closed.
 If the backend supports only one open result set per connection,
-issuing a second query invalidates an already open result set
-and raises a warning.
+issuing a second query invalidates an already open result set and raises a warning.
 The newly opened result set is valid
 and must be cleared with <code>dbClearResult()</code>.
 </p>
@@ -1740,11 +1621,9 @@ and must be cleared with <code>dbClearResult()</code>.
 and "prepared" APIs offered by many database drivers.
 Passing <code>immediate = TRUE</code> leads to immediate execution of the
 query or statement, via the "direct" API (if supported by the driver).
-The default <code>NULL</code> means that the backend should choose whatever API
-makes the most sense for the database, and (if relevant) tries the
-other API if the first attempt fails. A successful second attempt
-should result in a message that suggests passing the correct
-<code>immediate</code> argument.
+The default <code>NULL</code> means that the backend should choose whatever API makes the most sense for the database,
+and (if relevant) tries the other API if the first attempt fails.
+A successful second attempt should result in a message that suggests passing the correct <code>immediate</code> argument.
 Examples for possible behaviors:
 </p>
 <ol>
@@ -1813,23 +1692,18 @@ the backend tries <code>immediate = TRUE</code> (and gives a message)
 </ol>
 
 <h3>Details</h3>
-<p><code>dbSendStatement()</code> comes with a default implementation that simply
-forwards to <code>dbSendQuery()</code>, to support backends that only
-implement the latter.
+<p><code>dbSendStatement()</code> comes with a default implementation that simply forwards to <code>dbSendQuery()</code>,
+to support backends that only implement the latter.
 </p>
 <h3>Value</h3>
 <p><code>dbSendStatement()</code> returns
 an S4 object that inherits from DBIResult.
-The result set can be used with <code>dbGetRowsAffected()</code> to
-determine the number of rows affected by the query.
-Once you have finished using a result, make sure to clear it
-with <code>dbClearResult()</code>.
+The result set can be used with <code>dbGetRowsAffected()</code> to determine the number of rows affected by the query.
+Once you have finished using a result, make sure to clear it with <code>dbClearResult()</code>.
 </p>
 <h3>The command execution flow</h3>
-<p>This section gives a complete overview over the flow
-for the execution of SQL statements that have side effects
-such as stored procedures, inserting or deleting data,
-or setting database or connection options.
+<p>This section gives a complete overview over the flow for the execution of SQL statements that have side effects
+such as stored procedures, inserting or deleting data, or setting database or connection options.
 Most of this flow, except repeated calling of <code>dbBindArrow()</code>,
 is implemented by <code>dbExecute()</code>, which should be sufficient
 for non-parameterized queries.
@@ -1838,8 +1712,7 @@ See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendStatement()</code> to create a result set object of class
-DBIResult.
+<p> Use <code>dbSendStatement()</code> to create a result set object of class DBIResult.
 For some queries you need to pass <code>immediate = TRUE</code>.
 </p>
 </li>
@@ -1850,8 +1723,7 @@ such as <code style="white-space: pre;">⁠?⁠</code> or <code style="white-spa
 </p>
 </li>
 <li>
-<p> Optionally, use <code>dbGetRowsAffected()</code> to retrieve the number
-of rows affected by the query.
+<p> Optionally, use <code>dbGetRowsAffected()</code> to retrieve the number of rows affected by the query.
 </p>
 </li>
 <li>
@@ -1872,8 +1744,7 @@ to ensure that this step is always executed.
 <p>An error is raised when issuing a statement over a closed
 or invalid connection,
 or if the statement is not a non-<code>NA</code> string.
-An error is also raised if the syntax of the query is invalid
-and all query parameters are given (by passing the <code>params</code> argument)
+An error is also raised if the syntax of the query is invalid and all query parameters are given (by passing the <code>params</code> argument)
 or the <code>immediate</code> argument is set to <code>TRUE</code>.
 </p>
 <h3>Examples</h3>
@@ -1920,20 +1791,17 @@ dbDisconnect(con)
 </code></pre>
 <h3>Description</h3>
 <p>Executes a statement and returns the number of rows affected.
-<code>dbExecute()</code> comes with a default implementation
-(which should work with most backends) that calls
-<code>dbSendStatement()</code>, then <code>dbGetRowsAffected()</code>, ensuring that
-the result is always freed by <code>dbClearResult()</code>.
-For passing query parameters, see <code>dbBind()</code>, in particular
-the "The command execution flow" section.
+<code>dbExecute()</code> comes with a default implementation (which should work with most backends)
+that calls <code>dbSendStatement()</code>, then <code>dbGetRowsAffected()</code>,
+ensuring that the result is always freed by <code>dbClearResult()</code>.
+For passing query parameters, see <code>dbBind()</code>, in particular the "The command execution flow" section.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbExecute_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -1975,11 +1843,9 @@ See the "Specification" sections for details on their usage.
 and "prepared" APIs offered by many database drivers.
 Passing <code>immediate = TRUE</code> leads to immediate execution of the
 query or statement, via the "direct" API (if supported by the driver).
-The default <code>NULL</code> means that the backend should choose whatever API
-makes the most sense for the database, and (if relevant) tries the
-other API if the first attempt fails. A successful second attempt
-should result in a message that suggests passing the correct
-<code>immediate</code> argument.
+The default <code>NULL</code> means that the backend should choose whatever API makes the most sense for the database,
+and (if relevant) tries the other API if the first attempt fails.
+A successful second attempt should result in a message that suggests passing the correct <code>immediate</code> argument.
 Examples for possible behaviors:
 </p>
 <ol>
@@ -2058,12 +1924,10 @@ such as <code style="white-space: pre;">⁠INSERT INTO ... RETURNING ...⁠</cod
 <p><code>dbExecute()</code> always returns a
 scalar
 numeric
-that specifies the number of rows affected
-by the statement.
+that specifies the number of rows affected by the statement.
 </p>
 <h3>Implementation notes</h3>
-<p>Subclasses should override this method only if they provide some sort of
-performance optimization.
+<p>Subclasses should override this method only if they provide some sort of performance optimization.
 </p>
 <h3>Failure modes</h3>
 <p>An error is raised when issuing a statement over a closed
@@ -2101,17 +1965,15 @@ dbDisconnect(con)
 <pre class="r"><code class="language-R">dbQuoteString(conn, x, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Call this method to generate a string that is suitable for
-use in a query as a string literal, to make sure that you
-generate valid SQL and protect against SQL injection attacks.
+<p>Call this method to generate a string that is suitable for use in a query as a string literal,
+to make sure that you generate valid SQL and protect against SQL injection attacks.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbQuoteString_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -2133,9 +1995,7 @@ as returned by <code>dbConnect()</code>.</p>
 of the same length as the input.
 For an empty character vector this function returns a length-0 object.
 </p>
-<p>When passing the returned object again to <code>dbQuoteString()</code>
-as <code>x</code>
-argument, it is returned unchanged.
+<p>When passing the returned object again to <code>dbQuoteString()</code> as <code>x</code> argument, it is returned unchanged.
 Passing objects of class SQL should also return them unchanged.
 (For backends it may be most convenient to return SQL objects
 to achieve this behavior, but this is not required.)
@@ -2150,9 +2010,7 @@ for the <code>x</code> argument raises an error.
 </p>
 <h3>Specification</h3>
 <p>The returned expression can be used in a <code style="white-space: pre;">⁠SELECT ...⁠</code> query,
-and for any scalar character <code>x</code> the value of
-<code>dbGetQuery(paste0("SELECT ", dbQuoteString(x)))[[1]]</code>
-must be identical to <code>x</code>,
+and for any scalar character <code>x</code> the value of <code>dbGetQuery(paste0("SELECT ", dbQuoteString(x)))[[1]]</code> must be identical to <code>x</code>,
 even if <code>x</code> contains
 spaces,
 tabs,
@@ -2161,8 +2019,7 @@ or double),
 backticks,
 or newlines
 (in any combination)
-or is itself the result of a <code>dbQuoteString()</code> call coerced back to
-character (even repeatedly).
+or is itself the result of a <code>dbQuoteString()</code> call coerced back to character (even repeatedly).
 If <code>x</code> is <code>NA</code>, the result must merely satisfy <code>is.na()</code>.
 The strings <code>"NA"</code> or <code>"NULL"</code> are not treated specially.
 </p>
@@ -2193,17 +2050,15 @@ dbQuoteString(ANSI(), dbQuoteString(ANSI(), name))
 <pre class="r"><code class="language-R">dbQuoteLiteral(conn, x, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Call these methods to generate a string that is suitable for
-use in a query as a literal value of the correct type, to make sure that you
-generate valid SQL and protect against SQL injection attacks.
+<p>Call these methods to generate a string that is suitable for use in a query as a literal value of the correct type,
+to make sure that you generate valid SQL and protect against SQL injection attacks.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbQuoteLiteral_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -2223,8 +2078,7 @@ as returned by <code>dbConnect()</code>.</p>
 <h3>Value</h3>
 <p><code>dbQuoteLiteral()</code> returns an object that can be coerced to character,
 of the same length as the input.
-For an empty
-integer,
+For an empty integer,
 numeric,
 character,
 logical,
@@ -2233,9 +2087,7 @@ time,
 or blob vector,
 this function returns a length-0 object.
 </p>
-<p>When passing the returned object again to <code>dbQuoteLiteral()</code>
-as <code>x</code>
-argument, it is returned unchanged.
+<p>When passing the returned object again to <code>dbQuoteLiteral()</code> as <code>x</code> argument, it is returned unchanged.
 Passing objects of class SQL should also return them unchanged.
 (For backends it may be most convenient to return SQL objects
 to achieve this behavior, but this is not required.)
@@ -2246,9 +2098,7 @@ for the <code>x</code> argument raises an error.
 </p>
 <h3>Specification</h3>
 <p>The returned expression can be used in a <code style="white-space: pre;">⁠SELECT ...⁠</code> query,
-and the value of
-<code>dbGetQuery(paste0("SELECT ", dbQuoteLiteral(x)))[[1]]</code>
-must be equal to <code>x</code>
+and the value of <code>dbGetQuery(paste0("SELECT ", dbQuoteLiteral(x)))[[1]]</code> must be equal to <code>x</code>
 for any scalar
 integer,
 numeric,
@@ -2290,18 +2140,16 @@ dbQuoteLiteral(ANSI(), dbQuoteLiteral(ANSI(), name))
 <pre class="r"><code class="language-R">dbQuoteIdentifier(conn, x, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Call this method to generate a string that is suitable for
-use in a query as a column or table name, to make sure that you
-generate valid SQL and protect against SQL injection attacks. The inverse
-operation is <code>dbUnquoteIdentifier()</code>.
+<p>Call this method to generate a string that is suitable for use in a query as a column or table name,
+to make sure that you generate valid SQL and protect against SQL injection attacks.
+The inverse operation is <code>dbUnquoteIdentifier()</code>.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbQuoteIdentifier_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -2323,9 +2171,7 @@ as returned by <code>dbConnect()</code>.</p>
 of the same length as the input.
 For an empty character vector this function returns a length-0 object.
 The names of the input argument are preserved in the output.
-When passing the returned object again to <code>dbQuoteIdentifier()</code>
-as <code>x</code>
-argument, it is returned unchanged.
+When passing the returned object again to <code>dbQuoteIdentifier()</code> as <code>x</code> argument, it is returned unchanged.
 Passing objects of class SQL should also return them unchanged.
 (For backends it may be most convenient to return SQL objects
 to achieve this behavior, but this is not required.)
@@ -2340,20 +2186,17 @@ returns a data frame with the identifier, unquoted, as column name.
 Quoted identifiers can be used as table and column names in SQL queries,
 in particular in queries like <code style="white-space: pre;">⁠SELECT 1 AS ...⁠</code>
 and <code style="white-space: pre;">⁠SELECT * FROM (SELECT 1) ...⁠</code>.
-The method must use a quoting mechanism that is unambiguously different
-from the quoting mechanism used for strings, so that a query like
-<code style="white-space: pre;">⁠SELECT ... FROM (SELECT 1 AS ...)⁠</code>
+The method must use a quoting mechanism that is unambiguously different from the quoting mechanism used for strings,
+so that a query like <code style="white-space: pre;">⁠SELECT ... FROM (SELECT 1 AS ...)⁠</code>
 throws an error if the column names do not match.
 </p>
-<p>The method can quote column names that
-contain special characters such as a space,
+<p>The method can quote column names that contain special characters such as a space,
 a dot,
 a comma,
 or quotes used to mark strings
 or identifiers,
 if the database supports this.
-In any case, checking the validity of the identifier
-should be performed only when executing a query,
+In any case, checking the validity of the identifier should be performed only when executing a query,
 and not by <code>dbQuoteIdentifier()</code>.
 </p>
 <h3>Examples</h3>
@@ -2381,16 +2224,14 @@ dbQuoteIdentifier(ANSI(), dbQuoteIdentifier(ANSI(), name))
 <pre class="r"><code class="language-R">dbUnquoteIdentifier(conn, x, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Call this method to convert a SQL object created by <code>dbQuoteIdentifier()</code>
-back to a list of Id objects.
+<p>Call this method to convert a SQL object created by <code>dbQuoteIdentifier()</code> back to a list of Id objects.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbUnquoteIdentifier_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -2413,8 +2254,7 @@ of the same length as the input.
 For an empty vector, this function returns a length-0 object.
 The names of the input argument are preserved in the output.
 If <code>x</code> is a value returned by <code>dbUnquoteIdentifier()</code>,
-calling <code>dbUnquoteIdentifier(..., dbQuoteIdentifier(..., x))</code>
-returns <code>list(x)</code>.
+calling <code>dbUnquoteIdentifier(..., dbQuoteIdentifier(..., x))</code> returns <code>list(x)</code>.
 If <code>x</code> is an object of class Id,
 calling <code>dbUnquoteIdentifier(..., x)</code> returns <code>list(x)</code>.
 (For backends it may be most convenient to return Id objects
@@ -2429,20 +2269,17 @@ as the <code>x</code> argument.
 <h3>Specification</h3>
 <p>For any character vector of length one, quoting (with <code>dbQuoteIdentifier()</code>)
 then unquoting then quoting the first element is identical to just quoting.
-This is also true for strings that
-contain special characters such as a space,
+This is also true for strings that contain special characters such as a space,
 a dot,
 a comma,
 or quotes used to mark strings
 or identifiers,
 if the database supports this.
 </p>
-<p>Unquoting simple strings (consisting of only letters) wrapped with <code>SQL()</code> and
-then quoting via <code>dbQuoteIdentifier()</code> gives the same result as just
-quoting the string.
+<p>Unquoting simple strings (consisting of only letters) wrapped with <code>SQL()</code>
+and then quoting via <code>dbQuoteIdentifier()</code> gives the same result as just quoting the string.
 Similarly, unquoting expressions of the form <code>SQL("schema.table")</code>
-and then quoting gives the same result as quoting the identifier
-constructed by <code>Id("schema", "table")</code>.
+and then quoting gives the same result as quoting the identifier constructed by <code>Id("schema", "table")</code>.
 </p>
 <h3>Examples</h3>
 <pre class="r"><code class="language-R"># Unquoting allows to understand the structure of a
@@ -2474,9 +2311,8 @@ dbQuoteIdentifier(
 <pre class="r"><code class="language-R">dbReadTable(conn, name, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Reads a database table to a data frame, optionally converting
-a column to row names and converting the column names to valid
-R identifiers.
+<p>Reads a database table to a data frame,
+optionally converting a column to row names and converting the column names to valid R identifiers.
 Use <code>dbReadTableArrow()</code> instead to obtain an Arrow object.
 </p>
 <h3>Arguments</h3>
@@ -2484,20 +2320,19 @@ Use <code>dbReadTableArrow()</code> instead to obtain an Arrow object.
 <tr>
 <td><code id="dbReadTable_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
 <td><code id="dbReadTable_+3A_name">name</code></td>
 <td>
-<p>The table name, passed on to <code>dbQuoteIdentifier()</code>. Options are:
+<p>The table name, passed on to <code>dbQuoteIdentifier()</code>.
+Options are:
 </p>
 
 <ul>
 <li>
-<p> a character string with the unquoted DBMS table name,
-e.g. <code>"table_name"</code>,
+<p> a character string with the unquoted DBMS table name, e.g. <code>"table_name"</code>,
 </p>
 </li>
 <li>
@@ -2506,8 +2341,8 @@ e.g. <code>Id(schema = "my_schema", table = "table_name")</code>
 </p>
 </li>
 <li>
-<p> a call to <code>SQL()</code> with the quoted and fully qualified table name
-given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
+<p> a call to <code>SQL()</code> with the quoted and fully qualified table name given verbatim,
+e.g. <code>SQL('"my_schema"."table_name"')</code>
 </p>
 </li>
 </ul>
@@ -2544,8 +2379,7 @@ to support databases that allow non-syntactic names for their objects:
 </p>
 <ul>
 <li>
-<p> If an unquoted table name as string: <code>dbReadTable()</code> will do the
-quoting,
+<p> If an unquoted table name as string: <code>dbReadTable()</code> will do the quoting,
 perhaps by calling <code>dbQuoteIdentifier(conn, x = name)</code>
 </p>
 </li>
@@ -2560,9 +2394,8 @@ perhaps by calling <code>dbQuoteIdentifier(conn, x = name)</code>
 Use <code>dbReadTableArrow()</code> to obtain an Arrow object.
 </p>
 <h3>Value</h3>
-<p><code>dbReadTable()</code> returns a data frame that contains the complete data
-from the remote table, effectively the result of calling <code>dbGetQuery()</code> with
-<code style="white-space: pre;">⁠SELECT * FROM &lt;name&gt;⁠</code>.
+<p><code>dbReadTable()</code> returns a data frame that contains the complete data from the remote table,
+effectively the result of calling <code>dbGetQuery()</code> with <code style="white-space: pre;">⁠SELECT * FROM &lt;name&gt;⁠</code>.
 </p>
 <p>An empty table is returned as a data frame with zero rows.
 </p>
@@ -2587,8 +2420,7 @@ otherwise no translation occurs.
 </p>
 </li>
 <li>
-<p> If a string, this specifies the name of the column in the remote table
-that contains the row names.
+<p> If a string, this specifies the name of the column in the remote table that contains the row names.
 </p>
 </li>
 </ul>
@@ -2596,8 +2428,7 @@ that contains the row names.
 <p>The default is <code>row.names = FALSE</code>.
 </p>
 <p>If the database supports identifiers with special characters,
-the columns in the returned data frame are converted to valid R
-identifiers
+the columns in the returned data frame are converted to valid R identifiers
 if the <code>check.names</code> argument is <code>TRUE</code>,
 If <code>check.names = FALSE</code>, the returned table has non-syntactic column names without quotes.
 </p>
@@ -2613,8 +2444,7 @@ or invalid connection.
 An error is raised
 if <code>name</code> cannot be processed with <code>dbQuoteIdentifier()</code>
 or if this results in a non-scalar.
-Unsupported values for <code>row.names</code> and <code>check.names</code>
-(non-scalars,
+Unsupported values for <code>row.names</code> and <code>check.names</code> (non-scalars,
 unsupported data types,
 <code>NA</code> for <code>check.names</code>)
 also raise an error.
@@ -2636,28 +2466,27 @@ dbDisconnect(con)
 <pre class="r"><code class="language-R">dbWriteTable(conn, name, value, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Writes, overwrites or appends a data frame to a database table, optionally
-converting row names to a column and specifying SQL data types for fields.
+<p>Writes, overwrites or appends a data frame to a database table,
+optionally converting row names to a column and specifying SQL data types for fields.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbWriteTable_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
 <td><code id="dbWriteTable_+3A_name">name</code></td>
 <td>
-<p>The table name, passed on to <code>dbQuoteIdentifier()</code>. Options are:
+<p>The table name, passed on to <code>dbQuoteIdentifier()</code>.
+Options are:
 </p>
 
 <ul>
 <li>
-<p> a character string with the unquoted DBMS table name,
-e.g. <code>"table_name"</code>,
+<p> a character string with the unquoted DBMS table name, e.g. <code>"table_name"</code>,
 </p>
 </li>
 <li>
@@ -2666,8 +2495,8 @@ e.g. <code>Id(schema = "my_schema", table = "table_name")</code>
 </p>
 </li>
 <li>
-<p> a call to <code>SQL()</code> with the quoted and fully qualified table name
-given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
+<p> a call to <code>SQL()</code> with the quoted and fully qualified table name given verbatim,
+e.g. <code>SQL('"my_schema"."table_name"')</code>
 </p>
 </li>
 </ul>
@@ -2733,16 +2562,13 @@ perhaps by calling <code>dbQuoteIdentifier(conn, x = name)</code>
 with a subset of the columns of the existing table if <code>append = TRUE</code>.
 The order of the columns does not matter with <code>append = TRUE</code>.
 </p>
-<p>If the <code>overwrite</code> argument is <code>TRUE</code>, an existing table of the same name
-will be overwritten.
+<p>If the <code>overwrite</code> argument is <code>TRUE</code>, an existing table of the same name will be overwritten.
 This argument doesn't change behavior if the table does not exist yet.
 </p>
-<p>If the <code>append</code> argument is <code>TRUE</code>, the rows in an existing table are
-preserved, and the new data are appended.
+<p>If the <code>append</code> argument is <code>TRUE</code>, the rows in an existing table are preserved, and the new data are appended.
 If the table doesn't exist yet, it is created.
 </p>
-<p>If the <code>temporary</code> argument is <code>TRUE</code>, the table is not available in a
-second connection and is gone after reconnecting.
+<p>If the <code>temporary</code> argument is <code>TRUE</code>, the table is not available in a second connection and is gone after reconnecting.
 Not all backends support this argument.
 A regular, non-temporary table is visible in a second connection,
 in a pre-existing connection,
@@ -2785,8 +2611,7 @@ and be read identically with <code>dbReadTable()</code>:
 </p>
 </li>
 <li>
-<p> converted a character vector, which gives the full decimal
-representation
+<p> converted a character vector, which gives the full decimal representation
 </p>
 </li>
 <li>
@@ -2807,48 +2632,39 @@ before and after a non-empty string
 </p>
 </li>
 <li>
-<p> list of raw
-(if supported by the database)
+<p> list of raw (if supported by the database)
 </p>
 </li>
 <li>
-<p> objects of type blob::blob
-(if supported by the database)
+<p> objects of type blob::blob (if supported by the database)
 </p>
 </li>
 <li>
-<p> date
-(if supported by the database;
+<p> date (if supported by the database;
 returned as <code>Date</code>),
 also for dates prior to 1970 or 1900 or after 2038
 </p>
 </li>
 <li>
-<p> time
-(if supported by the database;
+<p> time (if supported by the database;
 returned as objects that inherit from <code>difftime</code>)
 </p>
 </li>
 <li>
-<p> timestamp
-(if supported by the database;
+<p> timestamp (if supported by the database;
 returned as <code>POSIXct</code>
-respecting the time zone but not necessarily preserving the
-input time zone),
+respecting the time zone but not necessarily preserving the input time zone),
 also for timestamps prior to 1970 or 1900 or after 2038
-respecting the time zone but not necessarily preserving the
-input time zone)
+respecting the time zone but not necessarily preserving the input time zone)
 </p>
 </li>
 </ul>
 
 <p>Mixing column types in the same table is supported.
 </p>
-<p>The <code>field.types</code> argument must be a named character vector with at most
-one entry for each column.
+<p>The <code>field.types</code> argument must be a named character vector with at most one entry for each column.
 It indicates the SQL data type to be used for a new column.
-If a column is missed from <code>field.types</code>, the type is inferred
-from the input data with <code>dbDataType()</code>.
+If a column is missed from <code>field.types</code>, the type is inferred from the input data with <code>dbDataType()</code>.
 </p>
 <p>The interpretation of rownames depends on the <code>row.names</code> argument,
 see <code>sqlRownamesToColumn()</code> for details:
@@ -2869,8 +2685,7 @@ no extra column is created in the case of natural row names.
 </p>
 </li>
 <li>
-<p> If a string, this specifies the name of the column in the remote table
-that contains the row names,
+<p> If a string, this specifies the name of the column in the remote table that contains the row names,
 even if the input data frame only has natural row names.
 </p>
 </li>
@@ -2883,13 +2698,12 @@ even if the input data frame only has natural row names.
 Use <code>dbWriteTableArrow()</code> to write an Arrow object.
 </p>
 <p>This function is useful if you want to create and load a table at the same time.
-Use <code>dbAppendTable()</code> or <code>dbAppendTableArrow()</code> for appending data to an existing
-table, <code>dbCreateTable()</code> or <code>dbCreateTableArrow()</code> for creating a table,
+Use <code>dbAppendTable()</code> or <code>dbAppendTableArrow()</code> for appending data to an existing table,
+<code>dbCreateTable()</code> or <code>dbCreateTableArrow()</code> for creating a table,
 and <code>dbExistsTable()</code> and <code>dbRemoveTable()</code> for overwriting tables.
 </p>
 <p>DBI only standardizes writing data frames with <code>dbWriteTable()</code>.
-Some backends might implement methods that can consume CSV files
-or other data formats.
+Some backends might implement methods that can consume CSV files or other data formats.
 For details, see the documentation for the individual methods.
 </p>
 <h3>Value</h3>
@@ -2897,9 +2711,8 @@ For details, see the documentation for the individual methods.
 </p>
 <h3>Failure modes</h3>
 <p>If the table exists, and both <code>append</code> and <code>overwrite</code> arguments are unset,
-or <code>append = TRUE</code> and the data frame with the new data has different
-column names,
-an error is raised; the remote table remains unchanged.
+or <code>append = TRUE</code> and the data frame with the new data has different column names, an error is raised;
+the remote table remains unchanged.
 </p>
 <p>An error is raised when calling this method for a closed
 or invalid connection.
@@ -2907,8 +2720,7 @@ An error is also raised
 if <code>name</code> cannot be processed with <code>dbQuoteIdentifier()</code> or
 if this results in a non-scalar.
 Invalid values for the additional arguments <code>row.names</code>,
-<code>overwrite</code>, <code>append</code>, <code>field.types</code>, and <code>temporary</code>
-(non-scalars,
+<code>overwrite</code>, <code>append</code>, <code>field.types</code>, and <code>temporary</code> (non-scalars,
 unsupported data types,
 <code>NA</code>,
 incompatible values,
@@ -2942,8 +2754,7 @@ dbReadTable(con, "mtcars")
 <pre class="r"><code class="language-R">dbCreateTable(conn, name, fields, ..., row.names = NULL, temporary = FALSE)
 </code></pre>
 <h3>Description</h3>
-<p>The default <code>dbCreateTable()</code> method calls <code>sqlCreateTable()</code> and
-<code>dbExecute()</code>.
+<p>The default <code>dbCreateTable()</code> method calls <code>sqlCreateTable()</code> and <code>dbExecute()</code>.
 Use <code>dbCreateTableArrow()</code> to create a table from an Arrow schema.
 </p>
 <h3>Arguments</h3>
@@ -2951,20 +2762,19 @@ Use <code>dbCreateTableArrow()</code> to create a table from an Arrow schema.
 <tr>
 <td><code id="dbCreateTable_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
 <td><code id="dbCreateTable_+3A_name">name</code></td>
 <td>
-<p>The table name, passed on to <code>dbQuoteIdentifier()</code>. Options are:
+<p>The table name, passed on to <code>dbQuoteIdentifier()</code>.
+Options are:
 </p>
 
 <ul>
 <li>
-<p> a character string with the unquoted DBMS table name,
-e.g. <code>"table_name"</code>,
+<p> a character string with the unquoted DBMS table name, e.g. <code>"table_name"</code>,
 </p>
 </li>
 <li>
@@ -2973,8 +2783,8 @@ e.g. <code>Id(schema = "my_schema", table = "table_name")</code>
 </p>
 </li>
 <li>
-<p> a call to <code>SQL()</code> with the quoted and fully qualified table name
-given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
+<p> a call to <code>SQL()</code> with the quoted and fully qualified table name given verbatim,
+e.g. <code>SQL('"my_schema"."table_name"')</code>
 </p>
 </li>
 </ul>
@@ -2989,8 +2799,7 @@ given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
 Names are escaped with <code>dbQuoteIdentifier()</code>.
 Field types are unescaped.
 </p>
-<p>A data frame: field types are generated using
-<code>dbDataType()</code>.</p>
+<p>A data frame: field types are generated using <code>dbDataType()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -3054,8 +2863,7 @@ perhaps by calling <code>dbQuoteIdentifier(conn, x = name)</code>
 </li>
 </ul>
 
-<p>If the <code>temporary</code> argument is <code>TRUE</code>, the table is not available in a
-second connection and is gone after reconnecting.
+<p>If the <code>temporary</code> argument is <code>TRUE</code>, the table is not available in a second connection and is gone after reconnecting.
 Not all backends support this argument.
 A regular, non-temporary table is visible in a second connection,
 in a pre-existing connection,
@@ -3076,14 +2884,13 @@ raise an error.
 <h3>Details</h3>
 <p>Backends compliant to ANSI SQL 99 don't need to override it.
 Backends with a different SQL syntax can override <code>sqlCreateTable()</code>,
-backends with entirely different ways to create tables need to
-override this method.
+backends with entirely different ways to create tables need to override this method.
 </p>
 <p>The <code>row.names</code> argument is not supported by this method.
 Process the values with <code>sqlRownamesToColumn()</code> before calling this method.
 </p>
-<p>The argument order is different from the <code>sqlCreateTable()</code> method, the
-latter will be adapted in a later release of DBI.
+<p>The argument order is different from the <code>sqlCreateTable()</code> method,
+the latter will be adapted in a later release of DBI.
 </p>
 <h3>Value</h3>
 <p><code>dbCreateTable()</code> returns <code>TRUE</code>, invisibly.
@@ -3096,8 +2903,7 @@ or invalid connection.
 An error is also raised
 if <code>name</code> cannot be processed with <code>dbQuoteIdentifier()</code> or
 if this results in a non-scalar.
-Invalid values for the <code>row.names</code> and <code>temporary</code> arguments
-(non-scalars,
+Invalid values for the <code>row.names</code> and <code>temporary</code> arguments (non-scalars,
 unsupported data types,
 <code>NA</code>,
 incompatible values,
@@ -3121,8 +2927,7 @@ dbDisconnect(con)
 <h3>Description</h3>
 <p>The <code>dbAppendTable()</code> method assumes that the table has been created
 beforehand, e.g. with <code>dbCreateTable()</code>.
-The default implementation calls <code>sqlAppendTableTemplate()</code> and then
-<code>dbExecute()</code> with the <code>param</code> argument.
+The default implementation calls <code>sqlAppendTableTemplate()</code> and then <code>dbExecute()</code> with the <code>param</code> argument.
 Use <code>dbAppendTableArrow()</code> to append data from an Arrow stream.
 </p>
 <h3>Arguments</h3>
@@ -3130,20 +2935,19 @@ Use <code>dbAppendTableArrow()</code> to append data from an Arrow stream.
 <tr>
 <td><code id="dbAppendTable_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
 <td><code id="dbAppendTable_+3A_name">name</code></td>
 <td>
-<p>The table name, passed on to <code>dbQuoteIdentifier()</code>. Options are:
+<p>The table name, passed on to <code>dbQuoteIdentifier()</code>.
+Options are:
 </p>
 
 <ul>
 <li>
-<p> a character string with the unquoted DBMS table name,
-e.g. <code>"table_name"</code>,
+<p> a character string with the unquoted DBMS table name, e.g. <code>"table_name"</code>,
 </p>
 </li>
 <li>
@@ -3152,8 +2956,8 @@ e.g. <code>Id(schema = "my_schema", table = "table_name")</code>
 </p>
 </li>
 <li>
-<p> a call to <code>SQL()</code> with the quoted and fully qualified table name
-given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
+<p> a call to <code>SQL()</code> with the quoted and fully qualified table name given verbatim,
+e.g. <code>SQL('"my_schema"."table_name"')</code>
 </p>
 </li>
 </ul>
@@ -3180,12 +2984,10 @@ given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
 </table>
 
 <h3>Details</h3>
-<p>Backends compliant to
-ANSI SQL 99 which use <code style="white-space: pre;">⁠?⁠</code> as a placeholder for prepared queries don't need
-to override it. Backends with a different SQL syntax which use <code style="white-space: pre;">⁠?⁠</code>
-as a placeholder for prepared queries can override <code>sqlAppendTable()</code>.
-Other backends (with different placeholders or with entirely different
-ways to create tables) need to override the <code>dbAppendTable()</code> method.
+<p>Backends compliant to ANSI SQL 99 which use <code style="white-space: pre;">⁠?⁠</code> as a placeholder for prepared queries don't need to override it.
+Backends with a different SQL syntax which use <code style="white-space: pre;">⁠?⁠</code> as a placeholder for prepared queries can override <code>sqlAppendTable()</code>.
+Other backends (with different placeholders or with entirely different ways to create tables)
+need to override the <code>dbAppendTable()</code> method.
 </p>
 <p>The <code>row.names</code> argument is not supported by this method.
 Process the values with <code>sqlRownamesToColumn()</code> before calling this method.
@@ -3205,8 +3007,7 @@ or invalid connection.
 An error is also raised
 if <code>name</code> cannot be processed with <code>dbQuoteIdentifier()</code> or
 if this results in a non-scalar.
-Invalid values for the <code>row.names</code> argument
-(non-scalars,
+Invalid values for the <code>row.names</code> argument (non-scalars,
 unsupported data types,
 <code>NA</code>)
 also raise an error.
@@ -3255,8 +3056,7 @@ and be read identically with <code>dbReadTable()</code>:
 </p>
 </li>
 <li>
-<p> converted a character vector, which gives the full decimal
-representation
+<p> converted a character vector, which gives the full decimal representation
 </p>
 </li>
 <li>
@@ -3278,37 +3078,30 @@ with a warning)
 </p>
 </li>
 <li>
-<p> list of raw
-(if supported by the database)
+<p> list of raw (if supported by the database)
 </p>
 </li>
 <li>
-<p> objects of type blob::blob
-(if supported by the database)
+<p> objects of type blob::blob (if supported by the database)
 </p>
 </li>
 <li>
-<p> date
-(if supported by the database;
+<p> date (if supported by the database;
 returned as <code>Date</code>)
 also for dates prior to 1970 or 1900 or after 2038
 </p>
 </li>
 <li>
-<p> time
-(if supported by the database;
+<p> time (if supported by the database;
 returned as objects that inherit from <code>difftime</code>)
 </p>
 </li>
 <li>
-<p> timestamp
-(if supported by the database;
+<p> timestamp (if supported by the database;
 returned as <code>POSIXct</code>
-respecting the time zone but not necessarily preserving the
-input time zone),
+respecting the time zone but not necessarily preserving the input time zone),
 also for timestamps prior to 1970 or 1900 or after 2038
-respecting the time zone but not necessarily preserving the
-input time zone)
+respecting the time zone but not necessarily preserving the input time zone)
 </p>
 </li>
 </ul>
@@ -3354,28 +3147,26 @@ dbDisconnect(con)
 <pre class="r"><code class="language-R">dbRemoveTable(conn, name, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Remove a remote table (e.g., created by <code>dbWriteTable()</code>)
-from the database.
+<p>Remove a remote table (e.g., created by <code>dbWriteTable()</code>) from the database.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbRemoveTable_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
 <td><code id="dbRemoveTable_+3A_name">name</code></td>
 <td>
-<p>The table name, passed on to <code>dbQuoteIdentifier()</code>. Options are:
+<p>The table name, passed on to <code>dbQuoteIdentifier()</code>.
+Options are:
 </p>
 
 <ul>
 <li>
-<p> a character string with the unquoted DBMS table name,
-e.g. <code>"table_name"</code>,
+<p> a character string with the unquoted DBMS table name, e.g. <code>"table_name"</code>,
 </p>
 </li>
 <li>
@@ -3384,8 +3175,8 @@ e.g. <code>Id(schema = "my_schema", table = "table_name")</code>
 </p>
 </li>
 <li>
-<p> a call to <code>SQL()</code> with the quoted and fully qualified table name
-given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
+<p> a call to <code>SQL()</code> with the quoted and fully qualified table name given verbatim,
+e.g. <code>SQL('"my_schema"."table_name"')</code>
 </p>
 </li>
 </ul>
@@ -3415,13 +3206,11 @@ but are part of the DBI specification:
 
 <p>These arguments must be provided as named arguments.
 </p>
-<p>If <code>temporary</code> is <code>TRUE</code>, the call to <code>dbRemoveTable()</code>
-will consider only temporary tables.
+<p>If <code>temporary</code> is <code>TRUE</code>, the call to <code>dbRemoveTable()</code> will consider only temporary tables.
 Not all backends support this argument.
 In particular, permanent tables of the same name are left untouched.
 </p>
-<p>If <code>fail_if_missing</code> is <code>FALSE</code>, the call to <code>dbRemoveTable()</code>
-succeeds if the table does not exist.
+<p>If <code>fail_if_missing</code> is <code>FALSE</code>, the call to <code>dbRemoveTable()</code> succeeds if the table does not exist.
 </p>
 <h3>Specification</h3>
 <p>A table removed by <code>dbRemoveTable()</code> doesn't appear in the list of tables
@@ -3435,8 +3224,7 @@ to support databases that allow non-syntactic names for their objects:
 </p>
 <ul>
 <li>
-<p> If an unquoted table name as string: <code>dbRemoveTable()</code> will do the
-quoting,
+<p> If an unquoted table name as string: <code>dbRemoveTable()</code> will do the quoting,
 perhaps by calling <code>dbQuoteIdentifier(conn, x = name)</code>
 </p>
 </li>
@@ -3479,18 +3267,16 @@ dbDisconnect(con)
 <pre class="r"><code class="language-R">dbListTables(conn, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Returns the unquoted names of remote tables accessible through this
-connection.
-This should include views and temporary objects, but not all database backends
-(in particular <span class="pkg">RMariaDB</span> and <span class="pkg">RMySQL</span>) support this.
+<p>Returns the unquoted names of remote tables accessible through this connection.
+This should include views and temporary objects,
+but not all database backends (in particular <span class="pkg">RMariaDB</span> and <span class="pkg">RMySQL</span>) support this.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbListTables_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -3545,20 +3331,19 @@ dbDisconnect(con)
 <tr>
 <td><code id="dbListFields_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
 <td><code id="dbListFields_+3A_name">name</code></td>
 <td>
-<p>The table name, passed on to <code>dbQuoteIdentifier()</code>. Options are:
+<p>The table name, passed on to <code>dbQuoteIdentifier()</code>.
+Options are:
 </p>
 
 <ul>
 <li>
-<p> a character string with the unquoted DBMS table name,
-e.g. <code>"table_name"</code>,
+<p> a character string with the unquoted DBMS table name, e.g. <code>"table_name"</code>,
 </p>
 </li>
 <li>
@@ -3567,8 +3352,8 @@ e.g. <code>Id(schema = "my_schema", table = "table_name")</code>
 </p>
 </li>
 <li>
-<p> a call to <code>SQL()</code> with the quoted and fully qualified table name
-given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
+<p> a call to <code>SQL()</code> with the quoted and fully qualified table name given verbatim,
+e.g. <code>SQL('"my_schema"."table_name"')</code>
 </p>
 </li>
 </ul>
@@ -3585,15 +3370,13 @@ given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
 <h3>Value</h3>
 <p><code>dbListFields()</code>
 returns a character vector
-that enumerates all fields
-in the table in the correct order.
+that enumerates all fields in the table in the correct order.
 This also works for temporary tables if supported by the database.
 The returned names are suitable for quoting with <code>dbQuoteIdentifier()</code>.
 </p>
 <h3>Failure modes</h3>
 <p>If the table does not exist, an error is raised.
-Invalid types for the <code>name</code> argument
-(e.g., <code>character</code> of length not equal to one,
+Invalid types for the <code>name</code> argument (e.g., <code>character</code> of length not equal to one,
 or numeric)
 lead to an error.
 An error is also raised when calling this method for a closed
@@ -3612,8 +3395,7 @@ or invalid connection.
 </p>
 </li>
 <li>
-<p> a value from the <code>table</code> column from the return value of
-<code>dbListObjects()</code> where <code>is_prefix</code> is <code>FALSE</code>
+<p> a value from the <code>table</code> column from the return value of <code>dbListObjects()</code> where <code>is_prefix</code> is <code>FALSE</code>
 </p>
 </li>
 </ul>
@@ -3644,20 +3426,19 @@ dbDisconnect(con)
 <tr>
 <td><code id="dbExistsTable_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
 <td><code id="dbExistsTable_+3A_name">name</code></td>
 <td>
-<p>The table name, passed on to <code>dbQuoteIdentifier()</code>. Options are:
+<p>The table name, passed on to <code>dbQuoteIdentifier()</code>.
+Options are:
 </p>
 
 <ul>
 <li>
-<p> a character string with the unquoted DBMS table name,
-e.g. <code>"table_name"</code>,
+<p> a character string with the unquoted DBMS table name, e.g. <code>"table_name"</code>,
 </p>
 </li>
 <li>
@@ -3666,8 +3447,8 @@ e.g. <code>Id(schema = "my_schema", table = "table_name")</code>
 </p>
 </li>
 <li>
-<p> a call to <code>SQL()</code> with the quoted and fully qualified table name
-given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
+<p> a call to <code>SQL()</code> with the quoted and fully qualified table name given verbatim,
+e.g. <code>SQL('"my_schema"."table_name"')</code>
 </p>
 </li>
 </ul>
@@ -3682,8 +3463,7 @@ given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
 </table>
 
 <h3>Value</h3>
-<p><code>dbExistsTable()</code> returns a logical scalar, <code>TRUE</code> if the table or view
-specified by the <code>name</code> argument exists, <code>FALSE</code> otherwise.
+<p><code>dbExistsTable()</code> returns a logical scalar, <code>TRUE</code> if the table or view specified by the <code>name</code> argument exists, <code>FALSE</code> otherwise.
 </p>
 <p>This includes temporary tables if supported by the database.
 </p>
@@ -3700,8 +3480,7 @@ to support databases that allow non-syntactic names for their objects:
 </p>
 <ul>
 <li>
-<p> If an unquoted table name as string: <code>dbExistsTable()</code> will do the
-quoting,
+<p> If an unquoted table name as string: <code>dbExistsTable()</code> will do the quoting,
 perhaps by calling <code>dbQuoteIdentifier(conn, x = name)</code>
 </p>
 </li>
@@ -3731,23 +3510,20 @@ dbDisconnect(con)
 <pre class="r"><code class="language-R">dbListObjects(conn, prefix = NULL, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Returns the names of remote objects accessible through this connection
-as a data frame.
-This should include temporary objects, but not all database backends
-(in particular <span class="pkg">RMariaDB</span> and <span class="pkg">RMySQL</span>) support this.
-Compared to <code>dbListTables()</code>, this method also enumerates tables and views
-in schemas, and returns fully qualified identifiers to access these objects.
-This allows exploration of all database objects available to the current
-user, including those that can only be accessed by giving the full
-namespace.
+<p>Returns the names of remote objects accessible through this connection as a data frame.
+This should include temporary objects,
+but not all database backends (in particular <span class="pkg">RMariaDB</span> and <span class="pkg">RMySQL</span>) support this.
+Compared to <code>dbListTables()</code>, this method also enumerates tables and views in schemas,
+and returns fully qualified identifiers to access these objects.
+This allows exploration of all database objects available to the current user,
+including those that can only be accessed by giving the full namespace.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbListObjects_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -3777,8 +3553,7 @@ Each object in this list is suitable for use as argument in <code>dbQuoteIdentif
 The <code>is_prefix</code> column is a logical.
 This data frame contains one row for each object (schema, table
 and view)
-accessible from the prefix (if passed) or from the global namespace
-(if prefix is omitted).
+accessible from the prefix (if passed) or from the global namespace (if prefix is omitted).
 Tables added with <code>dbWriteTable()</code> are
 part of the data frame.
 As soon a table is removed from the database,
@@ -3793,23 +3568,18 @@ it is also removed from the data frame of database objects.
 or invalid connection.
 </p>
 <h3>Specification</h3>
-<p>The <code>prefix</code> column indicates if the <code>table</code> value refers to a table
-or a prefix.
-For a call with the default <code>prefix = NULL</code>, the <code>table</code>
-values that have <code>is_prefix == FALSE</code> correspond to the tables
-returned from <code>dbListTables()</code>,
+<p>The <code>prefix</code> column indicates if the <code>table</code> value refers to a table or a prefix.
+For a call with the default <code>prefix = NULL</code>,
+the <code>table</code> values that have <code>is_prefix == FALSE</code> correspond to the tables returned from <code>dbListTables()</code>,
 </p>
 <p>The <code>table</code> object can be quoted with <code>dbQuoteIdentifier()</code>.
 The result of quoting can be passed to <code>dbUnquoteIdentifier()</code>.
 (For backends it may be convenient to use the Id class, but this is
 not required.)
 </p>
-<p>Values in <code>table</code> column that have <code>is_prefix == TRUE</code> can be
-passed as the <code>prefix</code> argument to another call to <code>dbListObjects()</code>.
-For the data frame returned from a <code>dbListObject()</code> call with the
-<code>prefix</code> argument set, all <code>table</code> values where <code>is_prefix</code> is
-<code>FALSE</code> can be used in a call to <code>dbExistsTable()</code> which returns
-<code>TRUE</code>.
+<p>Values in <code>table</code> column that have <code>is_prefix == TRUE</code> can be passed as the <code>prefix</code> argument to another call to <code>dbListObjects()</code>.
+For the data frame returned from a <code>dbListObject()</code> call with the <code>prefix</code> argument set,
+all <code>table</code> values where <code>is_prefix</code> is <code>FALSE</code> can be used in a call to <code>dbExistsTable()</code> which returns <code>TRUE</code>.
 </p>
 <h3>Examples</h3>
 <pre class="r"><code class="language-R">
@@ -3829,8 +3599,7 @@ dbDisconnect(con)
 <pre class="r"><code class="language-R">dbIsValid(dbObj, ...)
 </code></pre>
 <h3>Description</h3>
-<p>This generic tests whether a database object is still valid (i.e. it hasn't
-been disconnected or cleared).
+<p>This generic tests whether a database object is still valid (i.e. it hasn't been disconnected or cleared).
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
@@ -3838,8 +3607,7 @@ been disconnected or cleared).
 <td><code id="dbIsValid_+3A_dbObj">dbObj</code></td>
 <td>
 <p>An object inheriting from DBIObject,
-i.e. DBIDriver, DBIConnection,
-or a DBIResult</p>
+i.e. DBIDriver, DBIConnection, or a DBIResult</p>
 </td>
 </tr>
 <tr>
@@ -3856,17 +3624,17 @@ or a DBIResult</p>
 <code>FALSE</code> otherwise.
 A DBIConnection object is initially valid,
 and becomes invalid after disconnecting with <code>dbDisconnect()</code>.
-For an invalid connection object (e.g., for some drivers if the object
-is saved to a file and then restored), the method also returns <code>FALSE</code>.
+For an invalid connection object (e.g., for some drivers if the object is saved to a file and then restored),
+the method also returns <code>FALSE</code>.
 A DBIResult object is valid after a call to <code>dbSendQuery()</code>,
 and stays valid even after all rows have been fetched;
 only clearing it with <code>dbClearResult()</code> invalidates it.
 A DBIResult object is also valid after a call to <code>dbSendStatement()</code>,
 and stays valid after querying the number of rows affected;
 only clearing it with <code>dbClearResult()</code> invalidates it.
-If the connection to the database system is dropped (e.g., due to
-connectivity problems, server failure, etc.), <code>dbIsValid()</code> should return
-<code>FALSE</code>. This is not tested automatically.
+If the connection to the database system is dropped (e.g., due to connectivity problems, server failure, etc.),
+<code>dbIsValid()</code> should return <code>FALSE</code>.
+This is not tested automatically.
 </p>
 <h3>Examples</h3>
 <pre class="r"><code class="language-R">
@@ -3921,8 +3689,7 @@ For a query initiated by <code>dbSendStatement()</code>,
 <code>dbHasCompleted()</code> always returns <code>TRUE</code>.
 </p>
 <h3>The data retrieval flow</h3>
-<p>This section gives a complete overview over the flow
-for the execution of queries that return tabular data as data frames.
+<p>This section gives a complete overview over the flow for the execution of queries that return tabular data as data frames.
 </p>
 <p>Most of this flow, except repeated calling of <code>dbBind()</code> or <code>dbBindArrow()</code>,
 is implemented by <code>dbGetQuery()</code>, which should be sufficient
@@ -3933,8 +3700,7 @@ See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendQuery()</code> to create a result set object of class
-DBIResult.
+<p> Use <code>dbSendQuery()</code> to create a result set object of class DBIResult.
 </p>
 </li>
 <li>
@@ -3944,18 +3710,14 @@ such as <code style="white-space: pre;">⁠?⁠</code> or <code style="white-spa
 </p>
 </li>
 <li>
-<p> Optionally, use <code>dbColumnInfo()</code> to retrieve the structure of the result set
-without retrieving actual data.
+<p> Optionally, use <code>dbColumnInfo()</code> to retrieve the structure of the result set without retrieving actual data.
 </p>
 </li>
 <li>
-<p> Use <code>dbFetch()</code> to get the entire result set, a page of results,
-or the remaining rows.
-Fetching zero rows is also possible to retrieve the structure of the result set
-as a data frame.
+<p> Use <code>dbFetch()</code> to get the entire result set, a page of results, or the remaining rows.
+Fetching zero rows is also possible to retrieve the structure of the result set as a data frame.
 This step can be called multiple times.
-Only forward paging is supported, you need to cache previous pages
-if you need to navigate backwards.
+Only forward paging is supported, you need to cache previous pages if you need to navigate backwards.
 </p>
 </li>
 <li>
@@ -3978,8 +3740,7 @@ to ensure that this step is always executed.
 </ol>
 
 <h3>Failure modes</h3>
-<p>Attempting to query completion status for a result set cleared with
-<code>dbClearResult()</code> gives an error.
+<p>Attempting to query completion status for a result set cleared with <code>dbClearResult()</code> gives an error.
 </p>
 <h3>Specification</h3>
 <p>The completion status for a query is only guaranteed to be set to
@@ -3990,8 +3751,7 @@ but the result value is <code>TRUE</code> after trying to fetch only one row.
 </p>
 <p>Similarly, for a query with a result set of length n,
 the return value is unspecified after fetching n rows,
-but the result value is <code>TRUE</code> after trying to fetch only one more
-row.
+but the result value is <code>TRUE</code> after trying to fetch only one more row.
 </p>
 <h3>Examples</h3>
 <pre class="r"><code class="language-R">
@@ -4017,8 +3777,7 @@ dbDisconnect(con)
 <pre class="r"><code class="language-R">dbGetStatement(res, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Returns the statement that was passed to <code>dbSendQuery()</code>
-or <code>dbSendStatement()</code>.
+<p>Returns the statement that was passed to <code>dbSendQuery()</code> or <code>dbSendStatement()</code>.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
@@ -4042,8 +3801,7 @@ either <code>dbSendQuery()</code> or
 <code>dbSendStatement()</code>.
 </p>
 <h3>Failure modes</h3>
-<p>Attempting to query the statement for a result set cleared with
-<code>dbClearResult()</code> gives an error.
+<p>Attempting to query the statement for a result set cleared with <code>dbClearResult()</code> gives an error.
 </p>
 <h3>Examples</h3>
 <pre class="r"><code class="language-R">
@@ -4064,8 +3822,7 @@ dbDisconnect(con)
 <pre class="r"><code class="language-R">dbGetRowCount(res, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Returns the total number of rows actually fetched with calls to <code>dbFetch()</code>
-for this result set.
+<p>Returns the total number of rows actually fetched with calls to <code>dbFetch()</code> for this result set.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
@@ -4096,14 +3853,12 @@ even if fetching past the end of the result set.
 For queries with an empty result set,
 zero is returned
 even after fetching.
-For data manipulation statements issued with
-<code>dbSendStatement()</code>,
+For data manipulation statements issued with <code>dbSendStatement()</code>,
 zero is returned before
 and after calling <code>dbFetch()</code>.
 </p>
 <h3>Failure modes</h3>
-<p>Attempting to get the row count for a result set cleared with
-<code>dbClearResult()</code> gives an error.
+<p>Attempting to get the row count for a result set cleared with <code>dbClearResult()</code> gives an error.
 </p>
 <h3>Examples</h3>
 <pre class="r"><code class="language-R">
@@ -4130,8 +3885,7 @@ dbDisconnect(con)
 <pre class="r"><code class="language-R">dbGetRowsAffected(res, ...)
 </code></pre>
 <h3>Description</h3>
-<p>This method returns the number of rows that were added, deleted, or updated
-by a data manipulation statement.
+<p>This method returns the number of rows that were added, deleted, or updated by a data manipulation statement.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
@@ -4163,10 +3917,8 @@ and after the call to <code>dbFetch()</code>.
 <code>NA</code> values are not allowed.
 </p>
 <h3>The command execution flow</h3>
-<p>This section gives a complete overview over the flow
-for the execution of SQL statements that have side effects
-such as stored procedures, inserting or deleting data,
-or setting database or connection options.
+<p>This section gives a complete overview over the flow for the execution of SQL statements that have side effects
+such as stored procedures, inserting or deleting data, or setting database or connection options.
 Most of this flow, except repeated calling of <code>dbBindArrow()</code>,
 is implemented by <code>dbExecute()</code>, which should be sufficient
 for non-parameterized queries.
@@ -4175,8 +3927,7 @@ See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendStatement()</code> to create a result set object of class
-DBIResult.
+<p> Use <code>dbSendStatement()</code> to create a result set object of class DBIResult.
 For some queries you need to pass <code>immediate = TRUE</code>.
 </p>
 </li>
@@ -4187,8 +3938,7 @@ such as <code style="white-space: pre;">⁠?⁠</code> or <code style="white-spa
 </p>
 </li>
 <li>
-<p> Optionally, use <code>dbGetRowsAffected()</code> to retrieve the number
-of rows affected by the query.
+<p> Optionally, use <code>dbGetRowsAffected()</code> to retrieve the number of rows affected by the query.
 </p>
 </li>
 <li>
@@ -4206,8 +3956,7 @@ to ensure that this step is always executed.
 </ol>
 
 <h3>Failure modes</h3>
-<p>Attempting to get the rows affected for a result set cleared with
-<code>dbClearResult()</code> gives an error.
+<p>Attempting to get the rows affected for a result set cleared with <code>dbClearResult()</code> gives an error.
 </p>
 <h3>Examples</h3>
 <pre class="r"><code class="language-R">
@@ -4229,10 +3978,9 @@ dbDisconnect(con)
 <pre class="r"><code class="language-R">dbColumnInfo(res, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Produces a data.frame that describes the output of a query. The data.frame
-should have as many rows as there are output fields in the result set, and
-each column in the data.frame describes an aspect of the result set
-field (field name, type, etc.)
+<p>Produces a data.frame that describes the output of a query.
+The data.frame should have as many rows as there are output fields in the result set,
+and each column in the data.frame describes an aspect of the result set field (field name, type, etc.)
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
@@ -4255,15 +4003,13 @@ field (field name, type, etc.)
 returns a data frame
 with at least two columns <code>"name"</code> and <code>"type"</code> (in that order)
 (and optional columns that start with a dot).
-The <code>"name"</code> and <code>"type"</code> columns contain the names and types
-of the R columns of the data frame that is returned from <code>dbFetch()</code>.
+The <code>"name"</code> and <code>"type"</code> columns contain the names and types of the R columns of the data frame that is returned from <code>dbFetch()</code>.
 The <code>"type"</code> column is of type <code>character</code> and only for information.
-Do not compute on the <code>"type"</code> column, instead use <code>dbFetch(res, n = 0)</code>
-to create a zero-row data frame initialized with the correct data types.
+Do not compute on the <code>"type"</code> column,
+instead use <code>dbFetch(res, n = 0)</code> to create a zero-row data frame initialized with the correct data types.
 </p>
 <h3>The data retrieval flow</h3>
-<p>This section gives a complete overview over the flow
-for the execution of queries that return tabular data as data frames.
+<p>This section gives a complete overview over the flow for the execution of queries that return tabular data as data frames.
 </p>
 <p>Most of this flow, except repeated calling of <code>dbBind()</code> or <code>dbBindArrow()</code>,
 is implemented by <code>dbGetQuery()</code>, which should be sufficient
@@ -4274,8 +4020,7 @@ See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendQuery()</code> to create a result set object of class
-DBIResult.
+<p> Use <code>dbSendQuery()</code> to create a result set object of class DBIResult.
 </p>
 </li>
 <li>
@@ -4285,18 +4030,14 @@ such as <code style="white-space: pre;">⁠?⁠</code> or <code style="white-spa
 </p>
 </li>
 <li>
-<p> Optionally, use <code>dbColumnInfo()</code> to retrieve the structure of the result set
-without retrieving actual data.
+<p> Optionally, use <code>dbColumnInfo()</code> to retrieve the structure of the result set without retrieving actual data.
 </p>
 </li>
 <li>
-<p> Use <code>dbFetch()</code> to get the entire result set, a page of results,
-or the remaining rows.
-Fetching zero rows is also possible to retrieve the structure of the result set
-as a data frame.
+<p> Use <code>dbFetch()</code> to get the entire result set, a page of results, or the remaining rows.
+Fetching zero rows is also possible to retrieve the structure of the result set as a data frame.
 This step can be called multiple times.
-Only forward paging is supported, you need to cache previous pages
-if you need to navigate backwards.
+Only forward paging is supported, you need to cache previous pages if you need to navigate backwards.
 </p>
 </li>
 <li>
@@ -4361,8 +4102,7 @@ dbRollback(conn, ...)
 <p>A transaction encapsulates several SQL statements in an atomic unit.
 It is initiated with <code>dbBegin()</code> and either made persistent with <code>dbCommit()</code>
 or undone with <code>dbRollback()</code>.
-In any case, the DBMS guarantees that either all or none of the statements
-have a permanent effect.
+In any case, the DBMS guarantees that either all or none of the statements have a permanent effect.
 This helps ensuring consistency of write operations to multiple tables.
 </p>
 <h3>Arguments</h3>
@@ -4370,8 +4110,7 @@ This helps ensuring consistency of write operations to multiple tables.
 <tr>
 <td><code id="dbBegin_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -4383,9 +4122,8 @@ as returned by <code>dbConnect()</code>.</p>
 </table>
 
 <h3>Details</h3>
-<p>Not all database engines implement transaction management, in which case
-these methods should not be implemented for the specific
-DBIConnection subclass.
+<p>Not all database engines implement transaction management,
+in which case these methods should not be implemented for the specific DBIConnection subclass.
 </p>
 <h3>Value</h3>
 <p><code>dbBegin()</code>, <code>dbCommit()</code> and <code>dbRollback()</code> return <code>TRUE</code>, invisibly.
@@ -4396,8 +4134,7 @@ but this is not tested.
 In any way, all generics throw an error with a closed
 or invalid connection.
 In addition, a call to <code>dbCommit()</code>
-or <code>dbRollback()</code>
-without a prior call to <code>dbBegin()</code> raises an error.
+or <code>dbRollback()</code> without a prior call to <code>dbBegin()</code> raises an error.
 Nested transactions are not supported by DBI,
 an attempt to call <code>dbBegin()</code> twice
 yields an error.
@@ -4416,21 +4153,17 @@ and also in a new connection.
 </p>
 <p>A transaction
 can also be aborted with <code>dbRollback()</code>.
-All data written in such a transaction must be removed after the
-transaction is rolled back.
+All data written in such a transaction must be removed after the transaction is rolled back.
 For example, a record that is missing when the transaction is started
 but is created during the transaction
 must not exist anymore after the rollback.
 </p>
 <p>Disconnection from a connection with an open transaction
 effectively rolls back the transaction.
-All data written in such a transaction must be removed after the
-transaction is rolled back.
+All data written in such a transaction must be removed after the transaction is rolled back.
 </p>
-<p>The behavior is not specified if other arguments are passed to these
-functions. In particular, <span class="pkg">RSQLite</span> issues named transactions
-with support for nesting
-if the <code>name</code> argument is set.
+<p>The behavior is not specified if other arguments are passed to these functions.
+In particular, <span class="pkg">RSQLite</span> issues named transactions with support for nesting if the <code>name</code> argument is set.
 </p>
 <p>The transaction isolation level is not specified by DBI.
 </p>
@@ -4478,15 +4211,11 @@ dbDisconnect(con)
 dbBreak()
 </code></pre>
 <h3>Description</h3>
-<p>Given that transactions are implemented, this function
-allows you to pass in code that is run in a transaction.
-The default method of <code>dbWithTransaction()</code> calls <code>dbBegin()</code>
-before executing the code,
+<p>Given that transactions are implemented, this function allows you to pass in code that is run in a transaction.
+The default method of <code>dbWithTransaction()</code> calls <code>dbBegin()</code> before executing the code,
 and <code>dbCommit()</code> after successful completion,
 or <code>dbRollback()</code> in case of an error.
-The advantage is
-that you don't have to remember to do <code>dbBegin()</code> and <code>dbCommit()</code> or
-<code>dbRollback()</code> – that is all taken care of.
+The advantage is that you don't have to remember to do <code>dbBegin()</code> and <code>dbCommit()</code> or <code>dbRollback()</code> – that is all taken care of.
 The special function <code>dbBreak()</code> allows an early exit with rollback,
 it can be called only inside <code>dbWithTransaction()</code>.
 </p>
@@ -4495,8 +4224,7 @@ it can be called only inside <code>dbWithTransaction()</code>.
 <tr>
 <td><code id="dbWithTransaction_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -4514,8 +4242,8 @@ as returned by <code>dbConnect()</code>.</p>
 </table>
 
 <h3>Details</h3>
-<p>DBI implements <code>dbWithTransaction()</code>, backends should need to override this
-generic only if they implement specialized handling.
+<p>DBI implements <code>dbWithTransaction()</code>,
+backends should need to override this generic only if they implement specialized handling.
 </p>
 <h3>Value</h3>
 <p><code>dbWithTransaction()</code> returns the value of the executed code.
@@ -4531,10 +4259,8 @@ gives an error.
 <p><code>dbWithTransaction()</code> initiates a transaction with <code>dbBegin()</code>, executes
 the code given in the <code>code</code> argument, and commits the transaction with
 <code>dbCommit()</code>.
-If the code raises an error, the transaction is instead aborted with
-<code>dbRollback()</code>, and the error is propagated.
-If the code calls <code>dbBreak()</code>, execution of the code stops and the
-transaction is silently aborted.
+If the code raises an error, the transaction is instead aborted with <code>dbRollback()</code>, and the error is propagated.
+If the code calls <code>dbBreak()</code>, execution of the code stops and the transaction is silently aborted.
 All side effects caused by the code
 (such as the creation of new variables)
 propagate to the calling environment.
@@ -4590,8 +4316,7 @@ dbDisconnect(con)
 <pre class="r"><code class="language-R">dbGetInfo(dbObj, ...)
 </code></pre>
 <h3>Description</h3>
-<p>Retrieves information on objects of class DBIDriver,
-DBIConnection or DBIResult.
+<p>Retrieves information on objects of class DBIDriver, DBIConnection or DBIResult.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
@@ -4599,8 +4324,7 @@ DBIConnection or DBIResult.
 <td><code id="dbGetInfo_+3A_dbObj">dbObj</code></td>
 <td>
 <p>An object inheriting from DBIObject,
-i.e. DBIDriver, DBIConnection,
-or a DBIResult</p>
+i.e. DBIDriver, DBIConnection, or a DBIResult</p>
 </td>
 </tr>
 <tr>
@@ -4666,8 +4390,7 @@ as returned by <code>dbGetRowCount()</code>,
 as returned by <code>dbGetRowsAffected()</code>
 </p>
 </li>
-<li> <p><code>has.completed</code>: a logical that indicates
-if the query or statement has completed,
+<li> <p><code>has.completed</code>: a logical that indicates if the query or statement has completed,
 as returned by <code>dbHasCompleted()</code>.
 </p>
 </li>
@@ -4676,8 +4399,7 @@ as returned by <code>dbHasCompleted()</code>.
 <h3>Implementation notes</h3>
 <p>The default implementation for <code style="white-space: pre;">⁠DBIResult objects⁠</code>
 constructs such a list from the return values of the corresponding methods,
-<code>dbGetStatement()</code>, <code>dbGetRowCount()</code>,
-<code>dbGetRowsAffected()</code>, and <code>dbHasCompleted()</code>.
+<code>dbGetStatement()</code>, <code>dbGetRowCount()</code>, <code>dbGetRowsAffected()</code>, and <code>dbHasCompleted()</code>.
 </p>
 <h3>Examples</h3>
 <pre class="r"><code class="language-R">
@@ -4693,23 +4415,18 @@ dbGetInfo(RSQLite::SQLite())
 <h3>Description</h3>
 <p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental"><img src="https://dbi.r-dbi.org/reference/figures/lifecycle-experimental.svg" alt="[Experimental]"></a>
 </p>
-<p>The <code>dbSendQueryArrow()</code> method only submits and synchronously executes the
-SQL query to the database engine.
-It does <em>not</em> extract any
-records — for that you need to use the <code>dbFetchArrow()</code> method, and
-then you must call <code>dbClearResult()</code> when you finish fetching the
-records you need.
+<p>The <code>dbSendQueryArrow()</code> method only submits and synchronously executes the SQL query to the database engine.
+It does <em>not</em> extract any records — for that you need to use the <code>dbFetchArrow()</code> method,
+and then you must call <code>dbClearResult()</code> when you finish fetching the records you need.
 For interactive use, you should almost always prefer <code>dbGetQueryArrow()</code>.
-Use <code>dbSendQuery()</code> or <code>dbGetQuery()</code> instead to retrieve the results
-as a data frame.
+Use <code>dbSendQuery()</code> or <code>dbGetQuery()</code> instead to retrieve the results as a data frame.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbSendQueryArrow_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -4745,29 +4462,28 @@ See the "Specification" sections for details on their usage.
 </p>
 <h3>Specification</h3>
 <p>No warnings occur under normal conditions.
-When done, the DBIResult object must be cleared with a call to
-<code>dbClearResult()</code>.
-Failure to clear the result set leads to a warning
-when the connection is closed.
+When done, the DBIResult object must be cleared with a call to <code>dbClearResult()</code>.
+Failure to clear the result set leads to a warning when the connection is closed.
 </p>
 <p>If the backend supports only one open result set per connection,
-issuing a second query invalidates an already open result set
-and raises a warning.
+issuing a second query invalidates an already open result set and raises a warning.
 The newly opened result set is valid
 and must be cleared with <code>dbClearResult()</code>.
 </p>
 <p>The <code>param</code> argument allows passing query parameters, see <code>dbBind()</code> for details.
+The schema of the result does not depend on the values bound to a query:
+for a column with a declared type,
+executing the same query with different parameters via <code>dbBind()</code>
+returns chunks whose children have the same names and formats.
 </p>
 <h3>Specification for the <code>immediate</code> argument</h3>
 <p>The <code>immediate</code> argument supports distinguishing between "direct"
 and "prepared" APIs offered by many database drivers.
 Passing <code>immediate = TRUE</code> leads to immediate execution of the
 query or statement, via the "direct" API (if supported by the driver).
-The default <code>NULL</code> means that the backend should choose whatever API
-makes the most sense for the database, and (if relevant) tries the
-other API if the first attempt fails. A successful second attempt
-should result in a message that suggests passing the correct
-<code>immediate</code> argument.
+The default <code>NULL</code> means that the backend should choose whatever API makes the most sense for the database,
+and (if relevant) tries the other API if the first attempt fails.
+A successful second attempt should result in a message that suggests passing the correct <code>immediate</code> argument.
 Examples for possible behaviors:
 </p>
 <ol>
@@ -4836,33 +4552,28 @@ the backend tries <code>immediate = TRUE</code> (and gives a message)
 </ol>
 
 <h3>Details</h3>
-<p>This method is for <code>SELECT</code> queries only.  Some backends may
-support data manipulation queries through this method for compatibility
-reasons.  However, callers are strongly encouraged to use
-<code>dbSendStatement()</code> for data manipulation statements.
+<p>This method is for <code>SELECT</code> queries only.
+Some backends may support data manipulation queries through this method for compatibility reasons.
+However, callers are strongly encouraged to use <code>dbSendStatement()</code> for data manipulation statements.
 </p>
 <h3>Value</h3>
 <p><code>dbSendQueryArrow()</code> returns
 an S4 object that inherits from DBIResultArrow.
 The result set can be used with <code>dbFetchArrow()</code> to extract records.
-Once you have finished using a result, make sure to clear it
-with <code>dbClearResult()</code>.
+Once you have finished using a result, make sure to clear it with <code>dbClearResult()</code>.
 </p>
 <h3>The data retrieval flow for Arrow streams</h3>
-<p>This section gives a complete overview over the flow
-for the execution of queries that return tabular data as an Arrow stream.
+<p>This section gives a complete overview over the flow for the execution of queries that return tabular data as an Arrow stream.
 </p>
 <p>Most of this flow, except repeated calling of <code>dbBindArrow()</code> or <code>dbBind()</code>,
-is implemented by <code>dbGetQueryArrow()</code>,
-which should be sufficient
+is implemented by <code>dbGetQueryArrow()</code>, which should be sufficient
 unless you have a parameterized query that you want to reuse.
 This flow requires an active connection established by <code>dbConnect()</code>.
 See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendQueryArrow()</code> to create a result set object of class
-DBIResultArrow.
+<p> Use <code>dbSendQueryArrow()</code> to create a result set object of class DBIResultArrow.
 </p>
 </li>
 <li>
@@ -4893,8 +4604,7 @@ to ensure that this step is always executed.
 <p>An error is raised when issuing a query over a closed
 or invalid connection,
 or if the query is not a non-<code>NA</code> string.
-An error is also raised if the syntax of the query is invalid
-and all query parameters are given (by passing the <code>params</code> argument)
+An error is also raised if the syntax of the query is invalid and all query parameters are given (by passing the <code>params</code> argument)
 or the <code>immediate</code> argument is set to <code>TRUE</code>.
 </p>
 <h3>Examples</h3>
@@ -4927,8 +4637,7 @@ Use <code>dbFetchArrowChunk()</code> to fetch results in chunks.
 <tr>
 <td><code id="dbFetchArrow_+3A_res">res</code></td>
 <td>
-<p>An object inheriting from DBIResultArrow,
-created by <code>dbSendQueryArrow()</code>.</p>
+<p>An object inheriting from DBIResultArrow, created by <code>dbSendQueryArrow()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -4940,28 +4649,24 @@ created by <code>dbSendQueryArrow()</code>.</p>
 </table>
 
 <h3>Value</h3>
-<p><code>dbFetchArrow()</code> always returns an object coercible to a data.frame with
-as many rows as records were fetched and as many
-columns as fields in the result set,
+<p><code>dbFetchArrow()</code> always returns an object coercible to a data.frame with as many rows as records were fetched
+and as many columns as fields in the result set,
 even if the result is a single value
 or has one
 or zero rows.
 </p>
 <h3>The data retrieval flow for Arrow streams</h3>
-<p>This section gives a complete overview over the flow
-for the execution of queries that return tabular data as an Arrow stream.
+<p>This section gives a complete overview over the flow for the execution of queries that return tabular data as an Arrow stream.
 </p>
 <p>Most of this flow, except repeated calling of <code>dbBindArrow()</code> or <code>dbBind()</code>,
-is implemented by <code>dbGetQueryArrow()</code>,
-which should be sufficient
+is implemented by <code>dbGetQueryArrow()</code>, which should be sufficient
 unless you have a parameterized query that you want to reuse.
 This flow requires an active connection established by <code>dbConnect()</code>.
 See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendQueryArrow()</code> to create a result set object of class
-DBIResultArrow.
+<p> Use <code>dbSendQueryArrow()</code> to create a result set object of class DBIResultArrow.
 </p>
 </li>
 <li>
@@ -4994,11 +4699,13 @@ to ensure that this step is always executed.
 <h3>Specification</h3>
 <p>Fetching multi-row queries with one
 or more columns by default returns the entire result.
-The object returned by <code>dbFetchArrow()</code> can also be passed to
-<code>nanoarrow::as_nanoarrow_array_stream()</code> to create a nanoarrow
-array stream object that can be used to read the result set
-in batches.
+The object returned by <code>dbFetchArrow()</code> can also be passed to <code>nanoarrow::as_nanoarrow_array_stream()</code>
+to create a nanoarrow array stream object that can be used to read the result set in batches.
 The chunk size is implementation-specific.
+The schema of the result is available before any batch is consumed:
+<code>nanoarrow::infer_nanoarrow_schema()</code> applied to the object returned by <code>dbFetchArrow()</code>
+gives a struct schema with one child per column, named like the columns.
+Inspecting the schema does not consume the stream.
 </p>
 <h3>Examples</h3>
 <pre class="r"><code class="language-R">
@@ -5032,8 +4739,7 @@ Use <code>dbFetchArrow()</code> to fetch all results.
 <tr>
 <td><code id="dbFetchArrowChunk_+3A_res">res</code></td>
 <td>
-<p>An object inheriting from DBIResultArrow,
-created by <code>dbSendQueryArrow()</code>.</p>
+<p>An object inheriting from DBIResultArrow, created by <code>dbSendQueryArrow()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -5045,28 +4751,24 @@ created by <code>dbSendQueryArrow()</code>.</p>
 </table>
 
 <h3>Value</h3>
-<p><code>dbFetchArrowChunk()</code> always returns an object coercible to a data.frame with
-as many rows as records were fetched and as many
-columns as fields in the result set,
+<p><code>dbFetchArrowChunk()</code> always returns an object coercible to a data.frame with as many rows as records were fetched
+and as many columns as fields in the result set,
 even if the result is a single value
 or has one
 or zero rows.
 </p>
 <h3>The data retrieval flow for Arrow streams</h3>
-<p>This section gives a complete overview over the flow
-for the execution of queries that return tabular data as an Arrow stream.
+<p>This section gives a complete overview over the flow for the execution of queries that return tabular data as an Arrow stream.
 </p>
 <p>Most of this flow, except repeated calling of <code>dbBindArrow()</code> or <code>dbBind()</code>,
-is implemented by <code>dbGetQueryArrow()</code>,
-which should be sufficient
+is implemented by <code>dbGetQueryArrow()</code>, which should be sufficient
 unless you have a parameterized query that you want to reuse.
 This flow requires an active connection established by <code>dbConnect()</code>.
 See also <code>vignette("dbi-advanced")</code> for a walkthrough.
 </p>
 <ol>
 <li>
-<p> Use <code>dbSendQueryArrow()</code> to create a result set object of class
-DBIResultArrow.
+<p> Use <code>dbSendQueryArrow()</code> to create a result set object of class DBIResultArrow.
 </p>
 </li>
 <li>
@@ -5100,9 +4802,14 @@ to ensure that this step is always executed.
 <p>Fetching multi-row queries with one
 or more columns returns the next chunk.
 The size of the chunk is implementation-specific.
-The object returned by <code>dbFetchArrowChunk()</code> can also be passed to
-<code>nanoarrow::as_nanoarrow_array()</code> to create a nanoarrow array object.
+The object returned by <code>dbFetchArrowChunk()</code> can also be passed to <code>nanoarrow::as_nanoarrow_array()</code>
+to create a nanoarrow array object.
 The chunk size is implementation-specific.
+Each chunk carries the schema of the result:
+<code>nanoarrow::infer_nanoarrow_schema()</code> applied to the object returned by <code>dbFetchArrowChunk()</code>
+gives a struct schema with one child per column, named like the columns.
+The names and formats of the children are the same for all chunks of a result,
+including the zero-length chunk returned after <code>dbHasCompleted()</code> has returned <code>TRUE</code>.
 </p>
 <h3>Examples</h3>
 <pre class="r"><code class="language-R">
@@ -5131,13 +4838,11 @@ dbDisconnect(con)
 <p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental"><img src="https://dbi.r-dbi.org/reference/figures/lifecycle-experimental.svg" alt="[Experimental]"></a>
 </p>
 <p>Returns the result of a query as an Arrow object.
-<code>dbGetQueryArrow()</code> comes with a default implementation
-(which should work with most backends) that calls
-<code>dbSendQueryArrow()</code>, then <code>dbFetchArrow()</code>, ensuring that
-the result is always freed by <code>dbClearResult()</code>.
+<code>dbGetQueryArrow()</code> comes with a default implementation (which should work with most backends)
+that calls <code>dbSendQueryArrow()</code>, then <code>dbFetchArrow()</code>,
+ensuring that the result is always freed by <code>dbClearResult()</code>.
 For passing query parameters,
-see <code>dbSendQueryArrow()</code>, in particular
-the "The data retrieval flow for Arrow streams" section.
+see <code>dbSendQueryArrow()</code>, in particular the "The data retrieval flow for Arrow streams" section.
 For retrieving results as a data frame, see <code>dbGetQuery()</code>.
 </p>
 <h3>Arguments</h3>
@@ -5145,8 +4850,7 @@ For retrieving results as a data frame, see <code>dbGetQuery()</code>.
 <tr>
 <td><code id="dbGetQueryArrow_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -5182,16 +4886,25 @@ See the "Specification" and "Value" sections for details on their usage.
 </p>
 <p>The <code>param</code> argument allows passing query parameters, see <code>dbBind()</code> for details.
 </p>
+<h3>Specification</h3>
+<p>The object returned by <code>dbGetQueryArrow()</code> can also be passed to <code>nanoarrow::as_nanoarrow_array_stream()</code>
+to create a nanoarrow array stream object that can be used to read the result set in batches.
+The chunk size is implementation-specific.
+The schema of the result is available before any batch is consumed:
+<code>nanoarrow::infer_nanoarrow_schema()</code> applied to the object returned by <code>dbGetQueryArrow()</code>
+gives a struct schema with one child per column, named like the columns.
+Inspecting the schema does not consume the stream.
+The schema is complete even if the result has zero rows:
+it has as many children as the result has columns, named like the columns.
+</p>
 <h3>Specification for the <code>immediate</code> argument</h3>
 <p>The <code>immediate</code> argument supports distinguishing between "direct"
 and "prepared" APIs offered by many database drivers.
 Passing <code>immediate = TRUE</code> leads to immediate execution of the
 query or statement, via the "direct" API (if supported by the driver).
-The default <code>NULL</code> means that the backend should choose whatever API
-makes the most sense for the database, and (if relevant) tries the
-other API if the first attempt fails. A successful second attempt
-should result in a message that suggests passing the correct
-<code>immediate</code> argument.
+The default <code>NULL</code> means that the backend should choose whatever API makes the most sense for the database,
+and (if relevant) tries the other API if the first attempt fails.
+A successful second attempt should result in a message that suggests passing the correct <code>immediate</code> argument.
 Examples for possible behaviors:
 </p>
 <ol>
@@ -5262,38 +4975,28 @@ the backend tries <code>immediate = TRUE</code> (and gives a message)
 <h3>Details</h3>
 <p>This method is for <code>SELECT</code> queries only
 (incl. other SQL statements that return a <code>SELECT</code>-alike result,
-e.g., execution of a stored procedure or data manipulation queries
-like <code style="white-space: pre;">⁠INSERT INTO ... RETURNING ...⁠</code>).
+e.g., execution of a stored procedure or data manipulation queries like <code style="white-space: pre;">⁠INSERT INTO ... RETURNING ...⁠</code>).
 To execute a stored procedure that does not return a result set,
 use <code>dbExecute()</code>.
 </p>
-<p>Some backends may
-support data manipulation statements through this method.
-However, callers are strongly advised to use
-<code>dbExecute()</code> for data manipulation statements.
+<p>Some backends may support data manipulation statements through this method.
+However, callers are strongly advised to use <code>dbExecute()</code> for data manipulation statements.
 </p>
 <h3>Value</h3>
-<p><code>dbGetQueryArrow()</code> always returns an object coercible to a data.frame, with
-as many rows as records were fetched and as many
-columns as fields in the result set,
+<p><code>dbGetQueryArrow()</code> always returns an object coercible to a data.frame,
+with as many rows as records were fetched and as many columns as fields in the result set,
 even if the result is a single value
 or has one
 or zero rows.
 </p>
 <h3>Implementation notes</h3>
-<p>Subclasses should override this method only if they provide some sort of
-performance optimization.
+<p>Subclasses should override this method only if they provide some sort of performance optimization.
 </p>
 <h3>Failure modes</h3>
 <p>An error is raised when issuing a query over a closed
 or invalid connection,
 if the syntax of the query is invalid,
 or if the query is not a non-<code>NA</code> string.
-The object returned by <code>dbGetQueryArrow()</code> can also be passed to
-<code>nanoarrow::as_nanoarrow_array_stream()</code> to create a nanoarrow
-array stream object that can be used to read the result set
-in batches.
-The chunk size is implementation-specific.
 </p>
 <h3>Examples</h3>
 <pre class="r"><code class="language-R">
@@ -5323,20 +5026,19 @@ Use <code>dbReadTable()</code> instead to obtain a data frame.
 <tr>
 <td><code id="dbReadTableArrow_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
 <td><code id="dbReadTableArrow_+3A_name">name</code></td>
 <td>
-<p>The table name, passed on to <code>dbQuoteIdentifier()</code>. Options are:
+<p>The table name, passed on to <code>dbQuoteIdentifier()</code>.
+Options are:
 </p>
 
 <ul>
 <li>
-<p> a character string with the unquoted DBMS table name,
-e.g. <code>"table_name"</code>,
+<p> a character string with the unquoted DBMS table name, e.g. <code>"table_name"</code>,
 </p>
 </li>
 <li>
@@ -5345,8 +5047,8 @@ e.g. <code>Id(schema = "my_schema", table = "table_name")</code>
 </p>
 </li>
 <li>
-<p> a call to <code>SQL()</code> with the quoted and fully qualified table name
-given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
+<p> a call to <code>SQL()</code> with the quoted and fully qualified table name given verbatim,
+e.g. <code>SQL('"my_schema"."table_name"')</code>
 </p>
 </li>
 </ul>
@@ -5362,15 +5064,16 @@ given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
 
 <h3>Details</h3>
 <p>This function returns an Arrow object.
-Convert it to a data frame with <code>as.data.frame()</code> or
-use <code>dbReadTable()</code> to obtain a data frame.
+Convert it to a data frame with <code>as.data.frame()</code>
+or use <code>dbReadTable()</code> to obtain a data frame.
 </p>
 <h3>Value</h3>
-<p><code>dbReadTableArrow()</code> returns an Arrow object that contains the complete data
-from the remote table, effectively the result of calling <code>dbGetQueryArrow()</code> with
-<code style="white-space: pre;">⁠SELECT * FROM &lt;name&gt;⁠</code>.
+<p><code>dbReadTableArrow()</code> returns an Arrow object that contains the complete data from the remote table,
+effectively the result of calling <code>dbGetQueryArrow()</code> with <code style="white-space: pre;">⁠SELECT * FROM &lt;name&gt;⁠</code>.
 </p>
 <p>An empty table is returned as an Arrow object with zero rows.
+A column of type <code>BIGINT</code> is returned as an Arrow column of type <code>int64</code>,
+which converts to bit64::integer64 without loss of precision.
 </p>
 <h3>Failure modes</h3>
 <p>An error is raised if the table does not exist.
@@ -5387,8 +5090,7 @@ to support databases that allow non-syntactic names for their objects:
 </p>
 <ul>
 <li>
-<p> If an unquoted table name as string: <code>dbReadTableArrow()</code> will do the
-quoting,
+<p> If an unquoted table name as string: <code>dbReadTableArrow()</code> will do the quoting,
 perhaps by calling <code>dbQuoteIdentifier(conn, x = name)</code>
 </p>
 </li>
@@ -5425,20 +5127,19 @@ dbDisconnect(con)
 <tr>
 <td><code id="dbWriteTableArrow_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
 <td><code id="dbWriteTableArrow_+3A_name">name</code></td>
 <td>
-<p>The table name, passed on to <code>dbQuoteIdentifier()</code>. Options are:
+<p>The table name, passed on to <code>dbQuoteIdentifier()</code>.
+Options are:
 </p>
 
 <ul>
 <li>
-<p> a character string with the unquoted DBMS table name,
-e.g. <code>"table_name"</code>,
+<p> a character string with the unquoted DBMS table name, e.g. <code>"table_name"</code>,
 </p>
 </li>
 <li>
@@ -5447,8 +5148,8 @@ e.g. <code>Id(schema = "my_schema", table = "table_name")</code>
 </p>
 </li>
 <li>
-<p> a call to <code>SQL()</code> with the quoted and fully qualified table name
-given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
+<p> a call to <code>SQL()</code> with the quoted and fully qualified table name given verbatim,
+e.g. <code>SQL('"my_schema"."table_name"')</code>
 </p>
 </li>
 </ul>
@@ -5457,8 +5158,8 @@ given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
 <tr>
 <td><code id="dbWriteTableArrow_+3A_value">value</code></td>
 <td>
-<p>An nanoarray stream, or an object coercible to a nanoarray stream with
-<code>nanoarrow::as_nanoarrow_array_stream()</code>.</p>
+<p>An nanoarray stream,
+or an object coercible to a nanoarray stream with <code>nanoarrow::as_nanoarrow_array_stream()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -5509,16 +5210,13 @@ perhaps by calling <code>dbQuoteIdentifier(conn, x = name)</code>
 with a subset of the columns of the existing table if <code>append = TRUE</code>.
 The order of the columns does not matter with <code>append = TRUE</code>.
 </p>
-<p>If the <code>overwrite</code> argument is <code>TRUE</code>, an existing table of the same name
-will be overwritten.
+<p>If the <code>overwrite</code> argument is <code>TRUE</code>, an existing table of the same name will be overwritten.
 This argument doesn't change behavior if the table does not exist yet.
 </p>
-<p>If the <code>append</code> argument is <code>TRUE</code>, the rows in an existing table are
-preserved, and the new data are appended.
+<p>If the <code>append</code> argument is <code>TRUE</code>, the rows in an existing table are preserved, and the new data are appended.
 If the table doesn't exist yet, it is created.
 </p>
-<p>If the <code>temporary</code> argument is <code>TRUE</code>, the table is not available in a
-second connection and is gone after reconnecting.
+<p>If the <code>temporary</code> argument is <code>TRUE</code>, the table is not available in a second connection and is gone after reconnecting.
 Not all backends support this argument.
 A regular, non-temporary table is visible in a second connection,
 in a pre-existing connection,
@@ -5561,8 +5259,7 @@ and be read identically with <code>dbReadTable()</code>:
 </p>
 </li>
 <li>
-<p> converted a character vector, which gives the full decimal
-representation
+<p> converted a character vector, which gives the full decimal representation
 </p>
 </li>
 <li>
@@ -5583,32 +5280,26 @@ before and after a non-empty string
 </p>
 </li>
 <li>
-<p> objects of type blob::blob
-(if supported by the database)
+<p> objects of type blob::blob (if supported by the database)
 </p>
 </li>
 <li>
-<p> date
-(if supported by the database;
+<p> date (if supported by the database;
 returned as <code>Date</code>),
 also for dates prior to 1970 or 1900 or after 2038
 </p>
 </li>
 <li>
-<p> time
-(if supported by the database;
+<p> time (if supported by the database;
 returned as objects that inherit from <code>difftime</code>)
 </p>
 </li>
 <li>
-<p> timestamp
-(if supported by the database;
+<p> timestamp (if supported by the database;
 returned as <code>POSIXct</code>
-respecting the time zone but not necessarily preserving the
-input time zone),
+respecting the time zone but not necessarily preserving the input time zone),
 also for timestamps prior to 1970 or 1900 or after 2038
-respecting the time zone but not necessarily preserving the
-input time zone)
+respecting the time zone but not necessarily preserving the input time zone)
 </p>
 </li>
 </ul>
@@ -5617,12 +5308,12 @@ input time zone)
 </p>
 <h3>Details</h3>
 <p>This function expects an Arrow object.
-Convert a data frame to an Arrow object with <code>nanoarrow::as_nanoarrow_array_stream()</code> or
-use <code>dbWriteTable()</code> to write a data frame.
+Convert a data frame to an Arrow object with <code>nanoarrow::as_nanoarrow_array_stream()</code>
+or use <code>dbWriteTable()</code> to write a data frame.
 </p>
 <p>This function is useful if you want to create and load a table at the same time.
-Use <code>dbAppendTableArrow()</code> for appending data to an existing
-table, <code>dbCreateTableArrow()</code> for creating a table and specifying field types,
+Use <code>dbAppendTableArrow()</code> for appending data to an existing table,
+<code>dbCreateTableArrow()</code> for creating a table and specifying field types,
 and <code>dbRemoveTable()</code> for overwriting tables.
 </p>
 <h3>Value</h3>
@@ -5630,18 +5321,15 @@ and <code>dbRemoveTable()</code> for overwriting tables.
 </p>
 <h3>Failure modes</h3>
 <p>If the table exists, and both <code>append</code> and <code>overwrite</code> arguments are unset,
-or <code>append = TRUE</code> and the data frame with the new data has different
-column names,
-an error is raised; the remote table remains unchanged.
+or <code>append = TRUE</code> and the data frame with the new data has different column names, an error is raised;
+the remote table remains unchanged.
 </p>
 <p>An error is raised when calling this method for a closed
 or invalid connection.
 An error is also raised
 if <code>name</code> cannot be processed with <code>dbQuoteIdentifier()</code> or
 if this results in a non-scalar.
-Invalid values for the additional arguments
-<code>overwrite</code>, <code>append</code>, and <code>temporary</code>
-(non-scalars,
+Invalid values for the additional arguments <code>overwrite</code>, <code>append</code>, and <code>temporary</code> (non-scalars,
 unsupported data types,
 <code>NA</code>,
 incompatible values,
@@ -5667,33 +5355,29 @@ dbDisconnect(con)
 <h3>Description</h3>
 <p><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental"><img src="https://dbi.r-dbi.org/reference/figures/lifecycle-experimental.svg" alt="[Experimental]"></a>
 </p>
-<p>The default <code>dbCreateTableArrow()</code> method determines the R data types
-of the Arrow schema associated with the Arrow object,
+<p>The default <code>dbCreateTableArrow()</code> method determines the R data types of the Arrow schema associated with the Arrow object,
 and calls <code>dbCreateTable()</code>.
-Backends that implement <code>dbAppendTableArrow()</code> should typically
-also implement this generic.
-Use <code>dbCreateTable()</code> to create a table from the column types
-as defined in a data frame.
+Backends that implement <code>dbAppendTableArrow()</code> should typically also implement this generic.
+Use <code>dbCreateTable()</code> to create a table from the column types as defined in a data frame.
 </p>
 <h3>Arguments</h3>
 <table role="presentation">
 <tr>
 <td><code id="dbCreateTableArrow_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
 <td><code id="dbCreateTableArrow_+3A_name">name</code></td>
 <td>
-<p>The table name, passed on to <code>dbQuoteIdentifier()</code>. Options are:
+<p>The table name, passed on to <code>dbQuoteIdentifier()</code>.
+Options are:
 </p>
 
 <ul>
 <li>
-<p> a character string with the unquoted DBMS table name,
-e.g. <code>"table_name"</code>,
+<p> a character string with the unquoted DBMS table name, e.g. <code>"table_name"</code>,
 </p>
 </li>
 <li>
@@ -5702,8 +5386,8 @@ e.g. <code>Id(schema = "my_schema", table = "table_name")</code>
 </p>
 </li>
 <li>
-<p> a call to <code>SQL()</code> with the quoted and fully qualified table name
-given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
+<p> a call to <code>SQL()</code> with the quoted and fully qualified table name given verbatim,
+e.g. <code>SQL('"my_schema"."table_name"')</code>
 </p>
 </li>
 </ul>
@@ -5712,8 +5396,7 @@ given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
 <tr>
 <td><code id="dbCreateTableArrow_+3A_value">value</code></td>
 <td>
-<p>An object for which a schema can be determined via
-<code>nanoarrow::infer_nanoarrow_schema()</code>.</p>
+<p>An object for which a schema can be determined via <code>nanoarrow::infer_nanoarrow_schema()</code>.</p>
 </td>
 </tr>
 <tr>
@@ -5780,8 +5463,7 @@ perhaps by calling <code>dbQuoteIdentifier(conn, x = name)</code>
 </li>
 </ul>
 
-<p>If the <code>temporary</code> argument is <code>TRUE</code>, the table is not available in a
-second connection and is gone after reconnecting.
+<p>If the <code>temporary</code> argument is <code>TRUE</code>, the table is not available in a second connection and is gone after reconnecting.
 Not all backends support this argument.
 A regular, non-temporary table is visible in a second connection,
 in a pre-existing connection,
@@ -5802,8 +5484,7 @@ or invalid connection.
 An error is also raised
 if <code>name</code> cannot be processed with <code>dbQuoteIdentifier()</code> or
 if this results in a non-scalar.
-Invalid values for the <code>temporary</code> argument
-(non-scalars,
+Invalid values for the <code>temporary</code> argument (non-scalars,
 unsupported data types,
 <code>NA</code>,
 incompatible values,
@@ -5830,8 +5511,7 @@ dbDisconnect(con)
 </p>
 <p>The <code>dbAppendTableArrow()</code> method assumes that the table has been created
 beforehand, e.g. with <code>dbCreateTableArrow()</code>.
-The default implementation calls <code>dbAppendTable()</code> for each chunk
-of the stream.
+The default implementation calls <code>dbAppendTable()</code> for each chunk of the stream.
 Use <code>dbAppendTable()</code> to append data from a data.frame.
 </p>
 <h3>Arguments</h3>
@@ -5839,20 +5519,19 @@ Use <code>dbAppendTable()</code> to append data from a data.frame.
 <tr>
 <td><code id="dbAppendTableArrow_+3A_conn">conn</code></td>
 <td>
-<p>A DBIConnection object,
-as returned by <code>dbConnect()</code>.</p>
+<p>A DBIConnection object, as returned by <code>dbConnect()</code>.</p>
 </td>
 </tr>
 <tr>
 <td><code id="dbAppendTableArrow_+3A_name">name</code></td>
 <td>
-<p>The table name, passed on to <code>dbQuoteIdentifier()</code>. Options are:
+<p>The table name, passed on to <code>dbQuoteIdentifier()</code>.
+Options are:
 </p>
 
 <ul>
 <li>
-<p> a character string with the unquoted DBMS table name,
-e.g. <code>"table_name"</code>,
+<p> a character string with the unquoted DBMS table name, e.g. <code>"table_name"</code>,
 </p>
 </li>
 <li>
@@ -5861,8 +5540,8 @@ e.g. <code>Id(schema = "my_schema", table = "table_name")</code>
 </p>
 </li>
 <li>
-<p> a call to <code>SQL()</code> with the quoted and fully qualified table name
-given verbatim, e.g. <code>SQL('"my_schema"."table_name"')</code>
+<p> a call to <code>SQL()</code> with the quoted and fully qualified table name given verbatim,
+e.g. <code>SQL('"my_schema"."table_name"')</code>
 </p>
 </li>
 </ul>
@@ -5936,8 +5615,7 @@ and be read identically with <code>dbReadTable()</code>:
 </p>
 </li>
 <li>
-<p> converted a character vector, which gives the full decimal
-representation
+<p> converted a character vector, which gives the full decimal representation
 </p>
 </li>
 <li>
@@ -5958,32 +5636,26 @@ supporting empty strings
 </p>
 </li>
 <li>
-<p> objects of type blob::blob
-(if supported by the database)
+<p> objects of type blob::blob (if supported by the database)
 </p>
 </li>
 <li>
-<p> date
-(if supported by the database;
+<p> date (if supported by the database;
 returned as <code>Date</code>)
 also for dates prior to 1970 or 1900 or after 2038
 </p>
 </li>
 <li>
-<p> time
-(if supported by the database;
+<p> time (if supported by the database;
 returned as objects that inherit from <code>difftime</code>)
 </p>
 </li>
 <li>
-<p> timestamp
-(if supported by the database;
+<p> timestamp (if supported by the database;
 returned as <code>POSIXct</code>
-respecting the time zone but not necessarily preserving the
-input time zone),
+respecting the time zone but not necessarily preserving the input time zone),
 also for timestamps prior to 1970 or 1900 or after 2038
-respecting the time zone but not necessarily preserving the
-input time zone)
+respecting the time zone but not necessarily preserving the input time zone)
 </p>
 </li>
 </ul>

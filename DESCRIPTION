@@ -24,7 +24,7 @@ Suggests:
     blob,
     callr,
     covr,
-    DBItest (>= 1.8.2),
+    DBItest (>= 1.9.0),
     dbplyr,
     downlit,
     dplyr,
