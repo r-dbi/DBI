@@ -53,7 +53,10 @@ dbi_connect_args <- function(...) {
     {
       # Names only, without forcing any argument
       dots_names <- ...names()
-      idx <- which(dots_names %in% dbi_connect_arg_names())
+      # `drv` and `conn` are kept by DBI itself and must not be overwritten
+      idx <- which(
+        dots_names %in% setdiff(dbi_connect_arg_names(), c("drv", "conn"))
+      )
 
       captured <- list()
       for (i in idx) {

@@ -295,3 +295,13 @@ test_that("a clone keeps the driver of the original connection with RSQLite", {
   expect_identical(dbi_driver(c2), dbi_driver(c1))
   expect_false(is(dbi_driver(c2), "DBIConnection"))
 })
+
+test_that("a DBI-level argument can never be named drv or conn", {
+  local_mocked_bindings(dbi_connect_arg_names = function() {
+    c("drv", "conn", "dbi_test_arg")
+  })
+  expect_identical(
+    dbi_connect_args(drv = 1, conn = 2, dbi_test_arg = 3),
+    list(dbi_test_arg = 3)
+  )
+})
