@@ -47,8 +47,8 @@ and does nothing for other objects,
 so that backends are not required to implement it.
 A data frame created with \code{as.data.frame()} from a chunk
 returned by \code{\link[=dbFetchArrowChunk]{dbFetchArrowChunk()}} remains valid after the chunk is cleared.
-Vectors converted from a chunk that is not a struct array may still
-refer to its buffers and must not be used after clearing.
+Vectors converted from a chunk that is not a struct array
+may still refer to its buffers and must not be used after clearing.
 Backends that hand out memory they manage themselves
 can override the method to release that memory.
 }

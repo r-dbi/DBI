@@ -76,7 +76,13 @@ test_that("dbClearArrowChunk() releases nanoarrow chunks", {
   con <- dbConnect(RSQLite::SQLite(), ":memory:")
   on.exit(dbDisconnect(con))
 
-  data <- data.frame(a = 1:3, b = c("x", "yy", "zzz"))
+  # Large strings (about 1 MB) make reading a freed buffer more likely to fail.
+  # Fewer than 256 rows, the chunk size of the default method.
+  n <- 200
+  data <- data.frame(
+    a = seq_len(n),
+    b = strrep(letters[seq_len(n) %% 26 + 1], 5000)
+  )
   dbWriteTable(con, "data_tbl", data)
 
   res <- dbSendQueryArrow(con, "SELECT * FROM data_tbl")
