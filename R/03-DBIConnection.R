@@ -6,6 +6,14 @@
 #' @section Implementation note:
 #' Individual drivers are free to implement single or multiple simultaneous connections.
 #'
+#' The `.dbi_state` slot is reserved for DBI.
+#' [dbConnect()] fills it with a fresh environment
+#' that holds the arguments of the call, see [dbGetConnectArgs()].
+#' Backends never need to set or read it.
+#' The classes of a backend that was installed against an older version of DBI
+#' lack the slot, as do objects deserialized from such a version.
+#' DBI therefore reads and writes it with [attr()] and never with `@`.
+#'
 #' @docType class
 #' @name DBIConnection-class
 #' @family DBI classes
@@ -20,7 +28,12 @@
 #' dbDisconnect(con)
 #' }
 #' @export
-setClass("DBIConnection", contains = c("DBIObject", "VIRTUAL"))
+setClass(
+  "DBIConnection",
+  slots = c(.dbi_state = "environment"),
+  prototype = prototype(.dbi_state = emptyenv()),
+  contains = c("DBIObject", "VIRTUAL")
+)
 
 show_connection <- function(object) {
   cat("<", is(object)[1], ">\n", sep = "")

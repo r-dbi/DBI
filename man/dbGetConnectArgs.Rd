@@ -7,7 +7,8 @@
 dbGetConnectArgs(drv, eval = TRUE, ...)
 }
 \arguments{
-\item{drv}{A object inheriting from \link[=DBIConnector-class]{DBIConnector}.}
+\item{drv}{An object inheriting from \link[=DBIConnector-class]{DBIConnector}
+or \link[=DBIConnection-class]{DBIConnection}.}
 
 \item{eval}{Set to \code{FALSE} to return the functions that generate the argument instead of evaluating them.}
 
@@ -20,6 +21,15 @@ This function is called by \code{\link[=dbConnect]{dbConnect()}} and usually doe
 
 \Sexpr[results=rd,stage=render]{DBI:::methods_as_rd("dbGetConnectArgs")}
 }
+\details{
+For a \link[=DBIConnection-class]{DBIConnection} object, returns the arguments
+that were passed in \code{...} to the \code{\link[=dbConnect]{dbConnect()}} call that created it,
+see the "Stored arguments" section there.
+The driver is not included.
+An empty list is returned for connection objects
+that were not created by \code{\link[=dbConnect]{dbConnect()}},
+or by a version of DBI that did not record the arguments.
+}
 \examples{
 \dontshow{if (requireNamespace("RSQLite", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 cnr <- new("DBIConnector",
@@ -28,6 +38,11 @@ cnr <- new("DBIConnector",
 )
 dbGetConnectArgs(cnr)
 dbGetConnectArgs(cnr, eval = FALSE)
+
+con <- dbConnect(cnr, extended_types = TRUE)
+dbGetConnectArgs(con)
+dbGetConnectArgs(con, eval = FALSE)
+dbDisconnect(con)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

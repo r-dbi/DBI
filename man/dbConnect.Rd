@@ -31,6 +31,22 @@ Use \code{\link[=dbCanConnect]{dbCanConnect()}} to check if a connection can be 
 
 \Sexpr[results=rd,stage=render]{DBI:::methods_as_rd("dbConnect")}
 }
+\section{Stored arguments}{
+
+The \code{dbConnect()} generic records the arguments passed in \code{...}
+in the connection object returned by the method,
+so that DBI's default methods and other code can inspect them
+with \code{\link[=dbGetConnectArgs]{dbGetConnectArgs()}}.
+When connecting through a \link[=DBIConnector-class]{DBIConnector} object,
+the connector's arguments are recorded without evaluating them,
+merged with the arguments passed in \code{...}.
+Arguments are evaluated after the method has returned,
+including those that the method did not use.
+If one of them fails to evaluate, no arguments are recorded.
+The arguments are never printed,
+but they are part of the object and are kept when it is serialized.
+}
+
 \section{Specification}{
 
 
