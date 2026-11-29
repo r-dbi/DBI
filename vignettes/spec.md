@@ -557,9 +557,11 @@ argument is not an atomic whole number greater or equal to -1 or Inf, an
 error is raised, but a subsequent call to `dbFetch()` with proper `n`
 argument succeeds.
 
-Calling `dbFetch()` on a result set from a data manipulation query
-created by `dbSendStatement()` can be fetched and return an empty data
-frame, with a warning.
+Calling `dbFetch()` on a result set from a statement such as
+`⁠CREATE TABLE⁠` or `INSERT` created by `dbSendStatement()` returns an
+empty data frame, with a warning. Such result sets are meant for side
+effects only and should not be fetched; use `dbSendQuery()` for queries
+that return data.
 
 ### Specification
 
@@ -3774,7 +3776,10 @@ warning. The newly opened result set is valid and must be cleared with
 `dbClearResult()`.
 
 The `param` argument allows passing query parameters, see `dbBind()` for
-details.
+details. The schema of the result does not depend on the values bound to
+a query: for a column with a declared type, executing the same query
+with different parameters via `dbBind()` returns chunks whose children
+have the same names and formats.
 
 ### Specification for the `immediate` argument
 
@@ -3948,7 +3953,11 @@ Fetching multi-row queries with one or more columns by default returns
 the entire result. The object returned by `dbFetchArrow()` can also be
 passed to `nanoarrow::as_nanoarrow_array_stream()` to create a nanoarrow
 array stream object that can be used to read the result set in batches.
-The chunk size is implementation-specific.
+The chunk size is implementation-specific. The schema of the result is
+available before any batch is consumed:
+`nanoarrow::infer_nanoarrow_schema()` applied to the object returned by
+`dbFetchArrow()` gives a struct schema with one child per column, named
+like the columns. Inspecting the schema does not consume the stream.
 
 ### Examples
 
@@ -4035,7 +4044,12 @@ Fetching multi-row queries with one or more columns returns the next
 chunk. The size of the chunk is implementation-specific. The object
 returned by `dbFetchArrowChunk()` can also be passed to
 `nanoarrow::as_nanoarrow_array()` to create a nanoarrow array object.
-The chunk size is implementation-specific.
+The chunk size is implementation-specific. Each chunk carries the schema
+of the result: `nanoarrow::infer_nanoarrow_schema()` applied to the
+object returned by `dbFetchArrowChunk()` gives a struct schema with one
+child per column, named like the columns. The names and formats of the
+children are the same for all chunks of a result, including the
+zero-length chunk returned after `dbHasCompleted()` has returned `TRUE`.
 
 ### Examples
 
@@ -4168,10 +4182,7 @@ performance optimization.
 
 An error is raised when issuing a query over a closed or invalid
 connection, if the syntax of the query is invalid, or if the query is
-not a non-`NA` string. The object returned by `dbGetQueryArrow()` can
-also be passed to `nanoarrow::as_nanoarrow_array_stream()` to create a
-nanoarrow array stream object that can be used to read the result set in
-batches. The chunk size is implementation-specific.
+not a non-`NA` string.
 
 ### Examples
 
@@ -4248,7 +4259,9 @@ This function returns an Arrow object. Convert it to a data frame with
 data from the remote table, effectively the result of calling
 `dbGetQueryArrow()` with `⁠SELECT * FROM <name>⁠`.
 
-An empty table is returned as an Arrow object with zero rows.
+An empty table is returned as an Arrow object with zero rows. A column
+of type `BIGINT` is returned as an Arrow column of type `int64`, which
+converts to bit64::integer64 without loss of precision.
 
 ### Failure modes
 
