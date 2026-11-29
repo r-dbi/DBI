@@ -123,9 +123,11 @@ as they were when it was installed; `minibackend` and RSQLite, with `import(DBI)
 - With the refreshed DBI and `minicopy` installed against the old one,
   loading `minicopy` replaces the session's definition of `DBIConnection`
   ([`output/probe-3-new-dbi-new-backends.txt`](output/probe-3-new-dbi-new-backends.txt), last section).
+  The last section of [`output/probe-2-new-dbi-old-backends.txt`](output/probe-2-new-dbi-old-backends.txt) shows the same replacement
+  and the same result for `LaterConnection`.
   `getClass("DBIConnection")` and `slotNames("DBIConnection")` lose `.dbi`, while the definition in DBI's namespace keeps it.
   The reinstalled `MiniConnection` keeps its own `.dbi` slot, and `new("MiniConnection", ...)` still gets the attribute.
-  A subclass defined after loading `minicopy` inherits the copy:
+  A class defined in the global environment after loading `minicopy` inherits the copy:
   `slotNames("LaterConnection")` is `"name"`, and `new("LaterConnection", ...)` has no `.dbi` attribute.
 - In the reverse direction, `minicopy` installed against the refreshed DBI
   makes `slotNames("DBIConnection")` `".dbi"` in a session with the old DBI,
@@ -148,7 +150,7 @@ If the metadata is not visible there, methods writes the superclass's definition
 into the package's namespace without a warning, and likewise for `DBIObject`.
 On load, `cacheMetaData()` passes every `.__C__*` object of the namespace to `.cacheClass()`.
 The copy has `@package == "DBI"`, so it overwrites the entry for `DBIConnection` in the session's class table.
-That is what `getClass()`, `slotNames()` and classes defined later in the session see.
+That is what `getClass()`, `slotNames()` and a class defined in the global environment after loading it see.
 The subclasses tested keep their own stored definitions.
 
 ## Conclusion
@@ -159,7 +161,8 @@ for any object that did not, such as one from `new()` or one saved before, and `
 Reinstalling the backend makes `@` work for new objects, but not for objects saved before,
 which then also fail `validObject()` because their class now has a slot they lack.
 `attr(x, ".dbi", exact = TRUE)` signals no error in any case tested, which supports reading the slot with `attr()` only.
-For objects from `new()` with a backend installed against the old DBI, and for objects saved before, it returns `NULL`,
+It returns `NULL` for objects saved before, for objects from `new()` with a backend installed against the old DBI,
+and for objects from `new()` of classes that inherit a stale copy of `DBIConnection`, such as `CopyConnection` and `LaterConnection`,
 so callers must handle `NULL` as well as a list.
 
 ## Not tested

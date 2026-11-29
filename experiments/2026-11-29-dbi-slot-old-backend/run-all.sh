@@ -24,21 +24,29 @@ export R_LIBS
 R_USER_LIB=$(Rscript -e 'cat(path.expand(Sys.getenv("R_LIBS_USER")))')
 R_HOME_DIR=$(Rscript -e 'cat(R.home())')
 
-# Replaces the paths of this machine by placeholders, skipping empty ones,
+# Replaces the paths of this machine by placeholders, matched as fixed strings and skipping empty ones,
 # and strips the trailing padding that R prints after paths, which depends on their length.
 redact() {
-  set --
-  for pair in "$LIB=<lib>" "$WORK=<work>" "$CHECKOUT=<DBI checkout>" \
-    "$R_USER_LIB=<user library>" "$R_HOME_DIR=<R home>" "$HOME=~"; do
-    path=${pair%%=*}
-    if [ -n "$path" ]; then
-      set -- "$@" -e "s|$path|${pair#*=}|g"
-    fi
-  done
-  sed "$@" \
-    -e "s|/tmp/Rtmp[A-Za-z0-9]*|<tempdir>|g" \
-    -e "s|<environment: 0x[0-9a-f]*>|<environment>|g" \
-    -e "s|[[:space:]]*$||"
+  REDACT_LIB=$LIB REDACT_WORK=$WORK REDACT_CHECKOUT=$CHECKOUT \
+    REDACT_USER_LIB=$R_USER_LIB REDACT_R_HOME=$R_HOME_DIR REDACT_HOME=$HOME \
+    perl -pe '
+      BEGIN {
+        @pairs = (
+          [$ENV{REDACT_LIB}, "<lib>"],
+          [$ENV{REDACT_WORK}, "<work>"],
+          [$ENV{REDACT_CHECKOUT}, "<DBI checkout>"],
+          [$ENV{REDACT_USER_LIB}, "<user library>"],
+          [$ENV{REDACT_R_HOME}, "<R home>"],
+          [$ENV{REDACT_HOME}, "~"],
+        );
+      }
+      for my $p (@pairs) {
+        s/\Q$p->[0]\E/$p->[1]/g if length $p->[0];
+      }
+      s{/tmp/Rtmp[A-Za-z0-9]*}{<tempdir>}g;
+      s{<environment: 0x[0-9a-f]*>}{<environment>}g;
+      s{[ \t]+$}{};
+    '
 }
 
 log() {
