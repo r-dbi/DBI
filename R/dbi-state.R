@@ -34,12 +34,18 @@ set_connect_args <- function(con, drv, ...) {
         conn_args$drv <- NULL
       }
 
-      state <- get_dbi_state(con)
-      if (is.null(state)) {
-        state <- new.env(parent = emptyenv())
-        attr(con, ".dbi_state") <- state
+      # Always a fresh environment:
+      # a wrapper created with new("Wrapper", inner_con)
+      # shares the environment of the inner connection.
+      old_state <- get_dbi_state(con)
+      state <- new.env(parent = emptyenv())
+      if (!is.null(old_state)) {
+        for (name in ls(old_state, all.names = TRUE)) {
+          assign(name, get(name, envir = old_state), envir = state)
+        }
       }
       state$conn_args <- conn_args
+      attr(con, ".dbi_state") <- state
       con
     },
     error = function(e) con

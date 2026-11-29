@@ -89,3 +89,22 @@ test_that("dbConnect() stores the arguments with RSQLite", {
     list(":memory:", extended_types = TRUE)
   )
 })
+
+test_that("a wrapper connection does not overwrite the arguments of the inner connection", {
+  setClass("ArgsWrapper", contains = "ArgsConnection")
+  on.exit(removeClass("ArgsWrapper"), add = TRUE)
+  setClass("ArgsWrapperDriver", contains = "DBIDriver")
+  on.exit(removeClass("ArgsWrapperDriver"), add = TRUE)
+
+  inner <- NULL
+  setMethod("dbConnect", "ArgsWrapperDriver", function(drv, ...) {
+    inner <<- dbConnect(ArgsDriver(), dbname = "inner")
+    new("ArgsWrapper", inner)
+  })
+  on.exit(removeMethod("dbConnect", "ArgsWrapperDriver"), add = TRUE)
+
+  con <- dbConnect(new("ArgsWrapperDriver"), dbname = "outer")
+  expect_s4_class(con, "ArgsWrapper")
+  expect_equal(dbGetConnectArgs(con), list(dbname = "outer"))
+  expect_equal(dbGetConnectArgs(inner), list(dbname = "inner"))
+})
