@@ -9,7 +9,7 @@ dbQuoteLiteral_DBIConnection <- function(conn, x, ...) {
   }
 
   if (is.factor(x)) {
-    return(dbQuoteString(conn, as.character(x)))
+    return(dbQuoteString(conn, keep_names(as.character(x), x)))
   }
 
   if (is.character(x)) {
@@ -19,16 +19,16 @@ dbQuoteLiteral_DBIConnection <- function(conn, x, ...) {
   if (inherits(x, "POSIXt")) {
     return(dbQuoteString(
       conn,
-      strftime(as.POSIXct(x), "%Y-%m-%d %H:%M:%S%z")
+      keep_names(strftime(as.POSIXct(x), "%Y-%m-%d %H:%M:%S%z"), x)
     ))
   }
 
   if (inherits(x, "Date")) {
-    return(dbQuoteString(conn, as.character(x)))
+    return(dbQuoteString(conn, keep_names(as.character(x), x)))
   }
 
   if (inherits(x, "difftime")) {
-    return(dbQuoteString(conn, format_hms(x)))
+    return(dbQuoteString(conn, keep_names(format_hms(x), x)))
   }
 
   if (is.list(x)) {
@@ -48,13 +48,20 @@ dbQuoteLiteral_DBIConnection <- function(conn, x, ...) {
     return(SQL(blob_data, names = names(x)))
   }
 
-  if (is.logical(x)) {
-    x <- as.numeric(x)
+  out <- x
+  if (is.logical(out)) {
+    out <- as.numeric(out)
   }
 
-  x <- as.character(x)
-  x[is.na(x)] <- "NULL"
-  SQL(x, names = names(x))
+  out <- as.character(out)
+  out[is.na(out)] <- "NULL"
+  SQL(out, names = names(x))
+}
+
+# Coercion to character drops the names of some classes, such as factors.
+keep_names <- function(out, x) {
+  names(out) <- names(x)
+  out
 }
 #' @rdname hidden_aliases
 #' @export
