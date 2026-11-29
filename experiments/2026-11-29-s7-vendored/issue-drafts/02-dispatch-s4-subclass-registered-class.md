@@ -76,4 +76,4 @@ In `S4_class_name()`, recognize an S4 class that `S4_register()` created for an 
 This matters for a package that moves its base classes to abstract S7 classes while other, already installed packages extend them with `setClass(contains = )`: their objects can then use methods the package registers for its S7 classes.
 
 
-Found while investigating a move of DBI's classes and generics from S4 to S7, in https://github.com/r-dbi/DBI/pull/795. The experiment record with the adapted S7 and the complete patch is at https://github.com/r-dbi/DBI/tree/claude/s7-investigation/experiments/2026-11-29-s7-vendored.
+Found while investigating a move of DBI's classes and generics from S4 to S7, in https://github.com/r-dbi/DBI/pull/795. The experiment record with the adapted S7 and the complete patch is at https://github.com/r-dbi/DBI/tree/e7387806ce1d39e6cc941946fa0266484a06036b/experiments/2026-11-29-s7-vendored.
