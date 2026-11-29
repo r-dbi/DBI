@@ -22,6 +22,8 @@
 #' The `dbConnect()` generic keeps its `drv` argument as `drv`
 #' in the `.dbi` slot of the returned connection, a named list.
 #' For a [DBIConnector-class], this is the connector, not the driver it wraps.
+#' For a connection, which creates a clone,
+#' this is the driver kept in that connection, if any.
 #' The generic also keeps the arguments in `...`
 #' that DBI itself needs, if any, under their own names.
 #' Other arguments are neither evaluated nor kept.

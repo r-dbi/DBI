@@ -14,10 +14,12 @@
 #' The `.dbi` slot, a named list, is reserved for DBI.
 #' [dbSendQueryArrow()] keeps the connection there as `conn`.
 #' Backends must not write to it.
-#' Read it with `attr(res, ".dbi", exact = TRUE)`, not `res@.dbi`:
-#' objects from a backend installed against an older version of DBI,
-#' or deserialized from one, lack the slot,
-#' and `attr()` returns `NULL` for them.
+#' Read it with `attr(res, ".dbi", exact = TRUE)`, not `res@.dbi`,
+#' because objects from a backend installed against an older version of DBI,
+#' or deserialized from one, lack the slot.
+#' For such an object, `attr()` returns `NULL` when DBI has stored nothing,
+#' for instance if it was not created through DBI's generics
+#' or was deserialized from an older version of DBI.
 #'
 #' The default method of [dbSendQueryArrow()] wraps a [DBIResult-class] object,
 #' and both keep the connection.

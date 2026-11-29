@@ -19,10 +19,12 @@ The default show method displays a summary of the query using other DBI generics
 The \code{.dbi} slot, a named list, is reserved for DBI.
 \code{\link[=dbSendQuery]{dbSendQuery()}} or \code{\link[=dbSendStatement]{dbSendStatement()}} keeps the connection there as \code{conn}.
 Backends must not write to it.
-Read it with \code{attr(res, ".dbi", exact = TRUE)}, not \code{res@.dbi}:
-objects from a backend installed against an older version of DBI,
-or deserialized from one, lack the slot,
-and \code{attr()} returns \code{NULL} for them.
+Read it with \code{attr(res, ".dbi", exact = TRUE)}, not \code{res@.dbi},
+because objects from a backend installed against an older version of DBI,
+or deserialized from one, lack the slot.
+For such an object, \code{attr()} returns \code{NULL} when DBI has stored nothing,
+for instance if it was not created through DBI's generics
+or was deserialized from an older version of DBI.
 }
 
 \seealso{

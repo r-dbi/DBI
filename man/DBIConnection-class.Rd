@@ -16,10 +16,12 @@ The \code{.dbi} slot, a named list, is reserved for DBI.
 \code{\link[=dbConnect]{dbConnect()}} keeps its \code{drv} argument there as \code{drv},
 and the DBI-level arguments under their own names.
 Backends must not write to it.
-Read it with \code{attr(con, ".dbi", exact = TRUE)}, not \code{con@.dbi}:
-objects from a backend installed against an older version of DBI,
-or deserialized from one, lack the slot,
-and \code{attr()} returns \code{NULL} for them.
+Read it with \code{attr(con, ".dbi", exact = TRUE)}, not \code{con@.dbi},
+because objects from a backend installed against an older version of DBI,
+or deserialized from one, lack the slot.
+For such an object, \code{attr()} returns \code{NULL} when DBI has stored nothing,
+for instance if it was not created through DBI's generics
+or was deserialized from an older version of DBI.
 }
 
 \examples{
