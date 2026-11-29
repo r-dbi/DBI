@@ -15,6 +15,21 @@ dbi_connect_arg_names <- function() {
   character()
 }
 
+# Called by the dbConnect() generic with its `drv` argument.
+# Returns the driver to keep as a named list.
+# A clone, created from a connection, keeps the driver of the original connection,
+# so that it does not keep the original connection alive.
+# Must never fail.
+dbi_connect_driver <- function(drv) {
+  if (inherits(drv, "DBIConnection")) {
+    drv <- dbi_driver(drv)
+    if (is.null(drv)) {
+      return(list())
+    }
+  }
+  list(drv = drv)
+}
+
 # Called by the dbConnect() generic with its `...`.
 # Returns the DBI-level arguments as a named list.
 # Must never fail.

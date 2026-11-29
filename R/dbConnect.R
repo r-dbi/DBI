@@ -53,7 +53,7 @@ setGeneric(
   def = function(drv, ...) {
     otel_local_active_span("dbConnect", drv)
     con <- standardGeneric("dbConnect")
-    set_dbi_state(con, c(list(drv = drv), dbi_connect_args(...)))
+    set_dbi_state(con, c(dbi_connect_driver(drv), dbi_connect_args(...)))
   },
   valueClass = "DBIConnection"
 )

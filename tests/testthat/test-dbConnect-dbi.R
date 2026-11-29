@@ -142,6 +142,36 @@ test_that("a connection from a connector keeps the connector", {
   expect_identical(dbi_setting(con, "dbi_test_arg"), "call")
 })
 
+test_that("a clone keeps the driver of the original connection", {
+  drv <- ArgsDriver()
+  c1 <- dbConnect(drv, dbname = "db")
+  c2 <- dbConnect(c1)
+  expect_identical(dbi_driver(c2), drv)
+  expect_false(is(dbi_driver(c2), "DBIConnection"))
+
+  # A clone of a clone, too
+  c3 <- dbConnect(c2)
+  expect_identical(dbi_driver(c3), drv)
+
+  # A connection without a driver gives a clone without a driver
+  attr(c1, ".dbi") <- list()
+  expect_null(dbi_driver(dbConnect(c1)))
+})
+
+test_that("a clone does not keep the original connection alive", {
+  finalized <- FALSE
+  clone <- local({
+    token <- new.env()
+    reg.finalizer(token, function(e) finalized <<- TRUE)
+    c1 <- dbConnect(ArgsDriver(), dbname = "db")
+    attr(c1, "token") <- token
+    dbConnect(c1)
+  })
+  gc()
+  expect_true(finalized)
+  expect_s4_class(clone, "ArgsConnection")
+})
+
 test_that("dbi_setting() reads a setting or returns the default", {
   con <- ArgsConnection(dbname = "db")
   expect_identical(dbi_setting(con, "dbi_test_arg", "default"), "default")
@@ -172,4 +202,15 @@ test_that("dbConnect() keeps the driver with RSQLite", {
   on.exit(dbDisconnect(con))
   expect_identical(dbi_driver(con), drv)
   expect_true(validObject(con))
+})
+
+test_that("a clone keeps the driver of the original connection with RSQLite", {
+  skip_if_not_installed("RSQLite")
+  drv <- RSQLite::SQLite()
+  c1 <- dbConnect(drv, tempfile())
+  on.exit(dbDisconnect(c1))
+  c2 <- dbConnect(c1)
+  on.exit(dbDisconnect(c2), add = TRUE)
+  expect_identical(dbi_driver(c2), dbi_driver(c1))
+  expect_false(is(dbi_driver(c2), "DBIConnection"))
 })

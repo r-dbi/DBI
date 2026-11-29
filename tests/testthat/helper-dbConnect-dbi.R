@@ -61,3 +61,8 @@ setMethod(
     ArgsResultArrow(statement = statement)
   }
 )
+
+# Clones a connection, as a backend's dbConnect() method for its connection class
+setMethod("dbConnect", "ArgsConnection", function(drv, ...) {
+  ArgsConnection(dbname = drv@dbname)
+})
