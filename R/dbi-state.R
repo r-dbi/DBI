@@ -55,34 +55,44 @@ dbi_connect_args <- function(...) {
 }
 
 # Called by the generics that create connections and results
-# after the method has returned.
+# after the method has returned, once per call, so it must be cheap.
 # Merges the named list `values` into the `.dbi` slot of `obj`.
 # Must never fail and must always return `obj`.
 set_dbi_state <- function(obj, values) {
+  # Neither isS4() nor inherits() fails, and inherits() is much faster than is()
+  if (
+    !isS4(obj) ||
+      !inherits(obj, c("DBIConnection", "DBIResult", "DBIResultArrow")) ||
+      length(values) == 0L
+  ) {
+    return(obj)
+  }
+
+  state <- attr(obj, ".dbi", exact = TRUE)
+  # Nothing to do if the values are stored already,
+  # as for the result of the default dbSendStatement() method,
+  # which calls dbSendQuery().
+  # identical() is fast for the same object
+  if (is.list(state) && identical(state[names(values)], values)) {
+    return(obj)
+  }
+
   tryCatch(
     {
-      if (!is_dbi_state_object(obj) || length(values) == 0L) {
-        return(obj)
-      }
-
-      state <- attr(obj, ".dbi", exact = TRUE)
-      if (!is.list(state)) {
-        state <- list()
-      }
-      # `[<-` keeps NULL values and does not merge nested lists
-      state[names(values)] <- values
-      attr(obj, ".dbi") <- state
+      attr(obj, ".dbi") <- merge_dbi_state(state, values)
       obj
     },
     error = function(e) obj
   )
 }
 
-is_dbi_state_object <- function(obj) {
-  isS4(obj) &&
-    (is(obj, "DBIConnection") ||
-      is(obj, "DBIResult") ||
-      is(obj, "DBIResultArrow"))
+merge_dbi_state <- function(state, values) {
+  if (!is.list(state)) {
+    state <- list()
+  }
+  # `[<-` keeps NULL values and does not merge nested lists
+  state[names(values)] <- values
+  state
 }
 
 # Reads a value kept by DBI for use in DBI's own methods.

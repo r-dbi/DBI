@@ -41,7 +41,7 @@ test_that("results without the slot keep the connection", {
 
 test_that("dbSendQuery() never fails because of the state DBI keeps", {
   con <- dbConnect(ArgsDriver(), dbname = "db")
-  local_mocked_bindings(is_dbi_state_object = function(obj) stop("boom"))
+  local_mocked_bindings(merge_dbi_state = function(state, values) stop("boom"))
   res <- dbSendQuery(con, "SELECT 1")
   expect_identical(res, ArgsResult(statement = "SELECT 1"))
 })

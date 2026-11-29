@@ -66,7 +66,7 @@ test_that("dbConnect() never fails because of the state DBI keeps", {
   con <- dbConnect(ArgsDriver(), dbname = "db", dbi_test_arg = 1)
   expect_identical(attr(con, ".dbi", exact = TRUE), list(drv = ArgsDriver()))
 
-  local_mocked_bindings(is_dbi_state_object = function(obj) stop("boom"))
+  local_mocked_bindings(merge_dbi_state = function(state, values) stop("boom"))
   con <- dbConnect(ArgsDriver(), dbname = "db")
   expect_identical(con, ArgsConnection(dbname = "db"))
 })
@@ -90,6 +90,16 @@ test_that("values that are not connections or results pass through", {
   expect_identical(set_dbi_state(NULL, list(drv = 1)), NULL)
   drv <- ArgsDriver()
   expect_identical(set_dbi_state(drv, list(drv = 1)), drv)
+})
+
+test_that("set_dbi_state() keeps values that are stored already", {
+  drv <- ArgsDriver()
+  con <- dbConnect(drv, dbname = "db")
+  local_mocked_bindings(merge_dbi_state = function(state, values) stop("boom"))
+  # merge_dbi_state() is not called, so the object keeps its state
+  expect_identical(set_dbi_state(con, list(drv = drv)), con)
+  expect_identical(set_dbi_state(con, list()), con)
+  expect_identical(dbi_driver(con), drv)
 })
 
 test_that("a wrapper connection leaves the inner connection alone", {
