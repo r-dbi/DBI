@@ -1,0 +1,3 @@
+S7 1.0.0.9000 
+Starting 2 test processes.
+files: 35 tests: 615 failed: 0 errors: 0 skipped: 3 passed expectations: 2029 

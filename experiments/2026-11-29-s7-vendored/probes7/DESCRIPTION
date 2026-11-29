@@ -1,0 +1,9 @@
+Package: probes7
+Title: Minimal S7 DBI Backend for Probing Class System Changes
+Version: 0.0.1
+Authors@R: person("A", "Probe", , "probe@example.com", role = c("aut", "cre"))
+Description: A minimal DBI backend with S7 classes that extend the S7 base
+    classes of a DBI variant, used to probe changes to DBI's class system.
+License: CC0
+Imports: DBI, methods, S7
+Encoding: UTF-8

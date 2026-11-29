@@ -1,0 +1,3 @@
+S7 1.0.0 
+S4_register(Child): error: inconsistent old-style class information for “Base”; the class is defined but does not extend “S7_object” and is not valid as the data part 
+g4(Child()): error: unable to find an inherited method for function ‘g4’ for signature ‘x = "Child"’ 

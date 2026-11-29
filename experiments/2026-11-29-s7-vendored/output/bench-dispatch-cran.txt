@@ -1,0 +1,8 @@
+R 4.5.3 S7 1.0.0 
+f7(s4): Can't find method for `f7(S4<Sub4>)`. 
+# A tibble: 3 × 4
+  expression                 min   median `itr/sec`
+  <bch:expr>            <bch:tm> <bch:tm>     <dbl>
+1 S4 generic, S4 object    797ns 862.05ns   546296.
+2 S7 generic, S4 object   78.7µs 106.18µs     8295.
+3 S7 generic, S7 object    3.2µs   4.42µs   199771.

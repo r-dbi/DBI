@@ -1,0 +1,8 @@
+R version 4.5.3 (2026-03-11) 
+S7 1.0.0 
+methods 4.5.3 
+RSQLite 3.54.1 
+duckdb 2.0.1 
+DBItest 1.9.0.9000 
+testthat 3.3.2 
+bench 1.1.4 

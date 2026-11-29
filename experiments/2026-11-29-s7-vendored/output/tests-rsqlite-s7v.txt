@@ -1,0 +1,3 @@
+RSQLite 3.54.1 from ~/R/x86_64-pc-linux-gnu-library/4.5/RSQLite 
+DBI from $WORK/lib/s7v/DBI ; DBItest 1.9.0.9000 
+files: 36 tests: 881 failed: 0 errors: 0 skipped: 63 passed expectations: 10707 

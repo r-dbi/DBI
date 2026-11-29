@@ -1,0 +1,3 @@
+S7 1.0.0.9000 
+S4_register(Child): Child 
+g4(Child()): S4 method for Base 
