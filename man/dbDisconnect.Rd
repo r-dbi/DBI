@@ -21,11 +21,21 @@ This closes the connection, discards all pending work, and frees resources (e.g.
 }
 \section{Connection lifetime in packages}{
 
-For package-level connection reuse, consider delegating connection lifetime
-management to the pool package. If a package manages a long-lived connection
-itself, any finalizer that calls \code{dbDisconnect()} should keep the connection
-object reachable until the finalizer runs, and should check \code{\link[=dbIsValid]{dbIsValid()}}
-before disconnecting.
+For a short-lived connection opened inside a function, use
+\code{\link[=on.exit]{on.exit()}} so it is disconnected even if the function exits with an
+error. \code{\link[withr:defer]{withr::defer()}} is an alternative when using the withr package. For
+applications that need to reuse connections, consider delegating their
+lifetime to the \href{https://rstudio.github.io/pool/}{pool package}, which
+provides \code{dbPool()} for this use.
+
+A package that manages a singleton connection can keep it in a
+package-level environment and register a finalizer that closes over the
+connection. Set \code{onexit = TRUE} so the finalizer also runs when R exits.
+Because the package environment remains reachable while the package is
+loaded, also disconnect the connection from the package's \code{.onUnload()}
+hook. Before disconnecting, check \code{\link[=dbIsValid]{dbIsValid()}} because callers may already
+have closed the connection. The finalizer pattern is exercised in the
+package tests.
 }
 
 \section{Failure modes}{
@@ -43,6 +53,41 @@ or invalid connection.
 \dontshow{if (requireNamespace("RSQLite", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 dbDisconnect(con)
+
+with_db <- function() {
+  con <- dbConnect(RSQLite::SQLite(), ":memory:")
+  on.exit(dbDisconnect(con))
+  dbGetQuery(con, "SELECT 1")
+}
+with_db()
+
+# In a package, keep a singleton connection reachable until shutdown.
+.db_env <- new.env(parent = emptyenv())
+.db_con <- function() {
+  has_connection <- exists("con", .db_env, inherits = FALSE)
+  if (has_connection && dbIsValid(.db_env$con)) {
+    return(.db_env$con)
+  }
+  con <- dbConnect(RSQLite::SQLite(), ":memory:")
+  reg.finalizer(
+    .db_env,
+    function(env) {
+      if (dbIsValid(con)) dbDisconnect(con)
+    },
+    onexit = TRUE
+  )
+  .db_env$con <- con
+  con
+}
+.onUnload <- function(libpath) {
+  has_connection <- exists("con", .db_env, inherits = FALSE)
+  if (has_connection && dbIsValid(.db_env$con)) {
+    dbDisconnect(.db_env$con)
+  }
+}
+con <- .db_con()
+.onUnload("")
+stopifnot(!dbIsValid(con))
 \dontshow{\}) # examplesIf}
 }
 \seealso{
