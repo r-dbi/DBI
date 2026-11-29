@@ -1,0 +1,28 @@
+
+Step 1 and 2: the old DBI, and backends installed against it.
+Installed DBI at 225cff5 (old DBI, without the .dbi slot).
+Installed minibackend from source (against the old DBI).
+Installed RSQLite from the CRAN source tarball RSQLite_3.54.1.tar.gz (against the old DBI).
+Installed minicopy from source (against the old DBI).
+Wrote output/versions-1-old-dbi.txt.
+Wrote output/save-objects.txt.
+Wrote output/probe-1-old-dbi-old-backends.txt.
+
+Step 3 and 4: the refreshed DBI over it, backends not reinstalled.
+Installed DBI at e8769ad (refreshed DBI, with the .dbi slot).
+Wrote output/versions-2-new-dbi.txt.
+Wrote output/probe-2-new-dbi-old-backends.txt.
+
+Step 5: backends reinstalled against the refreshed DBI, minicopy not yet.
+Installed minibackend from source (against the refreshed DBI).
+Installed RSQLite from the CRAN source tarball RSQLite_3.54.1.tar.gz (against the refreshed DBI).
+Wrote output/versions-3-new-dbi-reinstalled.txt.
+Wrote output/probe-3-new-dbi-new-backends.txt.
+
+Step 6: the old DBI again, backends and minicopy installed against the refreshed DBI.
+Installed minicopy from source (against the refreshed DBI).
+Installed DBI at 225cff5 (old DBI, without the .dbi slot).
+Wrote output/versions-4-old-dbi-again.txt.
+Wrote output/probe-4-old-dbi-new-backends.txt.
+
+Lines of R warnings or errors during installation: 0.

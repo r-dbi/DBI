@@ -1,0 +1,10 @@
+Package: minibackend
+Title: Minimal DBI Backend for an Experiment
+Version: 0.0.1
+Authors@R: person("DBI experiment", role = c("aut", "cre"), email = "noreply@example.com")
+Description: A minimal DBI backend without a database, used to show what
+    happens to its classes when the DBI it was installed against changes.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Imports: DBI, methods
+Collate: minibackend.R
