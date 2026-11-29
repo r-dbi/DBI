@@ -33,6 +33,7 @@ inst\/doc\/DBI\.b..$
 ^tests/testthat/testthat-problems\.rds$
 ^CRAN-SUBMISSION$
 ^R/zzz\.R$
+^R/release-bullets\.R$
 ^tests/testthat/helper-dev\.R$
 ^air\.toml$
 ^\.ccache$
