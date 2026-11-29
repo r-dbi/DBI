@@ -278,6 +278,7 @@ Other DBIConnection generics:
 
 Other data retrieval generics:
 [`dbBind()`](https://dbi.r-dbi.org/dev/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/dev/reference/dbClearResult.md),
 [`dbFetch()`](https://dbi.r-dbi.org/dev/reference/dbFetch.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrow.md),

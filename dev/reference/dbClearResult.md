@@ -204,6 +204,7 @@ Other DBIResult generics:
 Other DBIResultArrow generics:
 [`DBIResultArrow-class`](https://dbi.r-dbi.org/dev/reference/DBIResultArrow-class.md),
 [`dbBind()`](https://dbi.r-dbi.org/dev/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbClearArrowChunk.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrow.md),
 [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrowChunk.md),
 [`dbHasCompleted()`](https://dbi.r-dbi.org/dev/reference/dbHasCompleted.md),
@@ -211,6 +212,7 @@ Other DBIResultArrow generics:
 
 Other data retrieval generics:
 [`dbBind()`](https://dbi.r-dbi.org/dev/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbClearArrowChunk.md),
 [`dbFetch()`](https://dbi.r-dbi.org/dev/reference/dbFetch.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrow.md),
 [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrowChunk.md),

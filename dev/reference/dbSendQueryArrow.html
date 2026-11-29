@@ -121,7 +121,9 @@ See also <code>vignette("dbi-advanced")</code> for a walkthrough.</p><ol><li><p>
 <li><p>Optionally, bind query parameters with <code><a href="dbBind.html">dbBindArrow()</a></code> or <code><a href="dbBind.html">dbBind()</a></code>.
 This is required only if the query contains placeholders
 such as <code>?</code> or <code>$1</code>, depending on the database backend.</p></li>
-<li><p>Use <code><a href="dbFetchArrow.html">dbFetchArrow()</a></code> to get a data stream.</p></li>
+<li><p>Use <code><a href="dbFetchArrow.html">dbFetchArrow()</a></code> to get a data stream,
+or <code><a href="dbFetchArrowChunk.html">dbFetchArrowChunk()</a></code> to get the next chunk.
+Optionally, release a chunk early with <code><a href="dbClearArrowChunk.html">dbClearArrowChunk()</a></code>.</p></li>
 <li><p>Repeat the last two steps as necessary.</p></li>
 <li><p>Use <code><a href="dbClearResult.html">dbClearResult()</a></code> to clean up the result set object.
 This step is mandatory even if no rows have been fetched
@@ -236,6 +238,7 @@ the backend tries <code>immediate = TRUE</code> (and gives a message)</p></li>
 <code><a href="dbWriteTableArrow.html">dbWriteTableArrow()</a></code></p>
 <p>Other data retrieval generics:
 <code><a href="dbBind.html">dbBind()</a></code>,
+<code><a href="dbClearArrowChunk.html">dbClearArrowChunk()</a></code>,
 <code><a href="dbClearResult.html">dbClearResult()</a></code>,
 <code><a href="dbFetch.html">dbFetch()</a></code>,
 <code><a href="dbFetchArrow.html">dbFetchArrow()</a></code>,

@@ -95,7 +95,10 @@ See also `vignette("dbi-advanced")` for a walkthrough.
 
 3.  Use
     [`dbFetchArrow()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrow.md)
-    to get a data stream.
+    to get a data stream, or
+    [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrowChunk.md)
+    to get the next chunk. Optionally, release a chunk early with
+    [`dbClearArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbClearArrowChunk.md).
 
 4.  Repeat the last two steps as necessary.
 
@@ -228,6 +231,7 @@ Other DBIConnection generics:
 
 Other data retrieval generics:
 [`dbBind()`](https://dbi.r-dbi.org/dev/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/dev/reference/dbClearResult.md),
 [`dbFetch()`](https://dbi.r-dbi.org/dev/reference/dbFetch.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrow.md),

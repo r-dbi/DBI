@@ -68,7 +68,10 @@ See also `vignette("dbi-advanced")` for a walkthrough.
     required only if the query contains placeholders such as `?` or
     `$1`, depending on the database backend.
 
-3.  Use `dbFetchArrow()` to get a data stream.
+3.  Use `dbFetchArrow()` to get a data stream, or
+    [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrowChunk.md)
+    to get the next chunk. Optionally, release a chunk early with
+    [`dbClearArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbClearArrowChunk.md).
 
 4.  Repeat the last two steps as necessary.
 
@@ -108,6 +111,7 @@ as soon as you finish retrieving the records you want.
 Other DBIResultArrow generics:
 [`DBIResultArrow-class`](https://dbi.r-dbi.org/dev/reference/DBIResultArrow-class.md),
 [`dbBind()`](https://dbi.r-dbi.org/dev/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/dev/reference/dbClearResult.md),
 [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrowChunk.md),
 [`dbHasCompleted()`](https://dbi.r-dbi.org/dev/reference/dbHasCompleted.md),
@@ -115,6 +119,7 @@ Other DBIResultArrow generics:
 
 Other data retrieval generics:
 [`dbBind()`](https://dbi.r-dbi.org/dev/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/dev/reference/dbClearResult.md),
 [`dbFetch()`](https://dbi.r-dbi.org/dev/reference/dbFetch.md),
 [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrowChunk.md),

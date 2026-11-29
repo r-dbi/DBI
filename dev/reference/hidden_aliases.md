@@ -31,6 +31,9 @@ dbBind(res, params, ...)
 dbCanConnect(drv, ...)
 
 # S4 method for class 'DBIResultArrow'
+dbClearArrowChunk(res, chunk, ...)
+
+# S4 method for class 'DBIResultArrow'
 dbClearResult(res, ...)
 
 # S4 method for class 'DBIConnector'

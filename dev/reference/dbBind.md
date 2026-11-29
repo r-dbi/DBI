@@ -185,7 +185,10 @@ See also `vignette("dbi-advanced")` for a walkthrough.
 
 3.  Use
     [`dbFetchArrow()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrow.md)
-    to get a data stream.
+    to get a data stream, or
+    [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrowChunk.md)
+    to get the next chunk. Optionally, release a chunk early with
+    [`dbClearArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbClearArrowChunk.md).
 
 4.  Repeat the last two steps as necessary.
 
@@ -395,6 +398,7 @@ Other DBIResult generics:
 
 Other DBIResultArrow generics:
 [`DBIResultArrow-class`](https://dbi.r-dbi.org/dev/reference/DBIResultArrow-class.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/dev/reference/dbClearResult.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrow.md),
 [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrowChunk.md),
@@ -402,6 +406,7 @@ Other DBIResultArrow generics:
 [`dbIsValid()`](https://dbi.r-dbi.org/dev/reference/dbIsValid.md)
 
 Other data retrieval generics:
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/dev/reference/dbClearResult.md),
 [`dbFetch()`](https://dbi.r-dbi.org/dev/reference/dbFetch.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrow.md),

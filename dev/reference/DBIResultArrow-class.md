@@ -25,6 +25,7 @@ Other DBI classes:
 
 Other DBIResultArrow generics:
 [`dbBind()`](https://dbi.r-dbi.org/dev/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/dev/reference/dbClearResult.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrow.md),
 [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/dev/reference/dbFetchArrowChunk.md),
