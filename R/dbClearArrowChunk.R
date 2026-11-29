@@ -17,15 +17,22 @@
 #'
 #' After `dbClearArrowChunk()` returns, the chunk must not be used again:
 #' its buffers may have been released.
+#' A chunk handed to another library must not be cleared
+#' before that library is done with it.
 #' The result set is unaffected,
 #' further chunks can be fetched with [dbFetchArrowChunk()].
 #' Clearing a chunk that has already been cleared is harmless.
 #' `dbClearArrowChunk()` can also be called after [dbClearResult()].
 #'
-#' The default method does nothing and returns `TRUE` invisibly,
+#' The default method releases chunks that are nanoarrow arrays
+#' and does nothing for other objects,
 #' so that backends are not required to implement it.
+#' A data frame created with `as.data.frame()` from a chunk
+#' returned by [dbFetchArrowChunk()] remains valid after the chunk is cleared.
+#' Vectors converted from a chunk that is not a struct array may still
+#' refer to its buffers and must not be used after clearing.
 #' Backends that hand out memory they manage themselves
-#' can override it to release that memory early.
+#' can override the method to release that memory.
 #'
 #' @template methods
 #' @templateVar method_name dbClearArrowChunk
