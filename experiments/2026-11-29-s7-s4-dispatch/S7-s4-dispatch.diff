@@ -1,0 +1,200 @@
+diff -ruN a/R/S4-generic.R b/R/S4-generic.R
+--- a/R/S4-generic.R
++++ b/R/S4-generic.R
+@@ -18,9 +18,17 @@
+ #'   S7 generic, so S7 methods, for S7 classes and for S4 classes alike, live
+ #'   in the S7 generic's method table.
+ #'
+-#' Methods registered with `setMethod()` take precedence over S7 methods,
+-#' even for a less specific class, so the package that owns the generic should
+-#' register all of its own methods with [method<-].
++#' `method<-` also registers each method with `methods::setMethod()`
++#' when S4 knows every class of its signature: S4 classes, S7 classes
++#' registered with [S4_register()], S3 classes registered with
++#' `methods::setOldClass()`, base types other than [class_double],
++#' [class_missing], `NULL`, and [class_any] next to at least one other class.
++#' S4 dispatch then finds these methods itself, at the speed of S4 dispatch,
++#' and `methods::getMethod()`, `methods::existsMethod()`,
++#' `methods::selectMethod()` and `methods::showMethods()` see them.
++#' For objects of these classes, S4's rules choose among the methods,
++#' registered with `setMethod()` or with `method<-`.
++#' Methods for other classes are reached through the S4 default method.
+ #'
+ #' @param generic An S7 generic created with [new_generic()].
+ #' @param env Environment where the S4 generic will be created.
+@@ -68,9 +76,125 @@
+   )
+   S4 <- methods::getGeneric(name, where = where)
+   assign(".S7_generic", generic, envir = environment(S4))
++
++  # Link the S7 generic to the S4 generic, in its methods table, which every
++  # copy of the S7 generic shares and which is saved with the package.
++  table <- generic@methods
++  attr(table, "S4_generic") <- c(
++    name = name,
++    package = methods::getPackageName(where)
++  )
++  # Methods registered before S4_generic() was called
++  S4_mirror_table(generic, table, list(), where)
++
+   invisible(S4)
+ }
+ 
++# The S4 generic linked to an S7 generic by S4_generic(), or NULL.
++S7_generic_S4 <- function(generic, where = topenv(parent.frame())) {
++  link <- attr(generic@methods, "S4_generic", exact = TRUE)
++  if (is.null(link)) {
++    return(NULL)
++  }
++  S4 <- methods::getGeneric(
++    link[["name"]],
++    where = where,
++    package = link[["package"]],
++    mustFind = FALSE
++  )
++  if (is.null(S4)) {
++    S4 <- methods::getGeneric(
++      link[["name"]],
++      package = link[["package"]],
++      mustFind = FALSE
++    )
++  }
++  S4
++}
++
++# The S4 class of each element of an S7 signature, or NULL if S4 does not
++# know one of them as exactly that class.
++S4_mirror_signature <- function(signature, where) {
++  classes <- lapply(signature, S4_mirror_class, where = where)
++  if (some(classes, is.null)) {
++    return(NULL)
++  }
++  classes <- unlist(classes)
++  # The S4 default method forwards to S7 dispatch; keep it.
++  if (all(classes == "ANY")) {
++    return(NULL)
++  }
++  classes
++}
++
++S4_mirror_class <- function(x, where) {
++  switch(
++    class_type(x),
++    `NULL` = "NULL",
++    missing = "missing",
++    any = "ANY",
++    # S4 has no class for doubles alone: "numeric" also holds integers.
++    S7_base = if (!identical(x$class, "double")) x$class,
++    S4 = as.character(x@className),
++    S7 = ,
++    S7_S3 = tryCatch(S4_class(x, where), error = function(e) NULL),
++    NULL
++  )
++}
++
++# Registers `method` with S4 for `signature` if S4 knows all its classes.
++# Returns TRUE if it did.
++S4_mirror_method <- function(generic, signature, method, where) {
++  S4 <- S7_generic_S4(generic, where)
++  if (is.null(S4)) {
++    return(FALSE)
++  }
++  S4_signature <- S4_mirror_signature(signature, where)
++  if (is.null(S4_signature)) {
++    return(FALSE)
++  }
++  # The bare function, without the S7_method class
++  attributes(method) <- NULL
++  tryCatch(
++    {
++      methods::setMethod(S4, S4_signature, method, where = where)
++      TRUE
++    },
++    error = function(e) FALSE
++  )
++}
++
++S4_unmirror_method <- function(generic, signature, where) {
++  S4 <- S7_generic_S4(generic, where)
++  if (is.null(S4)) {
++    return(FALSE)
++  }
++  S4_signature <- S4_mirror_signature(signature, where)
++  if (is.null(S4_signature)) {
++    return(FALSE)
++  }
++  suppressWarnings(tryCatch(
++    methods::removeMethod(S4, S4_signature, where = where),
++    error = function(e) FALSE
++  ))
++}
++
++# Mirrors every method in a (nested) methods table.
++S4_mirror_table <- function(generic, table, prefix, where) {
++  for (name in names(table)) {
++    x <- table[[name]]
++    sig <- c(prefix, name)
++    if (is.environment(x)) {
++      S4_mirror_table(generic, x, sig, where)
++    } else if (is.function(x)) {
++      signature <- attr(x, "signature", exact = TRUE)
++      if (!is.null(signature)) {
++        S4_mirror_method(generic, signature, x, where)
++      }
++    }
++  }
++}
++
+ # The S7 generic linked to an S4 generic by S4_generic(), or NULL.
+ S4_generic_S7 <- function(x) {
+   if (!is_S4_generic(x)) {
+diff -ruN a/R/method-register.R b/R/method-register.R
+--- a/R/method-register.R
++++ b/R/method-register.R
+@@ -138,13 +138,17 @@
+   signatures <- flatten_signature(signature)
+   if (is_S7_generic(generic)) {
+     for (sig in signatures) {
+-      register_S7_method(
++      registered <- register_S7_method(
+         generic,
+         sig,
+         method,
+         package = method_package,
+         call = call
+       )
++      # For a generic linked to an S4 generic by S4_generic()
++      if (registered) {
++        S4_mirror_method(generic, sig, method, topenv(env))
++      }
+     }
+     register_ops_bridge(generic, signatures, env)
+   } else if (is_S3_generic(generic)) {
+@@ -194,6 +198,9 @@
+   if (is_S7_generic(generic)) {
+     unregister_signature <- resolve_signature_available(signature, package)
+     unregister_S7_method(generic, unregister_signature)
++    for (sig in flatten_signature(unregister_signature)) {
++      S4_unmirror_method(generic, sig, topenv(env))
++    }
+   } else if (is_S3_generic(generic)) {
+     stop2("Can't unregister methods for S3 generics", call = call)
+   } else if (is_S4_generic(generic)) {
+@@ -229,7 +236,7 @@
+     call = call
+   )
+   if (!compatible) {
+-    return(invisible())
++    return(invisible(FALSE))
+   }
+   method <- S7_method_for_signature(
+     method,
+@@ -239,7 +246,7 @@
+   )
+   generic_add_method(generic, signature, method)
+ 
+-  invisible()
++  invisible(TRUE)
+ }
+ 
+ S7_method_for_signature <- function(

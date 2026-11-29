@@ -1,0 +1,133 @@
+diff -ruN a/R/S4.R b/R/S4.R
+--- a/R/S4.R
++++ b/R/S4.R
+@@ -624,8 +624,15 @@
+   dispatch
+ }
+ 
++# The same, used by S7_obj_dispatch() in C, keyed by class name
++S4_dispatch_cache_c <- new.env(hash = TRUE, parent = emptyenv())
++
+ S4_dispatch_cache_reset <- function() {
+   rm(list = ls(S4_dispatch_cache, all.names = TRUE), envir = S4_dispatch_cache)
++  rm(
++    list = ls(S4_dispatch_cache_c, all.names = TRUE),
++    envir = S4_dispatch_cache_c
++  )
+ }
+ 
+ S4_class_dispatch <- function(x) {
+diff -ruN a/src/method-dispatch.c b/src/method-dispatch.c
+--- a/src/method-dispatch.c
++++ b/src/method-dispatch.c
+@@ -9,6 +9,7 @@
+ extern SEXP sym_S7_dispatch;
+ extern SEXP sym_name;
+ extern SEXP sym_u_dispatched_super;
++extern SEXP sym_S7_class;
+ 
+ extern SEXP fn_base_quote;
+ extern SEXP missing_call;
+@@ -161,15 +162,100 @@
+ }
+ 
+ 
+-SEXP S7_obj_dispatch(SEXP object) {
+-
++static SEXP obj_dispatch_R(SEXP object) {
+   SEXP obj_dispatch_call = PROTECT(Rf_lang2(sym_obj_dispatch, maybe_enquote(object)));
+   SEXP res = Rf_eval(obj_dispatch_call, ns_S7);
+   UNPROTECT(1);
++  return res;
++}
+ 
++// The class definition that methods::getClassDef() finds first for an S4
++// class name, read from the methods package's class table, or R_NilValue.
++// R_NilValue also when the table holds definitions from several packages.
++static SEXP S4_class_table = NULL;
++
++static SEXP S4_current_def(SEXP name_sym) {
++  if (S4_class_table == NULL) {
++    SEXP methods_ns = PROTECT(R_FindNamespace(Rf_mkString("methods")));
++    SEXP table = s7_get_var_in_frame(methods_ns, Rf_install(".classTable"), R_NilValue);
++    UNPROTECT(1);
++    if (TYPEOF(table) != ENVSXP) {
++      return R_NilValue;
++    }
++    S4_class_table = table;
++  }
++  SEXP def = s7_get_var_in_frame(S4_class_table, name_sym, R_NilValue);
++  return Rf_isS4(def) ? def : R_NilValue;
++}
++
++// Dispatch vector of an S4 object, cached in C per class name.
++// An entry is used only while the methods package's class table holds the
++// very definition it was computed for, as for S4_obj_dispatch() in R.
++static SEXP S4_dispatch_cache_env = NULL;
++
++static SEXP S4_obj_dispatch_cached(SEXP object) {
++  SEXP klass = Rf_getAttrib(object, R_ClassSymbol);
++  if (TYPEOF(klass) != STRSXP || Rf_xlength(klass) != 1) {
++    return obj_dispatch_R(object);
++  }
++  if (S4_dispatch_cache_env == NULL) {
++    SEXP env = s7_get_var_in_frame(ns_S7, Rf_install("S4_dispatch_cache_c"), R_NilValue);
++    if (TYPEOF(env) != ENVSXP) {
++      return obj_dispatch_R(object);
++    }
++    S4_dispatch_cache_env = env;
++  }
++  SEXP name_sym = Rf_install(CHAR(STRING_ELT(klass, 0)));
++  SEXP def = PROTECT(S4_current_def(name_sym));
++  if (def == R_NilValue) {
++    UNPROTECT(1);
++    return obj_dispatch_R(object);
++  }
++  SEXP hit = s7_get_var_in_frame(S4_dispatch_cache_env, name_sym, R_NilValue);
++  if (TYPEOF(hit) == VECSXP && VECTOR_ELT(hit, 0) == def) {
++    UNPROTECT(1);
++    return VECTOR_ELT(hit, 1);
++  }
++  SEXP res = PROTECT(obj_dispatch_R(object));
++  SEXP entry = PROTECT(Rf_allocVector(VECSXP, 2));
++  SET_VECTOR_ELT(entry, 0, def);
++  SET_VECTOR_ELT(entry, 1, res);
++  Rf_defineVar(name_sym, entry, S4_dispatch_cache_env);
++  UNPROTECT(3);
+   return res;
+ }
+ 
++// obj_dispatch() in C for the common cases, which it computes without
++// calling R; everything else goes to obj_dispatch() in R.
++SEXP S7_obj_dispatch(SEXP object) {
++  if (object == R_MissingArg) {
++    return obj_dispatch_R(object);
++  }
++  if (Rf_isS4(object)) {
++    return S4_obj_dispatch_cached(object);
++  }
++  if (Rf_isObject(object)) {
++    // S3 and S7 objects: obj_dispatch() returns class(x)
++    return Rf_getAttrib(object, R_ClassSymbol);
++  }
++  if (Rf_getAttrib(object, sym_S7_class) != R_NilValue) {
++    return obj_dispatch_R(object);
++  }
++  // Base types, as base_class()
++  switch (TYPEOF(object)) {
++  case CLOSXP:
++  case SPECIALSXP:
++  case BUILTINSXP:
++    return Rf_mkString("function");
++  case LANGSXP:
++    return Rf_mkString("call");
++  case SYMSXP:
++    return Rf_mkString("name");
++  default:
++    return Rf_ScalarString(Rf_type2str(TYPEOF(object)));
++  }
++}
++
+ SEXP S7_object_(void) {
+   // Share the cached class and version values; copy the attribute list.
+   return Rf_shallow_duplicate(s7_proto_object);
