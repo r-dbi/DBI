@@ -1,0 +1,72 @@
+--- main/DESCRIPTION
++++ s7gen/DESCRIPTION
+@@ -67,3 +67,5 @@
+ Config/testthat/edition: 3
+ Encoding: UTF-8
+ Roxygen: list(markdown = TRUE)
++Imports:
++    S7 (>= 1.0.0)
+--- main/NAMESPACE
++++ s7gen/NAMESPACE
+@@ -93,7 +93,6 @@
+ exportMethods(dbBindArrow)
+ exportMethods(dbCanConnect)
+ exportMethods(dbClearResult)
+-exportMethods(dbConnect)
+ exportMethods(dbCreateTable)
+ exportMethods(dbCreateTableArrow)
+ exportMethods(dbDataType)
+@@ -132,3 +131,4 @@
+ exportMethods(sqlInterpolate)
+ exportMethods(sqlParseVariables)
+ import(methods)
++import(S7)
+--- main/R/dbConnect.R
++++ s7gen/R/dbConnect.R
+@@ -37,11 +37,7 @@
+ #' # This code fails when RSQLite isn't loaded yet,
+ #' # because dbConnect() doesn't know yet about RSQLite.
+ #' dbListTables(con <- dbConnect(RSQLite::SQLite(), ":memory:"))
+-setGeneric(
+-  "dbConnect",
+-  def = function(drv, ...) {
+-    otel_local_active_span("dbConnect", drv)
+-    standardGeneric("dbConnect")
+-  },
+-  valueClass = "DBIConnection"
+-)
++dbConnect <- new_generic("dbConnect", "drv", function(drv, ...) {
++  otel_local_active_span("dbConnect", drv)
++  S7_dispatch()
++})
+--- main/R/dbConnect_DBIConnector.R
++++ s7gen/R/dbConnect_DBIConnector.R
+@@ -27,4 +27,4 @@
+ }
+ #' @rdname hidden_aliases
+ #' @export
+-setMethod("dbConnect", signature("DBIConnector"), dbConnect_DBIConnector)
++method(dbConnect, methods::getClass("DBIConnector")) <- dbConnect_DBIConnector
+--- main/R/dbDisconnect.R
++++ s7gen/R/dbDisconnect.R
+@@ -14,7 +14,7 @@
+ #' @examplesIf requireNamespace("RSQLite", quietly = TRUE)
+ #' con <- dbConnect(RSQLite::SQLite(), ":memory:")
+ #' dbDisconnect(con)
+-setGeneric("dbDisconnect", def = function(conn, ...) {
++dbDisconnect <- new_generic("dbDisconnect", "conn", function(conn, ...) {
+   otel_local_active_span("dbDisconnect", conn)
+-  standardGeneric("dbDisconnect")
++  S7_dispatch()
+ })
+--- main/tests/testthat/test-DBItest.R
++++ s7gen/tests/testthat/test-DBItest.R
+@@ -13,7 +13,7 @@
+     RSQLite::SQLite(),
+     list(dbname = tempfile("DBItest", fileext = ".sqlite")),
+     tweaks = DBItest::tweaks(
+-      dbitest_version = "1.8.3.6",
++      dbitest_version = "1.9.0",
+       constructor_relax_args = TRUE,
+       placeholder_pattern = c("?", "$1", "$name", ":name"),
+       date_cast = function(x) paste0("'", x, "'"),
