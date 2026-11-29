@@ -40,11 +40,7 @@
 
 - Say that only the base classes for drivers, connections and results are virtual, instead of all classes (#798).
 
-- The README states the goals and non-goals of DBI (#752).
-
-- The README names the real driver generators `RSQLite::SQLite()`, `RPostgres::Postgres()` and `RMariaDB::MariaDB()`, linked to their packages' documentation (#760, #761).
-
-- The README uses `pak::pak()` for the development install (#747).
+- The README names the real driver generators `RSQLite::SQLite()`, `RPostgres::Postgres()` and `RMariaDB::MariaDB()`, linked to their packages' documentation (#760, #761), and uses `pak::pak()` for the development install (#747).
 
 
 # DBI 1.3.0 (2026-02-11)
