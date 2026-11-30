@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">DBI</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.3.0.9018</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.4.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,263 +35,46 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9018" id="dbi-1309018-2026-11-29">DBI 1.3.0.9018 (2026-11-29)<a class="anchor" aria-label="anchor" href="#dbi-1309018-2026-11-29"></a></h2>
-<div class="section level3">
-<h3 id="chore-1-3-0-9018">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9018"></a></h3>
-<ul><li>Auto-update from GitHub Actions (<a href="https://github.com/r-dbi/DBI/issues/789" class="external-link">#789</a>).</li>
-</ul></div>
-<div class="section level3">
-<h3 id="continuous-integration-1-3-0-9018">Continuous integration<a class="anchor" aria-label="anchor" href="#continuous-integration-1-3-0-9018"></a></h3>
-<ul><li><p>Sync the workflows with cynkra/cynkratemplate (<a href="https://github.com/r-dbi/DBI/issues/788" class="external-link">#788</a>).</p></li>
-<li><p>Add the release workflows from krlmlr/r-release-actions (<a href="https://github.com/r-dbi/DBI/issues/785" class="external-link">#785</a>).</p></li>
-</ul></div>
-<div class="section level3">
-<h3 id="documentation-1-3-0-9018">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-3-0-9018"></a></h3>
-<ul><li><p>State the goals and non-goals (<a href="https://github.com/r-dbi/DBI/issues/752" class="external-link">#752</a>).</p></li>
-<li><p>Autolink the driver generators in the README (<a href="https://github.com/r-dbi/DBI/issues/761" class="external-link">#761</a>).</p></li>
-<li><p>Name the real driver generators, qualified with their packages (<a href="https://github.com/r-dbi/DBI/issues/760" class="external-link">#760</a>).</p></li>
-</ul></div>
+<h2 class="pkg-version" data-toc-text="development version" id="dbi-development-version">DBI (development version)<a class="anchor" aria-label="anchor" href="#dbi-development-version"></a></h2>
+<p>Changes since v1.4.0: <a href="https://github.com/r-dbi/DBI/compare/v1.4.0...main" class="external-link uri">https://github.com/r-dbi/DBI/compare/v1.4.0...main</a></p>
 </div>
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9017" id="dbi-1309017-2026-11-28">DBI 1.3.0.9017 (2026-11-28)<a class="anchor" aria-label="anchor" href="#dbi-1309017-2026-11-28"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.4.0" id="dbi-140-2026-11-30">DBI 1.4.0 (2026-11-30)<a class="anchor" aria-label="anchor" href="#dbi-140-2026-11-30"></a></h2>
 <div class="section level3">
-<h3 id="chore-1-3-0-9017">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9017"></a></h3>
-<ul><li><p>Declare every vignette builder in DESCRIPTION (<a href="https://github.com/r-dbi/DBI/issues/778" class="external-link">#778</a>).</p></li>
-<li><p>Tidy DESCRIPTION with usethis::use_tidy_description() (<a href="https://github.com/r-dbi/DBI/issues/777" class="external-link">#777</a>).</p></li>
+<h3 id="breaking-changes-1-4-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-4-0"></a></h3>
+<ul><li>
+<p>The default <code><a href="../reference/dbQuoteString.html">dbQuoteString()</a></code> and <code><a href="../reference/dbQuoteLiteral.html">dbQuoteLiteral()</a></code> methods now keep the names of their input, as <code><a href="../reference/dbQuoteIdentifier.html">dbQuoteIdentifier()</a></code> already did (<a href="https://github.com/r-dbi/DBI/issues/799" class="external-link">#799</a>). Named input gives named output, which can break downstream code or snapshot tests that compare the result with <code><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical()</a></code>. The generated SQL is unchanged.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="../reference/dbQuoteString.html">dbQuoteString</a></span><span class="op">(</span><span class="fu"><a href="../reference/ANSI.html">ANSI</a></span><span class="op">(</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="st">"x"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># DBI 1.3.0: NULL</span></span>
+<span><span class="co"># DBI 1.4.0: "a"</span></span></code></pre></div>
+</li>
 </ul></div>
 <div class="section level3">
-<h3 id="continuous-integration-1-3-0-9017">Continuous integration<a class="anchor" aria-label="anchor" href="#continuous-integration-1-3-0-9017"></a></h3>
-<ul><li>Sync the workflows with cynkra/cynkratemplate (<a href="https://github.com/r-dbi/DBI/issues/776" class="external-link">#776</a>).</li>
+<h3 id="features-1-4-0">Features<a class="anchor" aria-label="anchor" href="#features-1-4-0"></a></h3>
+<ul><li>
+<p>New experimental <code><a href="../reference/dbClearArrowChunk.html">dbClearArrowChunk()</a></code> releases a chunk fetched with <code><a href="../reference/dbFetchArrowChunk.html">dbFetchArrowChunk()</a></code> before the garbage collector does, for when memory is tight and chunks are large (<a href="https://github.com/r-dbi/DBI/issues/797" class="external-link">#797</a>). The caller owns each chunk. The default method releases nanoarrow arrays and does nothing for other objects, so backends need not implement it.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dbSendQueryArrow.html">dbSendQueryArrow</a></span><span class="op">(</span><span class="va">con</span>, <span class="st">"SELECT * FROM mtcars"</span><span class="op">)</span></span>
+<span><span class="kw">while</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="../reference/dbHasCompleted.html">dbHasCompleted</a></span><span class="op">(</span><span class="va">rs</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">chunk</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dbFetchArrowChunk.html">dbFetchArrowChunk</a></span><span class="op">(</span><span class="va">rs</span><span class="op">)</span></span>
+<span>  <span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">chunk</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/dbClearArrowChunk.html">dbClearArrowChunk</a></span><span class="op">(</span><span class="va">rs</span>, <span class="va">chunk</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="../reference/dbClearResult.html">dbClearResult</a></span><span class="op">(</span><span class="va">rs</span><span class="op">)</span></span></code></pre></div>
+</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-4-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-4-0"></a></h3>
+<ul><li>OpenTelemetry query span names stay a single string when the SQL has several <code>FROM</code> clauses (<a href="https://github.com/federiva" class="external-link">@federiva</a>, <a href="https://github.com/r-dbi/DBI/issues/768" class="external-link">#768</a>).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-1-4-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-4-0"></a></h3>
+<ul><li><p>Update the specification from DBItest 1.9.0, which is now required in Suggests (<a href="https://github.com/r-dbi/DBI/issues/793" class="external-link">#793</a>). The schema of the results of <code><a href="../reference/dbGetQueryArrow.html">dbGetQueryArrow()</a></code> and <code><a href="../reference/dbFetchArrow.html">dbFetchArrow()</a></code> must be available before any batch is consumed. For <code><a href="../reference/dbGetQueryArrow.html">dbGetQueryArrow()</a></code>, it must be complete even if the result has zero rows.</p></li>
+<li><p>Say that only the base classes for drivers, connections and results are virtual, instead of all classes (<a href="https://github.com/r-dbi/DBI/issues/798" class="external-link">#798</a>).</p></li>
+<li><p>The README names the real driver generators <code><a href="https://rsqlite.r-dbi.org/reference/SQLite.html" class="external-link">RSQLite::SQLite()</a></code>, <code><a href="https://rpostgres.r-dbi.org/reference/Postgres.html" class="external-link">RPostgres::Postgres()</a></code> and <code><a href="https://rmariadb.r-dbi.org/reference/dbConnect-MariaDBDriver-method.html" class="external-link">RMariaDB::MariaDB()</a></code>, linked to their packages’ documentation (<a href="https://github.com/r-dbi/DBI/issues/760" class="external-link">#760</a>, <a href="https://github.com/r-dbi/DBI/issues/761" class="external-link">#761</a>), and uses <code><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak::pak()</a></code> for the development install (<a href="https://github.com/r-dbi/DBI/issues/747" class="external-link">#747</a>).</p></li>
 </ul></div>
 </div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9016" id="dbi-1309016-2026-11-27">DBI 1.3.0.9016 (2026-11-27)<a class="anchor" aria-label="anchor" href="#dbi-1309016-2026-11-27"></a></h2>
-<div class="section level3">
-<h3 id="continuous-integration-1-3-0-9016">Continuous integration<a class="anchor" aria-label="anchor" href="#continuous-integration-1-3-0-9016"></a></h3>
-<ul><li>Sync the workflows with cynkra/cynkratemplate (<a href="https://github.com/r-dbi/DBI/issues/774" class="external-link">#774</a>).</li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9015" id="dbi-1309015-2026-10-23">DBI 1.3.0.9015 (2026-10-23)<a class="anchor" aria-label="anchor" href="#dbi-1309015-2026-10-23"></a></h2>
-<div class="section level3">
-<h3 id="chore-1-3-0-9015">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9015"></a></h3>
-<ul><li>Auto-update from GitHub Actions (<a href="https://github.com/r-dbi/DBI/issues/771" class="external-link">#771</a>).</li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9014" id="dbi-1309014-2026-09-27">DBI 1.3.0.9014 (2026-09-27)<a class="anchor" aria-label="anchor" href="#dbi-1309014-2026-09-27"></a></h2>
-<div class="section level3">
-<h3 id="bug-fixes-1-3-0-9014">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-3-0-9014"></a></h3>
-<div class="section level4">
-<h4 id="ci-1-3-0-9014">ci<a class="anchor" aria-label="anchor" href="#ci-1-3-0-9014"></a></h4>
-<ul><li>Restore the custom <code>after-install</code> action (<a href="https://github.com/r-dbi/DBI/issues/765" class="external-link">#765</a>).</li>
-</ul></div>
-</div>
-<div class="section level3">
-<h3 id="chore-1-3-0-9014">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9014"></a></h3>
-<ul><li>Auto-update from GitHub Actions (<a href="https://github.com/r-dbi/DBI/issues/764" class="external-link">#764</a>).</li>
-</ul></div>
-<div class="section level3">
-<h3 id="continuous-integration-1-3-0-9014">Continuous integration<a class="anchor" aria-label="anchor" href="#continuous-integration-1-3-0-9014"></a></h3>
-<ul><li>Run coverage checks after pkgdown push.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="documentation-1-3-0-9014">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-3-0-9014"></a></h3>
-<ul><li>Pin <code>max.print</code> so rendering <code>README.md</code> is reproducible (<a href="https://github.com/r-dbi/DBI/issues/759" class="external-link">#759</a>).</li>
-</ul></div>
-<div class="section level3">
-<h3 id="uncategorized-1-3-0-9014">Uncategorized<a class="anchor" aria-label="anchor" href="#uncategorized-1-3-0-9014"></a></h3>
-<ul><li><p>Feat(ci): Render <code>README.md</code> and <code>index.md</code> in CI (cynkra/cynkratemplate#118).</p></li>
-<li><p>Refactor(ci): Serve the revdep scripts with the actions instead of copying them (cynkra/cynkratemplate#149).</p></li>
-<li><p>Feat(ci): Run R-hub checks on every <code>cran-*</code> push, through <code>rhub-setup</code> and <code>rhub-check</code> actions (cynkra/cynkratemplate#145).</p></li>
-<li><p>Feat(ci): Report coverage on pull requests from this repository (cynkra/cynkratemplate#146).</p></li>
-<li><p>Ci: Bound every job with <code>timeout-minutes</code> (cynkra/cynkratemplate#144).</p></li>
-<li><p>Fix(revdep2): Let a slice with no packages check nothing instead of failing (cynkra/cynkratemplate#150).</p></li>
-<li><p>Feat: Build a binary package in every check job and share it as an artifact (cynkra/cynkratemplate#141).</p></li>
-<li><p>Fix(ci): Collect the fleet’s workflow fixes after the move to central actions (cynkra/cynkratemplate#139).</p></li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9013" id="dbi-1309013-2026-09-14">DBI 1.3.0.9013 (2026-09-14)<a class="anchor" aria-label="anchor" href="#dbi-1309013-2026-09-14"></a></h2>
-<div class="section level3">
-<h3 id="chore-1-3-0-9013">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9013"></a></h3>
-<ul><li>Auto-update from GitHub Actions (<a href="https://github.com/r-dbi/DBI/issues/756" class="external-link">#756</a>).</li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9012" id="dbi-1309012-2026-09-13">DBI 1.3.0.9012 (2026-09-13)<a class="anchor" aria-label="anchor" href="#dbi-1309012-2026-09-13"></a></h2>
-<div class="section level3">
-<h3 id="chore-1-3-0-9012">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9012"></a></h3>
-<ul><li>Remove Copilot setup steps.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="documentation-1-3-0-9012">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-3-0-9012"></a></h3>
-<ul><li><p>Break lines at meaning boundaries (<a href="https://github.com/r-dbi/DBI/issues/751" class="external-link">#751</a>).</p></li>
-<li><p>Drop the branch from the coverage badge (<a href="https://github.com/r-dbi/DBI/issues/750" class="external-link">#750</a>).</p></li>
-<li><p>Harmonize README and pkgdown front page rendering (<a href="https://github.com/r-dbi/DBI/issues/749" class="external-link">#749</a>).</p></li>
-<li><p>Use <code><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak::pak()</a></code> for the development install (<a href="https://github.com/r-dbi/DBI/issues/747" class="external-link">#747</a>).</p></li>
-</ul></div>
-<div class="section level3">
-<h3 id="uncategorized-1-3-0-9012">Uncategorized<a class="anchor" aria-label="anchor" href="#uncategorized-1-3-0-9012"></a></h3>
-<ul><li><p>Refactor(ci): Serve the actions from this repository instead of copying them (cynkra/cynkratemplate#121).</p></li>
-<li><p>Refactor(ci): Move every script out of the workflows and into a named action (cynkra/cynkratemplate#120).</p></li>
-<li><p>Refactor(ci): Make an action of what the workflows say more than once.</p></li>
-<li><p>Refactor(ci): Move every script that could change out of the workflows.</p></li>
-<li><p>Refactor(ci): Extract the last three scripts, which only a named action can hold.</p></li>
-<li><p>Fix(ci): Keep the raw name expression out of the running job’s step list (cynkra/cynkratemplate#119).</p></li>
-<li><p>Fix(fledge): Push the bump to the default branch wherever that is allowed (cynkra/cynkratemplate#117).</p></li>
-<li><p>Fix(ci): Make a failing <code>rcc</code> run say what failed, and link to it (cynkra/cynkratemplate#115).</p></li>
-<li><p>Fix(ci): Exempt deprecation warnings from the roxygenize warning gate (cynkra/cynkratemplate#114).</p></li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9011" id="dbi-1309011-2026-09-13">DBI 1.3.0.9011 (2026-09-13)<a class="anchor" aria-label="anchor" href="#dbi-1309011-2026-09-13"></a></h2>
-<div class="section level3">
-<h3 id="bug-fixes-1-3-0-9011">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-3-0-9011"></a></h3>
-<div class="section level4">
-<h4 id="ci-1-3-0-9011">ci<a class="anchor" aria-label="anchor" href="#ci-1-3-0-9011"></a></h4>
-<ul><li>Skip the MariaDB server where MariaDB ships none (<a href="https://github.com/r-dbi/DBI/issues/746" class="external-link">#746</a>).</li>
-</ul></div>
-<div class="section level4">
-<h4 id="ci-1-3-0-9011-1">ci<a class="anchor" aria-label="anchor" href="#ci-1-3-0-9011-1"></a></h4>
-<ul><li>Demote arrow’s build failure on aarch64 Windows (<a href="https://github.com/r-dbi/DBI/issues/745" class="external-link">#745</a>).</li>
-</ul></div>
-<div class="section level4">
-<h4 id="ci-1-3-0-9011-2">ci<a class="anchor" aria-label="anchor" href="#ci-1-3-0-9011-2"></a></h4>
-<ul><li>Survive an archived website package, and run MariaDB 12.3 on Resolute (<a href="https://github.com/r-dbi/DBI/issues/744" class="external-link">#744</a>).</li>
-</ul></div>
-<div class="section level4">
-<h4 id="ci-1-3-0-9011-3">ci<a class="anchor" aria-label="anchor" href="#ci-1-3-0-9011-3"></a></h4>
-<ul><li>Backport kit fixes from <code>rigraph</code>, <code>duckdb-r</code> and <code>dm</code>.</li>
-</ul></div>
-<div class="section level4">
-<h4 id="ci-1-3-0-9011-4">ci<a class="anchor" aria-label="anchor" href="#ci-1-3-0-9011-4"></a></h4>
-<ul><li>Emit empty package matrix when there are no (rev)deps.</li>
-</ul></div>
-</div>
-<div class="section level3">
-<h3 id="features-1-3-0-9011">Features<a class="anchor" aria-label="anchor" href="#features-1-3-0-9011"></a></h3>
-<div class="section level4">
-<h4 id="ci-1-3-0-9011-5">ci<a class="anchor" aria-label="anchor" href="#ci-1-3-0-9011-5"></a></h4>
-<ul><li>Align the <code>revdep2</code>, <code>revdep4</code> and <code>revdepx</code> subsystems with <code>rigraph</code>.</li>
-</ul></div>
-</div>
-<div class="section level3">
-<h3 id="chore-1-3-0-9011">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9011"></a></h3>
-<ul><li>Put aliases on the same line.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="continuous-integration-1-3-0-9011">Continuous integration<a class="anchor" aria-label="anchor" href="#continuous-integration-1-3-0-9011"></a></h3>
-<ul><li><p>Wrap the commit status update into an action.</p></li>
-<li><p>Route ccache through one-word compiler wrappers on Unix.</p></li>
-<li><p>Name every step and restore the log entry <code>setup-pandoc</code> swallows.</p></li>
-<li><p>Add sharded <code>revdep2</code> workflow.</p></li>
-<li><p>Remove unused pr-commands workflow.</p></li>
-<li><p>Lock down <code>format-suggest</code> egress (audit → block).</p></li>
-<li><p>Run on Ubuntu 26.04.</p></li>
-<li><p>Align workflows with template.</p></li>
-</ul></div>
-<div class="section level3">
-<h3 id="uncategorized-1-3-0-9011">Uncategorized<a class="anchor" aria-label="anchor" href="#uncategorized-1-3-0-9011"></a></h3>
-<ul><li><p>Perf(revdepx): Compile the revdeps’ checks through ccache.</p></li>
-<li><p>Fix(ci): Install a dependency from <code>Additional_repositories</code>.</p></li>
-<li><p>Ci: Harden <code>workflow_run</code> workflows against untrusted pull requests (<a href="https://github.com/r-dbi/DBI/issues/106" class="external-link">#106</a>).</p></li>
-<li><p>Ci: Pin third-party actions to commits and let Renovate keep them pinned (<a href="https://github.com/r-dbi/DBI/issues/105" class="external-link">#105</a>).</p></li>
-<li><p>Ci: Give every workflow and job an explicit <code>permissions</code> block (<a href="https://github.com/r-dbi/DBI/issues/103" class="external-link">#103</a>).</p></li>
-<li><p>Ci: Pass workflow context through the environment, not into script text (<a href="https://github.com/r-dbi/DBI/issues/102" class="external-link">#102</a>).</p></li>
-<li><p>Ci: Add a Windows arm64 (<code>windows-11-arm</code>) check on R-release (<a href="https://github.com/r-dbi/DBI/issues/99" class="external-link">#99</a>).</p></li>
-<li><p>Ci: Apply matrix <code>env</code> vars in the workflow, not in custom actions (<a href="https://github.com/r-dbi/DBI/issues/95" class="external-link">#95</a>).</p></li>
-<li><p>Ci: Link the responsible workflow run in snapshot update PRs (<a href="https://github.com/r-dbi/DBI/issues/96" class="external-link">#96</a>).</p></li>
-<li><p>Ci: Harden <code>format-suggest</code> against <code>pull_request_target</code> pwn requests (<a href="https://github.com/r-dbi/DBI/issues/93" class="external-link">#93</a>).</p></li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9010" id="dbi-1309010-2026-05-24">DBI 1.3.0.9010 (2026-05-24)<a class="anchor" aria-label="anchor" href="#dbi-1309010-2026-05-24"></a></h2>
-<div class="section level3">
-<h3 id="continuous-integration-1-3-0-9010">Continuous integration<a class="anchor" aria-label="anchor" href="#continuous-integration-1-3-0-9010"></a></h3>
-<ul><li><p>Update ccache-action reference.</p></li>
-<li><p>Bump action version.</p></li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9009" id="dbi-1309009-2026-05-16">DBI 1.3.0.9009 (2026-05-16)<a class="anchor" aria-label="anchor" href="#dbi-1309009-2026-05-16"></a></h2>
-<ul><li>Ci: Unify fledge.yaml across cynkratemplate and fledge (<a href="https://github.com/r-dbi/DBI/issues/86" class="external-link">#86</a>).</li>
-</ul></div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9008" id="dbi-1309008-2026-05-13">DBI 1.3.0.9008 (2026-05-13)<a class="anchor" aria-label="anchor" href="#dbi-1309008-2026-05-13"></a></h2>
-<div class="section level3">
-<h3 id="chore-1-3-0-9008">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9008"></a></h3>
-<ul><li>Add ccache to <code>.gitignore</code> and <code>.Rbuildignore</code>.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="continuous-integration-1-3-0-9008">Continuous integration<a class="anchor" aria-label="anchor" href="#continuous-integration-1-3-0-9008"></a></h3>
-<ul><li><p>Create snapshot update PR against correct branch.</p></li>
-<li><p>Add reference to <code>/apply-patch</code> workflow in commit message.</p></li>
-<li><p>Clarify rationale for not deploying on schedule.</p></li>
-<li><p>Only run fledge on pushes to main.</p></li>
-<li><p>Tweak fledge workflow and ccache action.</p></li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9007" id="dbi-1309007-2026-05-06">DBI 1.3.0.9007 (2026-05-06)<a class="anchor" aria-label="anchor" href="#dbi-1309007-2026-05-06"></a></h2>
-<div class="section level3">
-<h3 id="continuous-integration-1-3-0-9007">Continuous integration<a class="anchor" aria-label="anchor" href="#continuous-integration-1-3-0-9007"></a></h3>
-<ul><li><p>Cosmetics.</p></li>
-<li><p>Bump action versions.</p></li>
-<li><p>Install clang-format-21.</p></li>
-<li><p>Align fledge workflow.</p></li>
-<li><p>Harmonize.</p></li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9006" id="dbi-1309006-2026-05-04">DBI 1.3.0.9006 (2026-05-04)<a class="anchor" aria-label="anchor" href="#dbi-1309006-2026-05-04"></a></h2>
-<div class="section level3">
-<h3 id="chore-1-3-0-9006">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9006"></a></h3>
-<ul><li>Auto-update from GitHub Actions (<a href="https://github.com/r-dbi/DBI/issues/670" class="external-link">#670</a>).</li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9005" id="dbi-1309005-2026-04-25">DBI 1.3.0.9005 (2026-04-25)<a class="anchor" aria-label="anchor" href="#dbi-1309005-2026-04-25"></a></h2>
-<div class="section level3">
-<h3 id="chore-1-3-0-9005">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9005"></a></h3>
-<ul><li><p>Auto-update from GitHub Actions (<a href="https://github.com/r-dbi/DBI/issues/668" class="external-link">#668</a>).</p></li>
-<li><p>Auto-update from GitHub Actions (<a href="https://github.com/r-dbi/DBI/issues/667" class="external-link">#667</a>).</p></li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9004" id="dbi-1309004-2026-04-24">DBI 1.3.0.9004 (2026-04-24)<a class="anchor" aria-label="anchor" href="#dbi-1309004-2026-04-24"></a></h2>
-<div class="section level3">
-<h3 id="chore-1-3-0-9004">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9004"></a></h3>
-<ul><li><p>Auto-update from GitHub Actions (<a href="https://github.com/r-dbi/DBI/issues/580" class="external-link">#580</a>).</p></li>
-<li><p>Auto-update from GitHub Actions (<a href="https://github.com/r-dbi/DBI/issues/579" class="external-link">#579</a>).</p></li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9003" id="dbi-1309003-2026-03-12">DBI 1.3.0.9003 (2026-03-12)<a class="anchor" aria-label="anchor" href="#dbi-1309003-2026-03-12"></a></h2>
-<div class="section level3">
-<h3 id="chore-1-3-0-9003">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9003"></a></h3>
-<ul><li>Auto-update from GitHub Actions (<a href="https://github.com/r-dbi/DBI/issues/577" class="external-link">#577</a>).</li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9002" id="dbi-1309002-2026-03-08">DBI 1.3.0.9002 (2026-03-08)<a class="anchor" aria-label="anchor" href="#dbi-1309002-2026-03-08"></a></h2>
-<div class="section level3">
-<h3 id="chore-1-3-0-9002">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9002"></a></h3>
-<ul><li><p>Auto-update from GitHub Actions (<a href="https://github.com/r-dbi/DBI/issues/575" class="external-link">#575</a>).</p></li>
-<li><p>Auto-update from GitHub Actions (<a href="https://github.com/r-dbi/DBI/issues/574" class="external-link">#574</a>).</p></li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9001" id="dbi-1309001-2026-03-07">DBI 1.3.0.9001 (2026-03-07)<a class="anchor" aria-label="anchor" href="#dbi-1309001-2026-03-07"></a></h2>
-<div class="section level3">
-<h3 id="chore-1-3-0-9001">Chore<a class="anchor" aria-label="anchor" href="#chore-1-3-0-9001"></a></h3>
-<ul><li>Auto-update from GitHub Actions (<a href="https://github.com/r-dbi/DBI/issues/572" class="external-link">#572</a>).</li>
-</ul></div>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.3.0.9000" id="dbi-1309000-2026-02-26">DBI 1.3.0.9000 (2026-02-26)<a class="anchor" aria-label="anchor" href="#dbi-1309000-2026-02-26"></a></h2>
-<ul><li>Switching to development version.</li>
-</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.3.0" id="dbi-130-2026-02-11">DBI 1.3.0 (2026-02-11)<a class="anchor" aria-label="anchor" href="#dbi-130-2026-02-11"></a></h2>
 <div class="section level3">
