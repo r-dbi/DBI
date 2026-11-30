@@ -1,4 +1,4 @@
-# Connects with the RSQLite and duckdb binaries, built against DBI 1.3.0,
+# Connects with the RSQLite and duckdb binaries, built against an S4 DBI,
 # with probebackend and probes7 if they come first on the library path, installed from source against some DBI variant,
 # and with an S4 class that is no DBI class,
 # and reports how a DBI variant from stale-build-dbi.R reacts.

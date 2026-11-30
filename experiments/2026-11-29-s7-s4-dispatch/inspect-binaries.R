@@ -1,4 +1,4 @@
-# What the RSQLite and duckdb binaries, built against DBI 1.3.0, carry from the time they were installed,
+# What the RSQLite and duckdb binaries, built against an S4 DBI, carry from the time they were installed,
 # read from their lazy-load databases without loading them,
 # and what a session that loads them sees, with whichever DBI comes first on the library path.
 # Run as: _R_METHODS_SHOW_CHECKSUBCLASSES=true R_LIBS=$WORK/lib/<variant>:... Rscript inspect-binaries.R
@@ -44,7 +44,13 @@ tables <- function(env) {
 for (pkg in c("RSQLite", "duckdb")) {
   cat("\n#", pkg, format(packageVersion(pkg)), "\n")
   cat("Built:", packageDescription(pkg)$Built, "\n")
-  for (field in c("Depends", "Imports", "LinkingTo")) {
+  for (field in c(
+    "Repository",
+    "Packaged",
+    "Depends",
+    "Imports",
+    "LinkingTo"
+  )) {
     cat(
       field,
       ": ",

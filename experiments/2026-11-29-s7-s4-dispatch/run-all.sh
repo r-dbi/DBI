@@ -3,7 +3,7 @@
 # Usage: [BACKENDS=<library>] run-all.sh <DBI checkout>
 # BACKENDS is a library with the RSQLite and duckdb binaries, DBItest and bench,
 # if they are not in the default library.
-# Takes about 20 minutes, most of it running test suites.
+# Takes about 25 minutes, most of it running test suites.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 vend=$here/../2026-11-29-s7-vendored
@@ -61,6 +61,7 @@ done
 for v in v m; do
   R_LIBS=$(lp "$L/S7$v") Rscript "$here/probe-mirror.R" > "$out/probe-mirror-S7$v.txt" 2>&1
 done
+"$here/foreign-copies.sh" > "$out/foreign-copies.txt" 2>&1
 for x in "main S7v" "s7v S7v" "s7m S7m" "s7mo S7m" "s7mr S7m"; do
   set -- $x
   R_LIBS=$(lp "$L/$1" "$L/$2") Rscript "$here/probe-dbi.R" > "$out/probe-dbi-$1.txt" 2>&1
@@ -110,6 +111,9 @@ done
 for v in v f; do
   R_LIBS=$(lp "$L/S7$v") Rscript "$here/bench-pieces.R" > "$out/bench-pieces-S7$v.txt" 2>&1
 done
+for v in v m; do
+  R_LIBS=$(lp "$L/S7$v") Rscript "$here/bench-register.R" > "$out/bench-register-S7$v.txt" 2>&1
+done
 "$here/bench.sh" > "$out/bench-dbgetquery.txt" 2>&1
 
 mkdir -p "$here/output"
@@ -118,5 +122,5 @@ rlib=$(Rscript -e 'cat(.libPaths()[[1]])')
 for f in "$out"/*; do
   # Keep the record free of machine-specific paths
   grep -v -E 'duckdb is storing|^ℹ|^This persists' "$f" |
-    sed -e "s|$WORK|\$WORK|g" -e "s|$rlib|<R library>|g" -e "s|$HOME|~|g" > "$here/output/$(basename "$f")"
+    sed -e "s|${BACKENDS:-//none//}|\$BACKENDS|g" -e "s|$WORK|\$WORK|g" -e "s|$rlib|<R library>|g" -e "s|$HOME|~|g" > "$here/output/$(basename "$f")"
 done
