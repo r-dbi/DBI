@@ -11,6 +11,10 @@ DBI 1.3.0.9018 from s7v; S7 1.0.0.9000 from S7v
 ## S4 code that calls DBI's method for dbGetQuery()
   callNextMethod() from an S4 method (an error from dbSendQuery() means it reached DBI's method): error: DBI's method called dbSendQuery()
   getMethod('dbGetQuery', c('DBIConnection', 'character'))(local, 'SELECT 1'): error: no method found for function 'dbGetQuery' and signature DBIConnection, character
+  slots of a LocalConnection: .dbi        _S7_class   _S7_version
+  prop(local, '.dbi') <- list(a = 1): error: S4<LocalConnection> object is invalid:
+- Underlying data is corrupt
+  local@.dbi <- list(a = 1): list(a = 1)
   selectMethod('dbGetQuery', c('LocalConnection', 'character'))@defined: LocalConnection
 
 ## RSQLite 
@@ -50,3 +54,7 @@ DBI 1.3.0.9018 from s7v; S7 1.0.0.9000 from S7v
   con@.dbi <- list(a = 1): error: ‘.dbi’ is not a slot in class “duckdb_connection”
   dbGetQuery() after con@.dbi <-: 1
   dbDisconnect(): TRUE
+
+## Unregistering DBI's S7 method for dbGetQuery() in the session
+  method(dbGetQuery, list(DBIConnection, class_character)) <- NULL: done
+  existsMethod('dbGetQuery', c('DBIConnection', 'character')) afterwards: FALSE

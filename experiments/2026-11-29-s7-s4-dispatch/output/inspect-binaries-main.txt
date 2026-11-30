@@ -100,7 +100,7 @@ Signatures in the tables for DBI's generics:
   dbSendQuery: duckdb_connection#character
   dbSendQueryArrow: duckdb_connection#character
   dbWriteTable: duckdb_connection#character#data.frame
-Generics:  (package ) 
+Generics: none 
 Class definition of duckdb_connection:
   slots: conn_ref=externalptr, driver=duckdb_driver, debug=logical, convert_opts=list, reserved_words=character, timezone_out=character, tz_out_convert=character, bigint=character 
   superclasses (contains):

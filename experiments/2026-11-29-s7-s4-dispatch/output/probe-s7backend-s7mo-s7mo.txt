@@ -1,5 +1,5 @@
 probes7 from probes7-s7mo ; DBI from s7mo ; S7 from S7m 
-  S4 method tables in the namespace of probes7: dbClearResult:DBI   dbFetch:DBI         dbConnect:DBI       initialize:methods  dbHasCompleted:DBI  slotsFromS3:methods dbGetStatement:DBI  dbDisconnect:DBI    dbIsValid:DBI       dbSendQuery:DBI    
+  S4 method tables in the namespace of probes7: dbClearResult:DBI   dbFetch:DBI         dbConnect:DBI       initialize:methods  dbHasCompleted:DBI  dbGetQuery:DBI      slotsFromS3:methods dbGetStatement:DBI  dbDisconnect:DBI    dbIsValid:DBI       dbSendQuery:DBI    
   class(con)[[1]]: probes7::ProbeS7Connection
   dbGetQuery(): 1
   existsMethod('dbDisconnect', class(con)[[1]]): TRUE

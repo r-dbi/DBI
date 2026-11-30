@@ -28,6 +28,20 @@ S7 1.0.0.9000 from S7m
   existsMethod('k', 'Parent'): TRUE
   k(child): S7 method for Parent
 
+## Classes registered with S4 after their methods
+  f(Late7()), S4_register() after method<-: S7 method for Late7
+  method(f, object = Late7()): <Late7>
+  existsMethod('f', 'Late7'): TRUE
+  f(<lateS3>), S4_register() of the S3 class after method<-: S7 method for lateS3
+  f(<lateS3b>), setOldClass() after method<-: S7 method for list
+  method(f, object = <lateS3b>): S3<lateS3b>
+  time per S4_register() of a new class, with these generics linked: 12.0 ms
+
+## A method registered with setMethod() for the same signature
+  f(new('OtherChild')) after setMethod() and method<-: S4 method for Other
+  f(new('OtherChild')) after method<- NULL: S4 method for Other
+  existsMethod('f', 'Other'): TRUE
+
 ## A method registered with setMethod() for a less specific class
   f(Reg7()), S7 method for Reg7 too: S7 method for Reg7
   method(f, object = Reg7()): <Reg7>

@@ -1,21 +1,23 @@
 
+
 ### R CMD check of probebackend against the variant stamp
 Status: OK
 
 ### DBI variant stamp, R_DBI_STALE_BACKEND=error
 DBI 1.3.0.9018 from stamp ; R_DBI_STALE_BACKEND = error 
+probebackend installed against DBI from probe-stamp 
 
 ## RSQLite 
   create the driver: ok: SQLiteDriver
   dbConnect(): error of class DBI_stale_backend, call NULL:
-    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'SQLiteDriver' lacks DBI's current class layout.
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'RSQLite::SQLiteDriver' lacks DBI's current class layout.
     Update or reinstall it, e.g. with install.packages("RSQLite").
     Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
 
 ## duckdb 
   create the driver: ok: duckdb_driver
   dbConnect(): error of class DBI_stale_backend, call NULL:
-    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb_driver' lacks DBI's current class layout.
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb::duckdb_driver' lacks DBI's current class layout.
     Update or reinstall it, e.g. with install.packages("duckdb").
     Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
 
@@ -25,14 +27,20 @@ DBI 1.3.0.9018 from stamp ; R_DBI_STALE_BACKEND = error
   dbGetQuery(): ok: data.frame
   a second dbConnect() in the same session: ok: logical
   slot .dbi_abi of the connection: 2 
+
+## an S4 class that does not extend DBIObject 
+  create the driver: ok: NotADriver
+  dbConnect(): error of class simpleError, call NULL:
+    unable to find an inherited method for function ‘dbConnect’ for signature ‘drv = "NotADriver"’
 
 ### DBI variant stamp, R_DBI_STALE_BACKEND=warn
 DBI 1.3.0.9018 from stamp ; R_DBI_STALE_BACKEND = warn 
+probebackend installed against DBI from probe-stamp 
 
 ## RSQLite 
   create the driver: ok: SQLiteDriver
   dbConnect(): warning of class DBI_stale_backend:
-    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'SQLiteDriver' lacks DBI's current class layout.
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'RSQLite::SQLiteDriver' lacks DBI's current class layout.
     Update or reinstall it, e.g. with install.packages("RSQLite").
   dbConnect(): ok: SQLiteConnection
   dbGetQuery(): ok: data.frame
@@ -42,7 +50,7 @@ DBI 1.3.0.9018 from stamp ; R_DBI_STALE_BACKEND = warn
 ## duckdb 
   create the driver: ok: duckdb_driver
   dbConnect(): warning of class DBI_stale_backend:
-    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb_driver' lacks DBI's current class layout.
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb::duckdb_driver' lacks DBI's current class layout.
     Update or reinstall it, e.g. with install.packages("duckdb").
   dbConnect(): ok: duckdb_connection
   dbGetQuery(): ok: data.frame
@@ -55,9 +63,15 @@ DBI 1.3.0.9018 from stamp ; R_DBI_STALE_BACKEND = warn
   dbGetQuery(): ok: data.frame
   a second dbConnect() in the same session: ok: logical
   slot .dbi_abi of the connection: 2 
+
+## an S4 class that does not extend DBIObject 
+  create the driver: ok: NotADriver
+  dbConnect(): error of class simpleError, call NULL:
+    unable to find an inherited method for function ‘dbConnect’ for signature ‘drv = "NotADriver"’
 
 ### DBI variant stamp, R_DBI_STALE_BACKEND=none
 DBI 1.3.0.9018 from stamp ; R_DBI_STALE_BACKEND = none 
+probebackend installed against DBI from probe-stamp 
 
 ## RSQLite 
   create the driver: ok: SQLiteDriver
@@ -79,19 +93,25 @@ DBI 1.3.0.9018 from stamp ; R_DBI_STALE_BACKEND = none
   dbGetQuery(): ok: data.frame
   a second dbConnect() in the same session: ok: logical
   slot .dbi_abi of the connection: 2 
+
+## an S4 class that does not extend DBIObject 
+  create the driver: ok: NotADriver
+  dbConnect(): error of class simpleError, call NULL:
+    unable to find an inherited method for function ‘dbConnect’ for signature ‘drv = "NotADriver"’
 
 ### DBI variant stampi, R_DBI_STALE_BACKEND=error
 DBI 1.3.0.9018 from stampi ; R_DBI_STALE_BACKEND = error 
+probebackend installed against DBI from probe-stampi 
 
 ## RSQLite 
   create the driver: error of class DBI_stale_backend, call NULL:
-    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'SQLiteDriver' lacks DBI's current class layout.
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'RSQLite::SQLiteDriver' lacks DBI's current class layout.
     Update or reinstall it, e.g. with install.packages("RSQLite").
     Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
 
 ## duckdb 
   create the driver: error of class DBI_stale_backend, call NULL:
-    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb_driver' lacks DBI's current class layout.
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb::duckdb_driver' lacks DBI's current class layout.
     Update or reinstall it, e.g. with install.packages("duckdb").
     Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
 
@@ -101,20 +121,26 @@ DBI 1.3.0.9018 from stampi ; R_DBI_STALE_BACKEND = error
   dbGetQuery(): ok: data.frame
   a second dbConnect() in the same session: ok: logical
   slot .dbi_abi of the connection: 2 
+
+## an S4 class that does not extend DBIObject 
+  create the driver: ok: NotADriver
+  dbConnect(): error of class simpleError, call NULL:
+    unable to find an inherited method for function ‘dbConnect’ for signature ‘drv = "NotADriver"’
 
 ### DBI variant stampi, R_DBI_STALE_BACKEND=warn
 DBI 1.3.0.9018 from stampi ; R_DBI_STALE_BACKEND = warn 
+probebackend installed against DBI from probe-stampi 
 
 ## RSQLite 
   create the driver: warning of class DBI_stale_backend:
-    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'SQLiteDriver' lacks DBI's current class layout.
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'RSQLite::SQLiteDriver' lacks DBI's current class layout.
     Update or reinstall it, e.g. with install.packages("RSQLite").
   create the driver: ok: SQLiteDriver
   dbConnect(): warning of class DBI_stale_backend:
-    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'SQLiteConnection' lacks DBI's current class layout.
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'RSQLite::SQLiteConnection' lacks DBI's current class layout.
     Update or reinstall it, e.g. with install.packages("RSQLite").
   dbConnect(): warning of class DBI_stale_backend:
-    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'SQLiteResult' lacks DBI's current class layout.
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'RSQLite::SQLiteResult' lacks DBI's current class layout.
     Update or reinstall it, e.g. with install.packages("RSQLite").
   dbConnect(): ok: SQLiteConnection
   dbGetQuery(): ok: data.frame
@@ -123,14 +149,14 @@ DBI 1.3.0.9018 from stampi ; R_DBI_STALE_BACKEND = warn
 
 ## duckdb 
   create the driver: warning of class DBI_stale_backend:
-    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb_driver' lacks DBI's current class layout.
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb::duckdb_driver' lacks DBI's current class layout.
     Update or reinstall it, e.g. with install.packages("duckdb").
   create the driver: ok: duckdb_driver
   dbConnect(): warning of class DBI_stale_backend:
-    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb_connection' lacks DBI's current class layout.
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb::duckdb_connection' lacks DBI's current class layout.
     Update or reinstall it, e.g. with install.packages("duckdb").
   dbConnect(): warning of class DBI_stale_backend:
-    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb_result' lacks DBI's current class layout.
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb::duckdb_result' lacks DBI's current class layout.
     Update or reinstall it, e.g. with install.packages("duckdb").
   dbConnect(): ok: duckdb_connection
   dbGetQuery(): ok: data.frame
@@ -143,9 +169,15 @@ DBI 1.3.0.9018 from stampi ; R_DBI_STALE_BACKEND = warn
   dbGetQuery(): ok: data.frame
   a second dbConnect() in the same session: ok: logical
   slot .dbi_abi of the connection: 2 
+
+## an S4 class that does not extend DBIObject 
+  create the driver: ok: NotADriver
+  dbConnect(): error of class simpleError, call NULL:
+    unable to find an inherited method for function ‘dbConnect’ for signature ‘drv = "NotADriver"’
 
 ### DBI variant stampi, R_DBI_STALE_BACKEND=none
 DBI 1.3.0.9018 from stampi ; R_DBI_STALE_BACKEND = none 
+probebackend installed against DBI from probe-stampi 
 
 ## RSQLite 
   create the driver: ok: SQLiteDriver
@@ -167,26 +199,114 @@ DBI 1.3.0.9018 from stampi ; R_DBI_STALE_BACKEND = none
   dbGetQuery(): ok: data.frame
   a second dbConnect() in the same session: ok: logical
   slot .dbi_abi of the connection: 2 
+
+## an S4 class that does not extend DBIObject 
+  create the driver: ok: NotADriver
+  dbConnect(): error of class simpleError, call NULL:
+    unable to find an inherited method for function ‘dbConnect’ for signature ‘drv = "NotADriver"’
+
+### DBI variant s7stamp, backends installed against s7stamp
+DBI 1.3.0.9018 from s7stamp ; R_DBI_STALE_BACKEND = (unset) 
+probebackend installed against DBI from probe-s7stamp 
+probes7 installed against DBI from probes7-s7stamp 
+
+## RSQLite 
+  create the driver: ok: SQLiteDriver
+  dbConnect(): error of class DBI_stale_backend, call NULL:
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'RSQLite::SQLiteDriver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("RSQLite").
+    Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
+
+## duckdb 
+  create the driver: ok: duckdb_driver
+  dbConnect(): error of class DBI_stale_backend, call NULL:
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb::duckdb_driver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("duckdb").
+    Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
+
+## probebackend 
+  create the driver: ok: ProbeDriver
+  dbConnect(): ok: ProbeConnection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: 2 
+
+## probes7 
+  create the driver: ok: probes7::ProbeS7Driver
+  dbConnect(): ok: probes7::ProbeS7Connection
+  dbGetQuery(): ok: data.frame
+  a second dbConnect() in the same session: ok: logical
+  slot .dbi_abi of the connection: 2 
+
+## an S4 class that does not extend DBIObject 
+  create the driver: ok: NotADriver
+  dbConnect(): error of class S7_error_method_not_found, call NULL:
+    Can't find method for `dbConnect(S4<NotADriver>)`.
+
+### DBI variant s7stamp, probebackend installed against main, probes7 against s7m
+DBI 1.3.0.9018 from s7stamp ; R_DBI_STALE_BACKEND = (unset) 
+probebackend installed against DBI from probe-main 
+probes7 installed against DBI from probes7-s7m 
+
+## RSQLite 
+  create the driver: ok: SQLiteDriver
+  dbConnect(): error of class DBI_stale_backend, call NULL:
+    Package 'RSQLite' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'RSQLite::SQLiteDriver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("RSQLite").
+    Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
+
+## duckdb 
+  create the driver: ok: duckdb_driver
+  dbConnect(): error of class DBI_stale_backend, call NULL:
+    Package 'duckdb' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'duckdb::duckdb_driver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("duckdb").
+    Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
+
+## probebackend 
+  create the driver: ok: ProbeDriver
+  dbConnect(): error of class DBI_stale_backend, call NULL:
+    Package 'probebackend' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'probebackend::ProbeDriver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("probebackend").
+    Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
+
+## probes7 
+  create the driver: ok: probes7::ProbeS7Driver
+  dbConnect(): error of class DBI_stale_backend, call NULL:
+    Package 'probes7' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'probes7::ProbeS7Driver' lacks DBI's current class layout.
+    Update or reinstall it, e.g. with install.packages("probes7").
+    Set options(DBI.stale_backend = "warn") or "none" to continue at your own risk.
+
+## an S4 class that does not extend DBIObject 
+  create the driver: ok: NotADriver
+  dbConnect(): error of class S7_error_method_not_found, call NULL:
+    Can't find method for `dbConnect(S4<NotADriver>)`.
 
 ### Cost of the check, probebackend installed against each variant
 DBI from main 
 # A tibble: 3 × 3
   expression                                      min   median
   <bch:expr>                                 <bch:tm> <bch:tm>
-1 probebackend::Probe(), new() of the driver   3.43µs   4.71µs
-2 dbConnect(drv)                              38.45µs  49.75µs
-3 the check alone, for a class that passed    129.1ns  146.1ns
+1 probebackend::Probe(), new() of the driver   3.31µs   4.61µs
+2 dbConnect(drv)                              35.27µs  42.35µs
+3 the check alone, for a class that passed   128.06ns 144.12ns
 DBI from stamp 
 # A tibble: 3 × 3
   expression                                      min   median
   <bch:expr>                                 <bch:tm> <bch:tm>
-1 probebackend::Probe(), new() of the driver   3.45µs   5.98µs
-2 dbConnect(drv)                              47.69µs  59.97µs
-3 the check alone, for a class that passed     1.78µs   2.49µs
+1 probebackend::Probe(), new() of the driver   3.28µs   4.38µs
+2 dbConnect(drv)                              45.97µs  55.47µs
+3 the check alone, for a class that passed     1.81µs   2.22µs
 DBI from stampi 
 # A tibble: 3 × 3
   expression                                      min   median
   <bch:expr>                                 <bch:tm> <bch:tm>
-1 probebackend::Probe(), new() of the driver  44.58µs  51.85µs
-2 dbConnect(drv)                              83.28µs 108.74µs
-3 the check alone, for a class that passed     1.76µs   2.45µs
+1 probebackend::Probe(), new() of the driver  56.73µs  71.79µs
+2 dbConnect(drv)                              87.42µs 136.17µs
+3 the check alone, for a class that passed     1.92µs   2.73µs
+DBI from s7stamp 
+# A tibble: 3 × 3
+  expression                                      min   median
+  <bch:expr>                                 <bch:tm> <bch:tm>
+1 probebackend::Probe(), new() of the driver   5.19µs   7.64µs
+2 dbConnect(drv)                              64.59µs  81.47µs
+3 the check alone, for a class that passed     1.82µs   2.31µs
