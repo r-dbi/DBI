@@ -1,4 +1,5 @@
 # Cost of S4_register() with many generics made with S4_generic(),
+# and of `method<-` for an S4 class on such a generic,
 # with whichever S7 comes first on the library path.
 # Matrix and stats4 add their S4 generics to the methods package's cache, which S7m scans.
 # Run as: R_LIBS=$WORK/lib/<S7 library> Rscript bench-register.R
@@ -35,5 +36,20 @@ for (round in 1:3) {
     ": S4_register() of a new class, 20 linked generics with 20 methods each:",
     round(t / 50 * 1000, 1),
     "ms per class\n"
+  )
+}
+setClass("Q", representation("VIRTUAL"))
+for (round in 1:3) {
+  t <- system.time(
+    for (i in 1:200) {
+      suppressMessages(method(lg1, getClass("Q")) <- function(x, ...) i)
+    }
+  )[["elapsed"]]
+  cat(
+    "round",
+    round,
+    ": method<- for an S4 class on a linked generic:",
+    round(t / 200 * 1000, 2),
+    "ms per call\n"
   )
 }
