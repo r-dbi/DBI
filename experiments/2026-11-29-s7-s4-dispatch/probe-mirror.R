@@ -134,6 +134,27 @@ try_(
 method(f, getClass("Other")) <- NULL
 try_("f(new('OtherChild')) after method<- NULL", f(new("OtherChild")))
 try_("existsMethod('f', 'Other')", existsMethod("f", "Other"))
+setClass("Shared", representation("VIRTUAL"))
+setClass("SharedChild", contains = "Shared")
+shared <- function(x, ...) {
+  "the same function, registered with setMethod() and method<-"
+}
+setMethod("f", "Shared", shared)
+method(f, getClass("Shared")) <- shared
+method(f, getClass("Shared")) <- NULL
+try_(
+  "f(new('SharedChild')) after both and method<- NULL",
+  f(new("SharedChild"))
+)
+setClass("Equal", representation("VIRTUAL"))
+setClass("EqualChild", contains = "Equal")
+setMethod("f", "Equal", function(x, ...) "equal text")
+method(f, getClass("Equal")) <- function(x, ...) "equal text"
+method(f, getClass("Equal")) <- function(x, ...) "S7 replacement"
+try_(
+  "f(new('EqualChild')), setMethod() equal in value to an S7 method, after a second method<-",
+  f(new("EqualChild"))
+)
 
 cat("\n## A method registered with setMethod() for a less specific class\n")
 setMethod("f", "Base7", function(x, ...) "S4 method for Base7")

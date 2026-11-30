@@ -2,6 +2,7 @@
 library(S7)
 library(pkgG)
 invisible(loadNamespace("pkgH"))
+invisible(loadNamespace("pkgK"))
 try_ <- function(label, expr) {
   res <- tryCatch(
     paste(format(expr), collapse = " "),
@@ -9,20 +10,36 @@ try_ <- function(label, expr) {
   )
   cat("  ", label, ": ", res, "\n", sep = "")
 }
-h <- new("H", x = 1)
-try_(
-  "S4 method tables in pkgH's namespace",
-  sub(
-    "^\\.__T__",
-    "",
-    grep("^\\.__T__", names(asNamespace("pkgH")), value = TRUE)
+for (cl in c("H", "H2", "K")) {
+  pkg <- if (cl == "K") "pkgK" else "pkgH"
+  cat("\n ", cl, "of", pkg, "\n")
+  o <- new(cl, x = 1)
+  try_(
+    paste0("S4 method tables in ", pkg, "'s namespace"),
+    sub(
+      "^\\.__T__",
+      "",
+      grep("^\\.__T__", names(asNamespace(pkg)), value = TRUE)
+    )
   )
-)
-try_("g(h)", g(h))
-try_("existsMethod('g', 'H')", existsMethod("g", "H"))
-method(g, getClass("H")) <- function(x, ...) "new method in the session"
-try_("g(h) after method<- in the session", g(h))
-try_("method(g, object = h)(h)", method(g, object = h)(h))
-method(g, getClass("H")) <- NULL
-try_("g(h) after method<- NULL", g(h))
-try_("existsMethod('g', 'H') after method<- NULL", existsMethod("g", "H"))
+  try_("existsMethod('g', cl)", existsMethod("g", cl))
+  if (existsMethod("g", cl)) {
+    try_(
+      "the S4 method wraps the function in .local",
+      grepl(
+        ".local",
+        paste(deparse(body(getMethod("g", cl)@.Data)), collapse = ""),
+        fixed = TRUE
+      )
+    )
+  }
+  try_("g(o)", g(o))
+  suppressMessages(
+    method(g, getClass(cl)) <- function(x, ...) "new method in the session"
+  )
+  try_("g(o) after method<- in the session", g(o))
+  try_("method(g, object = o)(o)", method(g, object = o)(o))
+  method(g, getClass(cl)) <- NULL
+  try_("g(o) after method<- NULL", g(o))
+  try_("existsMethod('g', cl) after method<- NULL", existsMethod("g", cl))
+}

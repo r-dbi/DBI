@@ -26,7 +26,7 @@ diff -ruN a/R/S4-generic.R b/R/S4-generic.R
  #'
  #' @param generic An S7 generic created with [new_generic()].
  #' @param env Environment where the S4 generic will be created.
-@@ -68,9 +80,230 @@
+@@ -68,9 +80,190 @@
    )
    S4 <- methods::getGeneric(name, where = where)
    assign(".S7_generic", generic, envir = environment(S4))
@@ -99,13 +99,7 @@ diff -ruN a/R/S4-generic.R b/R/S4-generic.R
 +# Registers `method` with S4 for `signature` if S4 knows all its classes.
 +# Keeps a method for the same signature that was registered with
 +# setMethod() and not by S7. Returns TRUE if it registered the copy.
-+S4_mirror_method <- function(
-+  generic,
-+  signature,
-+  method,
-+  where,
-+  previous = NULL
-+) {
++S4_mirror_method <- function(generic, signature, method, where) {
 +  S4 <- S7_generic_S4(generic, where)
 +  if (is.null(S4)) {
 +    return(FALSE)
@@ -115,10 +109,7 @@ diff -ruN a/R/S4-generic.R b/R/S4-generic.R
 +    return(FALSE)
 +  }
 +  existing <- methods::getMethod(S4, S4_signature, optional = TRUE)
-+  if (
-+    !is.null(existing) &&
-+      !is_S4_copy(generic, S4_signature, existing, list(previous, method))
-+  ) {
++  if (!is.null(existing) && !is_S4_copy(generic, S4_signature, existing)) {
 +    return(FALSE)
 +  }
 +  # The bare function, without the S7_method class. An attribute on it would
@@ -151,38 +142,12 @@ diff -ruN a/R/S4-generic.R b/R/S4-generic.R
 +  paste(S4_signature, collapse = "#")
 +}
 +
-+# An S4 method is a copy if S4_mirror_method() recorded it in this session
-+# or in the generic's package, or if its function is that of an S7 method
-+# registered for the signature, now or before: a copy that another package
-+# made at its own installation is recorded nowhere this session can see.
-+is_S4_copy <- function(generic, S4_signature, method, candidates = list()) {
-+  if (identical(S4_copies(generic)[[S4_copy_key(S4_signature)]], method)) {
-+    return(TRUE)
-+  }
-+  fun <- method@.Data
-+  some(candidates, function(x) is.function(x) && same_function(fun, x))
-+}
-+
-+same_function <- function(x, y) {
-+  identical(formals(x), formals(y)) &&
-+    identical(body(x), body(y)) &&
-+    identical(environment(x), environment(y))
-+}
-+
-+# The S7 method registered for exactly this signature, or NULL.
-+S7_method_at <- function(generic, signature) {
-+  x <- generic@methods
-+  for (class in vcapply(signature, class_register)) {
-+    if (!is.environment(x)) {
-+      return(NULL)
-+    }
-+    x <- get0(class, envir = x, inherits = FALSE)
-+  }
-+  if (is.function(x)) x
++is_S4_copy <- function(generic, S4_signature, method) {
++  identical(S4_copies(generic)[[S4_copy_key(S4_signature)]], method)
 +}
 +
 +# Removes the S4 copy of a method, and no method that setMethod() registered.
-+S4_unmirror_method <- function(generic, signature, where, previous = NULL) {
++S4_unmirror_method <- function(generic, signature, where) {
 +  S4 <- S7_generic_S4(generic, where)
 +  if (is.null(S4)) {
 +    return(FALSE)
@@ -192,16 +157,11 @@ diff -ruN a/R/S4-generic.R b/R/S4-generic.R
 +    return(FALSE)
 +  }
 +  existing <- methods::getMethod(S4, S4_signature, optional = TRUE)
-+  if (
-+    is.null(existing) ||
-+      !is_S4_copy(generic, S4_signature, existing, list(previous))
-+  ) {
++  if (is.null(existing) || !is_S4_copy(generic, S4_signature, existing)) {
 +    return(FALSE)
 +  }
 +  key <- S4_copy_key(S4_signature)
-+  if (exists(key, envir = S4_copies(generic), inherits = FALSE)) {
-+    rm(list = key, envir = S4_copies(generic))
-+  }
++  rm(list = key, envir = S4_copies(generic))
 +  suppressWarnings(tryCatch(
 +    methods::removeMethod(S4, S4_signature, where = where),
 +    error = function(e) FALSE
@@ -278,13 +238,11 @@ diff -ruN a/R/S4.R b/R/S4.R
 diff -ruN a/R/method-register.R b/R/method-register.R
 --- a/R/method-register.R
 +++ b/R/method-register.R
-@@ -138,13 +138,19 @@
+@@ -138,13 +138,17 @@
    signatures <- flatten_signature(signature)
    if (is_S7_generic(generic)) {
      for (sig in signatures) {
 -      register_S7_method(
-+      # The method it replaces, whose S4 copy may come from another package
-+      previous <- S7_method_at(generic, sig)
 +      registered <- register_S7_method(
          generic,
          sig,
@@ -294,25 +252,22 @@ diff -ruN a/R/method-register.R b/R/method-register.R
        )
 +      # For a generic linked to an S4 generic by S4_generic()
 +      if (registered) {
-+        S4_mirror_method(generic, sig, method, topenv(env), previous)
++        S4_mirror_method(generic, sig, method, topenv(env))
 +      }
      }
      register_ops_bridge(generic, signatures, env)
    } else if (is_S3_generic(generic)) {
-@@ -193,7 +199,12 @@
-   # Unregister in current session
+@@ -194,6 +198,9 @@
    if (is_S7_generic(generic)) {
      unregister_signature <- resolve_signature_available(signature, package)
-+    sigs <- flatten_signature(unregister_signature)
-+    previous <- lapply(sigs, S7_method_at, generic = generic)
      unregister_S7_method(generic, unregister_signature)
-+    for (i in seq_along(sigs)) {
-+      S4_unmirror_method(generic, sigs[[i]], topenv(env), previous[[i]])
++    for (sig in flatten_signature(unregister_signature)) {
++      S4_unmirror_method(generic, sig, topenv(env))
 +    }
    } else if (is_S3_generic(generic)) {
      stop2("Can't unregister methods for S3 generics", call = call)
    } else if (is_S4_generic(generic)) {
-@@ -229,7 +240,7 @@
+@@ -229,7 +236,7 @@
      call = call
    )
    if (!compatible) {
@@ -321,7 +276,7 @@ diff -ruN a/R/method-register.R b/R/method-register.R
    }
    method <- S7_method_for_signature(
      method,
-@@ -239,7 +250,7 @@
+@@ -239,7 +246,7 @@
    )
    generic_add_method(generic, signature, method)
  
