@@ -133,3 +133,11 @@ inst pls7h-s7stamph "$T/probes7loadh" "$L/s7stamph" "$L/S7m"
   run "s7stamph: stale S7 backend, then load-time S4 backend with dbiDefineBackend()" "$L/probes7-s7m $L/plh-s7stamph $L/s7stamph $L/S7m" "probes7 probeloadh"
   run "s7stamph: stale S7 backend, then load-time S7 backend with dbiDefineBackend()" "$L/probes7-s7m $L/pls7h-s7stamph $L/s7stamph $L/S7m" "probes7 probes7loadh"
 } > "$O/load-more-break.txt"
+{
+  for order in "probeunion probeload" "probeunion probeloadh" "probes7 probeunion probeloadh"; do
+    echo "### s7stamph: $order"
+    R_LIBS=$(lp "$L/pu-main" "$L/pl-main" "$L/plh-s7stamph" "$L/probes7-s7m" "$L/s7stamph" "$L/S7m") \
+      Rscript "$here/load-restore.R" $order 2>&1 | filter
+    echo
+  done
+} > "$O/load-more-restore.txt"
