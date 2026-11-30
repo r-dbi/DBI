@@ -1,0 +1,30 @@
+### s7stamph: probeunion probeload
+DBI from s7stamph ; loading in this order: probeunion probeload 
+  superclasses of the cached DBIConnection: DBIObject            ProbeDBIConnOrResult
+  subclasses of the cached DBIConnection: AnsiConnection      ProbeLoadConnection ProbeUConnection   
+  .dbi_abi in the cached DBIConnection: TRUE
+  probe_kind(<ProbeUConnection>): method for ProbeUConnOrNULL
+  probe_kind(<probeload connection>): method for ProbeDBIConnOrResult
+  is(<probeload connection>, 'ProbeDBIConnOrResult'): TRUE
+  .dbi_abi of the probeload connection: 2
+
+### s7stamph: probeunion probeloadh
+DBI from s7stamph ; loading in this order: probeunion probeloadh 
+  superclasses of the cached DBIConnection: DBIObject            ProbeDBIConnOrResult
+  subclasses of the cached DBIConnection: AnsiConnection      ProbeLoadConnection ProbeUConnection   
+  .dbi_abi in the cached DBIConnection: TRUE
+  probe_kind(<ProbeUConnection>): method for ProbeUConnOrNULL
+  probe_kind(<probeloadh connection>): method for ProbeDBIConnOrResult
+  is(<probeloadh connection>, 'ProbeDBIConnOrResult'): TRUE
+  .dbi_abi of the probeloadh connection: 2
+
+### s7stamph: probes7 probeunion probeloadh
+DBI from s7stamph ; loading in this order: probes7 probeunion probeloadh 
+  superclasses of the cached DBIConnection: DBIObject            ProbeDBIConnOrResult
+  subclasses of the cached DBIConnection: AnsiConnection             ProbeLoadConnection        probes7::ProbeS7Connection ProbeUConnection          
+  .dbi_abi in the cached DBIConnection: TRUE
+  probe_kind(<ProbeUConnection>): method for ProbeUConnOrNULL
+  probe_kind(<probeloadh connection>): method for ProbeDBIConnOrResult
+  is(<probeloadh connection>, 'ProbeDBIConnOrResult'): TRUE
+  .dbi_abi of the probeloadh connection: 2
+

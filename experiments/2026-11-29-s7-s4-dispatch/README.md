@@ -343,9 +343,17 @@ From [`output/load-time.txt`](output/load-time.txt) unless stated.
   Loaded before `probes7`, `probes7load` works.
   A stale S4 backend at top level, `probebackend`, holds no copy of DBI's classes and changes nothing for `probeload`.
 - `dbiDefineBackend()` puts DBI's own definitions back into the class cache before it runs the backend's definitions.
+  It does so only where the cached definition's slots differ from DBI's own.
+  It keeps the superclasses and subclasses recorded in the cache.
   The DBI variant `s7stamph` has it ([`load-more/define-backend.R`](load-more/define-backend.R)).
   With it, `probeloadh` and `probes7loadh`, the two load-time probes calling it from `.onLoad`, pass after `probes7`.
   Putting DBI's definitions back only later, before `dbConnect()`, does not help `probeload`: its classes are already completed.
+  After `probeunion`, then `probeloadh`, even after `probes7` first, the cached `DBIConnection` keeps the union `ProbeDBIConnOrResult`
+  and the subclass `ProbeUConnection` ([`output/load-more-restore.txt`](output/load-more-restore.txt)).
+  The union's method is then found for `probeloadh`'s connection, as for `probeload`'s.
+  A first version of the helper put DBI's own definition back whenever the cached one was not identical to it.
+  As any subclass or union changes the cached definition, it always did, and it dropped that union and subclass.
+  That run is not kept in `output/`.
 - A package with `importClassesFrom(probeload, ProbeLoadConnection)` and a subclass at top level installs and loads.
   The probe is in [`output/load-more-users.txt`](output/load-more-users.txt).
   `requireNamespace("probeload")` from its `.onLoad`, followed by a subclass defined there, works too.
@@ -360,7 +368,8 @@ From [`output/load-time.txt`](output/load-time.txt) unless stated.
   The top-level version freezes its four classes and two method tables; the load-time version freezes none.
   Under `s7m`, only the load-time version's connection class has `.dbi`.
 - `getMethod()` finds the load-time backends' methods: `existsMethod("dbIsValid", <connection class>)` is `TRUE` for all four.
-  Dispatch costs about the same: `dbIsValid()` took 9.5 µs with `probebackend` and 12.3 µs with `probeload`.
+  `dbIsValid()` took medians of 9.5 µs with `probebackend` and 12.3 µs with `probeload`, about 30 % more.
+  The first run of `load-time.sh` gave 9.4 and 9.0 µs; the minimum times were 7.3 µs for both in both runs.
   It took 11.1 µs with `probes7` and 11.4 µs with `probes7load`.
 - Loading costs more: medians of ten fresh processes, DBI and S7 loaded already, were 16 ms for `probebackend` and 25 ms for `probeload`.
   They were 47 ms for `probes7` and 102 ms for `probes7load`, for three classes and nine methods each.
@@ -374,6 +383,8 @@ From [`output/load-time.txt`](output/load-time.txt) unless stated.
   Roxygen sees only blocks at top level.
   Tags inside the function that `.onLoad` calls were merged into that function's block.
   So it exported the function itself, and `ProbeLoadDriver` and its `dbConnect()` method got no export.
+  The merged tags also broke `@keywords`, which roxygen reports as "must be only 1 line long".
+  The inner `@rdname` named the Rd file `ProbeLoadDriver-class.Rd`, which has no alias `ProbeLoadDriver-class`.
   The tags on that function's block, `@exportClass`, `@exportMethod` and `@aliases` written by hand, came through.
   `R CMD check` then passes with status OK.
   The class and method left out of `exportClasses()` and `exportMethods()` are not checked for documentation.
@@ -381,7 +392,8 @@ From [`output/load-time.txt`](output/load-time.txt) unless stated.
 - DBItest's getting-started, compliance, driver and connection tests ran against each probe.
   They give the same counts for each top-level probe and its load-time version.
   The counts are in [`output/load-more-dbitest.txt`](output/load-more-dbitest.txt).
-  The S4 probes get 246 expectations, 26 failed, under `main` and `s7m`, and the S7 probes 175, 12 failed, under `s7m`.
+  The S4 probes get 246 expectations, 26 failed and 3 tests with errors, under `main` and `s7m`.
+  The S7 probes get 175 expectations, 12 failed and 9 tests with errors, under `s7m`.
   The failures come from what the probes do not implement, and the compliance tests treat both versions alike.
 - Connections saved with `saveRDS()` under `main` and read under `s7m` keep their old attributes.
   For `probeload`, whose class now has the new slots, `validObject()` then fails with "slots in class definition but not in object".
@@ -466,7 +478,7 @@ The variant `s7stamph` has it ([`load-more/define-backend.R`](load-more/define-b
 ```r
 # In DBI
 dbiDefineBackend <- function(define, where = topenv(parent.frame())) {
-  restore_dbi_classes() # DBI's own definitions back into the class cache
+  restore_dbi_classes() # DBI's own slots back into the class cache where a stale copy replaced them
   define(where)
   invisible()
 }
@@ -479,7 +491,7 @@ dbiDefineBackend <- function(define, where = topenv(parent.frame())) {
 
 A check for copies of DBI's classes in the backend's own namespace would not help: `S4_register()` puts them into current S7 backends too.
 The harmful copies sit in stale backends at top level, which never call the helper.
-What the helper can check is whether the cached definition of `DBIConnection` is DBI's own, and restore it when it is not.
+What the helper can check is whether the cached definition of `DBIConnection` has DBI's own slots, and restore them when it has not.
 
 ## Not tested
 
@@ -496,8 +508,9 @@ What the helper can check is whether the cached definition of `DBIConnection` is
   Also refreshing at `dbConnect()` instead, and objects saved with an old layout.
 - A stamp check when a backend's namespace loads.
 - A load-time S7 backend that registers its classes without copying DBI's classes into its namespace.
-- A DBI-side defense without the helper, for example DBI restoring its class definitions from a hook on every package's load;
+- A DBI-side defense without the helper, for example DBI restoring its class definitions from a hook on every package's load.
   R offers no such hook for packages DBI does not name.
+- The helper's restore with other kinds of changes to the cached definitions than a union and a subclass, such as `setIs()`.
 - Roxygen tags for classes and methods defined in `.onLoad` placed elsewhere than on the defining function, such as on `NULL`.
 - odbc with a real database server, its own test suite, and odbc installed from source against the S7 variants.
 - A redefined S4 class in a running session, which the cache in C does not notice unless the class table's entry changes.
