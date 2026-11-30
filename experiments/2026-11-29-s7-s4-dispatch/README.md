@@ -7,6 +7,7 @@ Also why `methods::getMethod()` does not find DBI's methods there.
 Also whether DBI can register its methods at load time instead of installation time.
 Also what a backend installed against an older DBI keeps of DBI's classes, and whether DBI can refresh that at load time.
 Also how DBI could instead refuse such a backend with a clear error.
+Also whether a backend that defines its classes and methods in `.onLoad` instead of at top level escapes the freezing.
 
 *When and on what:*
 2026-11-29, R 4.5.3 on Linux x86_64, methods 4.5.3.
@@ -105,6 +106,14 @@ The scripts:
   - [`bench.sh`](bench.sh), three interleaved rounds for `main`, `s7v`, `s7m` and `s7mo`:
     [`bench-dbi-dispatch.R`](bench-dbi-dispatch.R) times `dbGetQuery()` without a database;
     [`bench-dbgetquery.R`](../2026-11-29-s7/bench-dbgetquery.R) of the first record times it on RSQLite, with `min_iterations = 5000`.
+
+- [`load-time.sh`](load-time.sh): the backends [`probeload/`](probeload/) and [`probes7load/`](probes7load/).
+  They are `probebackend` with renamed classes and `probes7`, defining their classes and methods in `.onLoad` instead of at top level.
+  `load-time.sh` installs them against `main` or `s7m` and runs `R CMD check` on them.
+  It loads them with `main`, `s7m`, `stamp` and `s7stamp`, together with `probebackend` and `probes7`.
+  [`load-probe.R`](load-probe.R) probes them.
+  It reads connections saved under `main` back under `s7m` ([`load-rds.R`](load-rds.R)).
+  It times loading in ten fresh processes ([`load-time.R`](load-time.R)) and dispatch ([`load-bench.R`](load-bench.R)).
 
 [`run-all.sh`](run-all.sh) runs all of them and writes [`output/`](output/).
 
@@ -298,6 +307,49 @@ With `S7m`, S4 dispatch chooses among the S4 copies, so for classes S4 knows, S4
   The `initialize()` method of `stampi` raises `probebackend::Probe()` from 4.7 µs to 69 µs.
   Every `new()` of a DBI class now runs it.
 
+### Backends that define their classes and methods at load time
+
+All from [`output/load-time.txt`](output/load-time.txt).
+
+- `probeload` and `probes7load` freeze nothing of DBI's classes: their lazy-load databases hold no `.__C__` or `.__T__` entry.
+  `probebackend` holds its three class definitions and eight method tables.
+  `probes7` holds its three classes, nine method tables of DBI's generics and two of the methods package's.
+  It also holds S4 definitions of DBI's classes `DBIObject`, `DBIDriver`, `DBIConnection` and `DBIResult`.
+  Registering its own classes with `S4_register()` put them there.
+  `probes7load`'s namespace held the same after loading, in a check not kept in `output/`.
+- `probeload`, installed against `main` and loaded with `s7m`, makes connections with the slots `.dbi`, `_S7_class` and `_S7_version`.
+  `con@.dbi`, `prop(con, ".dbi")` and `con@.dbi <- list(a = 1)` work, and so do `is()`, `S7_inherits()`, `validObject()` and `dbGetQuery()`.
+  `prop<-` fails with "Underlying data is corrupt", as for any S4 subclass of an S7 class here.
+  `probebackend`, installed against `main`, has none of these slots with `s7m`.
+- Installed against `s7m` and loaded with `main`, `probeload` makes connections with `main`'s layout, without those slots.
+- With `stamp` and `s7stamp`, `probeload`'s connections carry `.dbi_abi` 2, so the stale-backend check passes, as it does for `probes7load`.
+  The check refuses `probebackend` and `probes7`, installed against older variants.
+- `probes7load` alone works with `s7stamp`.
+  Loaded together with `probes7`, installed against `s7m`, its `dbGetQuery()` fails with "'length = 2' in coercion to 'logical(1)'".
+  S4 then reports more than one class `DBIConnection` in its cache.
+  A stale backend whose namespace holds copies of DBI's classes thus breaks a current one in the same session.
+  With `s7m`, where the copies match DBI's classes, the four backends work together.
+- `getMethod()` finds the load-time backends' methods: `existsMethod("dbIsValid", <connection class>)` is `TRUE` for all four.
+  Dispatch costs the same: `dbIsValid()` took 9.4 µs with `probebackend` and 9.0 µs with `probeload`.
+  It took 11.2 µs with `probes7` and 11.3 µs with `probes7load`.
+- Loading costs more: medians of ten fresh processes, DBI and S7 loaded already, were 15 ms for `probebackend` and 24 ms for `probeload`.
+  They were 46 ms for `probes7` and 109 ms for `probes7load`, for three classes and nine methods each.
+- `R CMD check` passes with status OK for `probeload` against `main` and `s7m`.
+  `exportClasses()` and `exportMethods()` in `NAMESPACE` work for classes and methods defined in `.onLoad`.
+  `probes7load` gets one NOTE from loading its namespace with only base loaded.
+  It warns "no generic function 'initialize' found", from S7 in `.onLoad`.
+  The Rd files were written by hand; roxygen was not tried.
+- Connections saved with `saveRDS()` under `main` and read under `s7m` keep their old attributes.
+  For `probeload`, whose class now has the new slots, `validObject()` then fails with "slots in class definition but not in object".
+  `dbGetQuery()` still works on them.
+  For `probebackend`, whose class is frozen too, the object stays valid.
+- odbc 1.7.2, read from its CRAN source and not run, defines its classes at top level.
+  In `dbConnect()` it calls `setClass(<DBMS name>, contains = "OdbcConnection", where = class_cache)` for a DBMS without a class of its own.
+  Such a class is completed against the cached definition of `OdbcConnection`, which odbc froze at installation.
+  So it gets no fresher layout.
+  odbc also calls `getMethod("dbQuoteIdentifier", c("DBIConnection", "SQL"), asNamespace("DBI"))` at top level.
+  That freezes DBI's method of the time into odbc's method table, and fails at installation if S4 does not know that method.
+
 ### Who would rebuild stale binaries
 
 Read from the sources on 2026-11-29; not measured.
@@ -347,6 +399,34 @@ DBI can refresh them from a hook for each named backend's load, which makes a ne
 DBI can instead refuse them with a clear error that a stamp in `DBIObject` makes detectable.
 In the cases measured, that refuses installations made before the new DBI and lets source installs against it pass.
 
+A backend escapes the freezing of its own classes and methods by defining them in `.onLoad`, from the release that does so on.
+Its connections then follow DBI's current classes without reinstalling, S4 and S7 alike, in the cases measured.
+The costs are 9 ms of loading for the S4 probe and 63 ms for the S7 probe, and a NOTE for the S7 probe.
+Also, saved objects turn invalid when DBI's layout changes.
+Backends that stay at top level are unaffected, so DBI's own move does not depend on it.
+A stale S7 backend still breaks a current one in the same session, through the copies of DBI's classes in its namespace.
+Such a backend always passes the stale-backend check, as it is current, so the check would catch only backends that stay at top level.
+For [#794](https://github.com/r-dbi/DBI/pull/794), `.dbi` reaches the connections of load-time backends without reinstalling.
+Backends at top level still need a refresh hook or a new installation.
+
+DBI could offer the pattern as a helper; a sketch, not tried:
+
+```r
+# In DBI
+dbiDefineBackend <- function(define, where = topenv(parent.frame())) {
+  define(where)
+  invisible()
+}
+
+# In a backend
+.onLoad <- function(libname, pkgname) {
+  DBI::dbiDefineBackend(define_classes_and_methods)
+}
+```
+
+The helper would mainly document the pattern.
+It would also give DBI one place for checks at the backend's load, such as copies of DBI's classes in its namespace.
+
 ## Not tested
 
 - Generics of DBI other than the three, and DBI's other methods.
@@ -361,6 +441,8 @@ In the cases measured, that refuses installations made before the new DBI and le
 - A refresh hook for backends DBI does not name, for example from DBI's reverse dependencies among installed packages.
   Also refreshing at `dbConnect()` instead, and objects saved with an old layout.
 - A stamp check when a backend's namespace loads.
+- Load-time backends with class unions or `setOldClass()`, with roxygen, with DBItest, and odbc at run time.
+- A load-time S7 backend that registers its classes without copying DBI's classes into its namespace.
 - A redefined S4 class in a running session, which the cache in C does not notice unless the class table's entry changes.
 - Older R versions, and platforms other than Linux.
 
@@ -375,7 +457,7 @@ It expects the RSQLite and duckdb binaries, DBItest, testthat and bench in the d
 The recorded run had them in `$WORK/lib/backends`, and other binaries can change the results.
 The recorded output names that library `$BACKENDS`.
 It downloads the source tarballs of S7 1.0.0 and RSQLite 3.54.1 from CRAN.
-It takes about 25 minutes.
+It takes about 30 minutes.
 The recorded output replaces the work directory by `$WORK`, the default R library by `<R library>`, and the home directory by `~`.
 It also drops the lines that start with `ℹ` or `This persists`, and those with `duckdb is storing`.
 duckdb prints them about its storage path.

@@ -1,0 +1,314 @@
+
+
+### R CMD check
+probeload-main: Status: OK
+probeload-s7m: Status: OK
+probes7load-s7m: Status: 1 NOTE
+* checking whether the namespace can be loaded with stated dependencies ... NOTE
+Warning in .undefineMethod("initialize", Class, classWhere) :
+  no generic function ‘initialize’ found
+Warning in .undefineMethod("initialize", Class, classWhere) :
+  no generic function ‘initialize’ found
+--
+Status: 1 NOTE
+See
+  ‘$WORK/loadtime/check-probes7load-s7m/probes7load.Rcheck/00check.log’
+for details.
+
+
+### DBI main; probebackend and probeload installed against main
+DBI from main 
+
+## probebackend 
+  installed against DBI from probe-main 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): .__C__ProbeConnection    .__C__ProbeDriver        .__C__ProbeResult        .__T__dbClearResult:DBI  .__T__dbConnect:DBI      .__T__dbDisconnect:DBI   .__T__dbFetch:DBI        .__T__dbGetStatement:DBI .__T__dbHasCompleted:DBI .__T__dbIsValid:DBI      .__T__dbSendQuery:DBI   
+  class: ProbeConnection
+  attributes of the connection: class state
+  is(con, 'DBIConnection'): TRUE
+  validObject(con): valid
+  .dbi_abi: error: no slot of name ".dbi_abi" for this object of class "ProbeConnection"
+  con@.dbi: error: no slot of name ".dbi" for this object of class "ProbeConnection"
+  prop(con, '.dbi'): error: `new("ProbeConnection", state = <environment>)` must be an <S7_object>, not a S4<ProbeConnection>.
+  con@.dbi <- list(a = 1): error: ‘.dbi’ is not a slot in class “ProbeConnection”
+  prop(con, '.dbi') <- list(b = 2): error: `new("ProbeConnection", state = <environment>)` must be an <S7_object>, not a S4<ProbeConnection>.
+  dbGetQuery(): 1
+  existsMethod('dbIsValid', class): TRUE
+  selectMethod('dbGetQuery', c(class, 'character'))@defined: DBIConnection
+  dbDisconnect(): TRUE
+
+## probeload 
+  installed against DBI from pl-main 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  class: ProbeLoadConnection
+  attributes of the connection: class state
+  is(con, 'DBIConnection'): TRUE
+  validObject(con): valid
+  .dbi_abi: error: no slot of name ".dbi_abi" for this object of class "ProbeLoadConnection"
+  con@.dbi: error: no slot of name ".dbi" for this object of class "ProbeLoadConnection"
+  prop(con, '.dbi'): error: `new("ProbeLoadConnection", state = <environment>)` must be an <S7_object>, not a S4<ProbeLoadConnection>.
+  con@.dbi <- list(a = 1): error: ‘.dbi’ is not a slot in class “ProbeLoadConnection”
+  prop(con, '.dbi') <- list(b = 2): error: `new("ProbeLoadConnection", state = <environment>)` must be an <S7_object>, not a S4<ProbeLoadConnection>.
+  dbGetQuery(): 1
+  existsMethod('dbIsValid', class): TRUE
+  selectMethod('dbGetQuery', c(class, 'character'))@defined: DBIConnection
+  dbDisconnect(): TRUE
+
+## probes7 
+  not on the library path
+
+## probes7load 
+  not on the library path
+
+### DBI main; probeload installed against s7m
+DBI from main 
+
+## probebackend 
+  not on the library path
+
+## probeload 
+  installed against DBI from pl-s7m 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  class: ProbeLoadConnection
+  attributes of the connection: class state
+  is(con, 'DBIConnection'): TRUE
+  validObject(con): valid
+  .dbi_abi: error: no slot of name ".dbi_abi" for this object of class "ProbeLoadConnection"
+  con@.dbi: error: no slot of name ".dbi" for this object of class "ProbeLoadConnection"
+  prop(con, '.dbi'): error: `new("ProbeLoadConnection", state = <environment>)` must be an <S7_object>, not a S4<ProbeLoadConnection>.
+  con@.dbi <- list(a = 1): error: ‘.dbi’ is not a slot in class “ProbeLoadConnection”
+  prop(con, '.dbi') <- list(b = 2): error: `new("ProbeLoadConnection", state = <environment>)` must be an <S7_object>, not a S4<ProbeLoadConnection>.
+  dbGetQuery(): 1
+  existsMethod('dbIsValid', class): TRUE
+  selectMethod('dbGetQuery', c(class, 'character'))@defined: DBIConnection
+  dbDisconnect(): TRUE
+
+## probes7 
+  not on the library path
+
+## probes7load 
+  not on the library path
+
+### DBI s7m; probebackend and probeload installed against main, probes7 and probes7load against s7m
+DBI from s7m 
+
+## probebackend 
+  installed against DBI from probe-main 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): .__C__ProbeConnection    .__C__ProbeDriver        .__C__ProbeResult        .__T__dbClearResult:DBI  .__T__dbConnect:DBI      .__T__dbDisconnect:DBI   .__T__dbFetch:DBI        .__T__dbGetStatement:DBI .__T__dbHasCompleted:DBI .__T__dbIsValid:DBI      .__T__dbSendQuery:DBI   
+  class: ProbeConnection
+  attributes of the connection: class state
+  is(con, 'DBIConnection'): TRUE
+  S7_inherits(con, DBIConnection): TRUE
+  validObject(con): valid
+  .dbi_abi: error: no slot of name ".dbi_abi" for this object of class "ProbeConnection"
+  con@.dbi: error: no slot of name ".dbi" for this object of class "ProbeConnection"
+  prop(con, '.dbi'): error: `new("ProbeConnection", state = <environment>)` must be an <S7_object>, not a S4<ProbeConnection>.
+  con@.dbi <- list(a = 1): error: ‘.dbi’ is not a slot in class “ProbeConnection”
+  prop(con, '.dbi') <- list(b = 2): error: `new("ProbeConnection", state = <environment>)` must be an <S7_object>, not a S4<ProbeConnection>.
+  dbGetQuery(): 1
+  existsMethod('dbIsValid', class): TRUE
+  selectMethod('dbGetQuery', c(class, 'character'))@defined: DBIConnection
+  dbDisconnect(): TRUE
+
+## probeload 
+  installed against DBI from pl-main 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  class: ProbeLoadConnection
+  attributes of the connection: _S7_class   _S7_version .dbi        class       state      
+  is(con, 'DBIConnection'): TRUE
+  S7_inherits(con, DBIConnection): TRUE
+  validObject(con): valid
+  .dbi_abi: error: no slot of name ".dbi_abi" for this object of class "ProbeLoadConnection"
+  con@.dbi: list()
+  prop(con, '.dbi'): list()
+  con@.dbi <- list(a = 1): list(a = 1)
+  prop(con, '.dbi') <- list(b = 2): error: S4<ProbeLoadConnection> object is invalid: - Underlying data is corrupt
+  dbGetQuery(): 1
+  existsMethod('dbIsValid', class): TRUE
+  selectMethod('dbGetQuery', c(class, 'character'))@defined: DBIConnection
+  dbDisconnect(): TRUE
+
+## probes7 
+  installed against DBI from probes7-s7m 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): .__C__DBIConnection              .__C__DBIDriver                  .__C__DBIObject                  .__C__DBIResult                  .__C__probes7::ProbeS7Connection .__C__probes7::ProbeS7Driver     .__C__probes7::ProbeS7Result     .__T__dbClearResult:DBI          .__T__dbConnect:DBI              .__T__dbDisconnect:DBI           .__T__dbFetch:DBI                .__T__dbGetQuery:DBI             .__T__dbGetStatement:DBI         .__T__dbHasCompleted:DBI         .__T__dbIsValid:DBI              .__T__dbSendQuery:DBI            .__T__initialize:methods         .__T__slotsFromS3:methods       
+  class: probes7::ProbeS7Connection
+  attributes of the connection: _S7_class   _S7_version .dbi        class       state      
+  is(con, 'DBIConnection'): TRUE
+  S7_inherits(con, DBIConnection): TRUE
+  validObject(con): valid
+  .dbi_abi: error: Property not found.
+  con@.dbi: list()
+  prop(con, '.dbi'): list()
+  con@.dbi <- list(a = 1): list(a = 1)
+  prop(con, '.dbi') <- list(b = 2): list(b = 2)
+  dbGetQuery(): 1
+  existsMethod('dbIsValid', class): TRUE
+  selectMethod('dbGetQuery', c(class, 'character'))@defined: DBIConnection
+  dbDisconnect(): TRUE
+
+## probes7load 
+  installed against DBI from pls7-s7m 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  class: probes7load::ProbeS7Connection
+  attributes of the connection: _S7_class   _S7_version .dbi        class       state      
+  is(con, 'DBIConnection'): TRUE
+  S7_inherits(con, DBIConnection): TRUE
+  validObject(con): valid
+  .dbi_abi: error: Property not found.
+  con@.dbi: list()
+  prop(con, '.dbi'): list()
+  con@.dbi <- list(a = 1): list(a = 1)
+  prop(con, '.dbi') <- list(b = 2): list(b = 2)
+  dbGetQuery(): 1
+  existsMethod('dbIsValid', class): TRUE
+  selectMethod('dbGetQuery', c(class, 'character'))@defined: DBIConnection
+  dbDisconnect(): TRUE
+
+### DBI stamp; probebackend installed against main, probeload against s7m
+DBI from stamp 
+
+## probebackend 
+  installed against DBI from probe-main 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): .__C__ProbeConnection    .__C__ProbeDriver        .__C__ProbeResult        .__T__dbClearResult:DBI  .__T__dbConnect:DBI      .__T__dbDisconnect:DBI   .__T__dbFetch:DBI        .__T__dbGetStatement:DBI .__T__dbHasCompleted:DBI .__T__dbIsValid:DBI      .__T__dbSendQuery:DBI   
+  dbConnect(): DBI_stale_backend Package 'probebackend' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.901 
+
+## probeload 
+  installed against DBI from pl-s7m 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  class: ProbeLoadConnection
+  attributes of the connection: .dbi_abi class    state   
+  is(con, 'DBIConnection'): TRUE
+  validObject(con): valid
+  .dbi_abi: 2
+  con@.dbi: error: no slot of name ".dbi" for this object of class "ProbeLoadConnection"
+  prop(con, '.dbi'): error: `new("ProbeLoadConnection", state = <environment>, .dbi_abi = 2L)` must be an <S7_object>, not a S4<ProbeLoadC
+  con@.dbi <- list(a = 1): error: ‘.dbi’ is not a slot in class “ProbeLoadConnection”
+  prop(con, '.dbi') <- list(b = 2): error: `new("ProbeLoadConnection", state = <environment>, .dbi_abi = 2L)` must be an <S7_object>, not a S4<ProbeLoadC
+  dbGetQuery(): 1
+  existsMethod('dbIsValid', class): TRUE
+  selectMethod('dbGetQuery', c(class, 'character'))@defined: DBIConnection
+  dbDisconnect(): TRUE
+
+## probes7 
+  not on the library path
+
+## probes7load 
+  not on the library path
+
+### DBI s7stamp; probebackend and probeload installed against main, probes7 and probes7load against s7m
+DBI from s7stamp 
+
+## probebackend 
+  installed against DBI from probe-main 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): .__C__ProbeConnection    .__C__ProbeDriver        .__C__ProbeResult        .__T__dbClearResult:DBI  .__T__dbConnect:DBI      .__T__dbDisconnect:DBI   .__T__dbFetch:DBI        .__T__dbGetStatement:DBI .__T__dbHasCompleted:DBI .__T__dbIsValid:DBI      .__T__dbSendQuery:DBI   
+  dbConnect(): DBI_stale_backend Package 'probebackend' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.901 
+
+## probeload 
+  installed against DBI from pl-main 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  class: ProbeLoadConnection
+  attributes of the connection: _S7_class   _S7_version .dbi        .dbi_abi    class       state      
+  is(con, 'DBIConnection'): TRUE
+  S7_inherits(con, DBIConnection): TRUE
+  validObject(con): valid
+  .dbi_abi: 2
+  con@.dbi: list()
+  prop(con, '.dbi'): list()
+  con@.dbi <- list(a = 1): list(a = 1)
+  prop(con, '.dbi') <- list(b = 2): error: S4<ProbeLoadConnection> object is invalid: - Underlying data is corrupt
+  dbGetQuery(): 1
+  existsMethod('dbIsValid', class): TRUE
+  selectMethod('dbGetQuery', c(class, 'character'))@defined: DBIConnection
+  dbDisconnect(): TRUE
+
+## probes7 
+  installed against DBI from probes7-s7m 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): .__C__DBIConnection              .__C__DBIDriver                  .__C__DBIObject                  .__C__DBIResult                  .__C__probes7::ProbeS7Connection .__C__probes7::ProbeS7Driver     .__C__probes7::ProbeS7Result     .__T__dbClearResult:DBI          .__T__dbConnect:DBI              .__T__dbDisconnect:DBI           .__T__dbFetch:DBI                .__T__dbGetQuery:DBI             .__T__dbGetStatement:DBI         .__T__dbHasCompleted:DBI         .__T__dbIsValid:DBI              .__T__dbSendQuery:DBI            .__T__initialize:methods         .__T__slotsFromS3:methods       
+  dbConnect(): DBI_stale_backend Package 'probes7' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: it 
+
+## probes7load 
+  installed against DBI from pls7-s7m 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  class: probes7load::ProbeS7Connection
+  attributes of the connection: _S7_class   _S7_version .dbi        .dbi_abi    class       state      
+Found more than one class "DBIConnection" in cache; using the first, from namespace 'DBI'
+Also defined by ‘probes7load’
+  is(con, 'DBIConnection'): TRUE
+  S7_inherits(con, DBIConnection): TRUE
+  validObject(con): valid
+  .dbi_abi: 2
+  con@.dbi: list()
+  prop(con, '.dbi'): list()
+  con@.dbi <- list(a = 1): list(a = 1)
+  prop(con, '.dbi') <- list(b = 2): list(b = 2)
+  dbGetQuery(): error: 'length = 2' in coercion to 'logical(1)'
+  existsMethod('dbIsValid', class): TRUE
+  selectMethod('dbGetQuery', c(class, 'character'))@defined: error: 'length = 2' in coercion to 'logical(1)'
+  dbDisconnect(): TRUE
+
+### DBI s7stamp; probes7load installed against s7m, alone
+DBI from s7stamp 
+
+## probebackend 
+  not on the library path
+
+## probeload 
+  not on the library path
+
+## probes7 
+  not on the library path
+
+## probes7load 
+  installed against DBI from pls7-s7m 
+  frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  class: probes7load::ProbeS7Connection
+  attributes of the connection: _S7_class   _S7_version .dbi        .dbi_abi    class       state      
+  is(con, 'DBIConnection'): TRUE
+  S7_inherits(con, DBIConnection): TRUE
+  validObject(con): valid
+  .dbi_abi: 2
+  con@.dbi: list()
+  prop(con, '.dbi'): list()
+  con@.dbi <- list(a = 1): list(a = 1)
+  prop(con, '.dbi') <- list(b = 2): list(b = 2)
+  dbGetQuery(): 1
+  existsMethod('dbIsValid', class): TRUE
+  selectMethod('dbGetQuery', c(class, 'character'))@defined: DBIConnection
+  dbDisconnect(): TRUE
+
+### Connections saved with saveRDS() under main and read under s7m
+DBI from main 
+  saved a connection of probebackend 
+  saved a connection of probeload 
+DBI from s7m 
+## probebackend 
+  attributes of the connection read back: class state
+  slots of its class now: state
+  validObject(con): valid
+  con@.dbi: error: no slot of name ".dbi" for this object of class "ProbeConnection"
+  dbGetQuery(): 1
+## probeload 
+  attributes of the connection read back: class state
+  slots of its class now: _S7_class   _S7_version .dbi        state      
+  validObject(con): error: invalid class “ProbeLoadConnection” object: slots in class definition but not in object: ".dbi", "_S
+  con@.dbi: error: no slot of name ".dbi" for this object of class "ProbeLoadConnection"
+  dbGetQuery(): 1
+
+### Load time of each backend in seconds, DBI and S7 loaded already, ten fresh processes each, with DBI s7m
+probebackend: 0.014  0.014  0.014  0.014  0.015  0.015  0.015  0.015  0.015  0.015  
+probeload: 0.022  0.023  0.023  0.024  0.024  0.024  0.024  0.025  0.027  0.032  
+probes7: 0.043  0.044  0.044  0.045  0.045  0.047  0.048  0.05  0.054  0.063  
+probes7load: 0.1  0.101  0.104  0.104  0.107  0.111  0.112  0.112  0.116  0.152  
+
+### Dispatch, with DBI s7m
+DBI from s7m 
+# A tibble: 8 × 3
+  expression                      min   median
+  <bch:expr>                 <bch:tm> <bch:tm>
+1 dbIsValid(), probebackend    7.35µs   9.37µs
+2 dbGetQuery(), probebackend 182.87µs 230.81µs
+3 dbIsValid(), probeload       7.41µs      9µs
+4 dbGetQuery(), probeload    201.97µs 252.17µs
+5 dbIsValid(), probes7         9.56µs   11.2µs
+6 dbGetQuery(), probes7       290.1µs 371.08µs
+7 dbIsValid(), probes7load     9.88µs  11.29µs
+8 dbGetQuery(), probes7load  279.68µs 363.05µs
