@@ -1,3 +1,7 @@
+# DBI (development version)
+
+Changes since v1.4.0: <https://github.com/r-dbi/DBI/compare/v1.4.0...main>
+
 # DBI 1.4.0 (2026-11-30)
 
 ## Breaking changes
