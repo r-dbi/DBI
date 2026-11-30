@@ -3,7 +3,7 @@
 # Usage: [BACKENDS=<library>] run-all.sh <DBI checkout>
 # BACKENDS is a library with the RSQLite and duckdb binaries, DBItest and bench,
 # if they are not in the default library.
-# Takes about 25 minutes, most of it running test suites.
+# Takes about 30 minutes, most of it running test suites.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 vend=$here/../2026-11-29-s7-vendored
@@ -88,6 +88,8 @@ done
 
 # DBI variants that refuse backends installed against an older DBI
 "$here/stale.sh" > "$out/stale.txt" 2>&1
+# Backends that define their classes and methods at load time
+"$here/load-time.sh" > "$out/load-time.txt" 2>&1
 
 # R CMD check of DBI, without tests and vignettes, for methods registered at top level and in .onLoad
 for v in s7m s7mo; do
