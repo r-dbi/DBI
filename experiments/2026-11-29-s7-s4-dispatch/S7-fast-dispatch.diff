@@ -17,6 +17,35 @@ diff -ruN a/R/S4.R b/R/S4.R
  }
  
  S4_class_dispatch <- function(x) {
+diff -ruN a/R/zzz.R b/R/zzz.R
+--- a/R/zzz.R
++++ b/R/zzz.R
+@@ -221,4 +221,6 @@
+   on_load_define_or_methods()
+   on_load_define_S7_type()
+   on_load_define_union_classes()
++  # The C cache of S4 dispatch vectors, see S7_obj_dispatch()
++  .Call(S7_set_dispatch_cache_, S4_dispatch_cache_c)
+ }
+diff -ruN a/src/init.c b/src/init.c
+--- a/src/init.c
++++ b/src/init.c
+@@ -14,6 +14,7 @@
+ extern SEXP S7_eval_bare_(SEXP, SEXP);
+ extern SEXP class_type_(SEXP);
+ extern SEXP obj_addr_(SEXP);
++extern SEXP S7_set_dispatch_cache_(SEXP);
+ extern void prop_init(void);
+ extern void class_type_init(void);
+ 
+@@ -29,6 +30,7 @@
+     CALLDEF(S7_eval_bare_, 2),
+     CALLDEF(class_type_, 1),
+     CALLDEF(obj_addr_, 1),
++    CALLDEF(S7_set_dispatch_cache_, 1),
+     {NULL, NULL, 0}
+ };
+ 
 diff -ruN a/src/method-dispatch.c b/src/method-dispatch.c
 --- a/src/method-dispatch.c
 +++ b/src/method-dispatch.c
@@ -28,7 +57,7 @@ diff -ruN a/src/method-dispatch.c b/src/method-dispatch.c
  
  extern SEXP fn_base_quote;
  extern SEXP missing_call;
-@@ -161,15 +162,100 @@
+@@ -161,15 +162,110 @@
  }
  
  
@@ -40,7 +69,7 @@ diff -ruN a/src/method-dispatch.c b/src/method-dispatch.c
    UNPROTECT(1);
 +  return res;
 +}
- 
++
 +// The class definition that methods::getClassDef() finds first for an S4
 +// class name, read from the methods package's class table, or R_NilValue.
 +// R_NilValue also when the table holds definitions from several packages.
@@ -63,19 +92,29 @@ diff -ruN a/src/method-dispatch.c b/src/method-dispatch.c
 +// Dispatch vector of an S4 object, cached in C per class name.
 +// An entry is used only while the methods package's class table holds the
 +// very definition it was computed for, as for S4_obj_dispatch() in R.
++// .onLoad() sets the cache to S4_dispatch_cache_c of the namespace being
++// loaded, so that unloading and loading S7 again does not keep the old one.
 +static SEXP S4_dispatch_cache_env = NULL;
 +
++SEXP S7_set_dispatch_cache_(SEXP env) {
++  if (TYPEOF(env) != ENVSXP) {
++    Rf_error("`env` must be an environment.");
++  }
++  R_PreserveObject(env);
++  if (S4_dispatch_cache_env != NULL) {
++    R_ReleaseObject(S4_dispatch_cache_env);
++  }
++  S4_dispatch_cache_env = env;
++  return R_NilValue;
++}
+ 
 +static SEXP S4_obj_dispatch_cached(SEXP object) {
 +  SEXP klass = Rf_getAttrib(object, R_ClassSymbol);
 +  if (TYPEOF(klass) != STRSXP || Rf_xlength(klass) != 1) {
 +    return obj_dispatch_R(object);
 +  }
 +  if (S4_dispatch_cache_env == NULL) {
-+    SEXP env = s7_get_var_in_frame(ns_S7, Rf_install("S4_dispatch_cache_c"), R_NilValue);
-+    if (TYPEOF(env) != ENVSXP) {
-+      return obj_dispatch_R(object);
-+    }
-+    S4_dispatch_cache_env = env;
++    return obj_dispatch_R(object);
 +  }
 +  SEXP name_sym = Rf_install(CHAR(STRING_ELT(klass, 0)));
 +  SEXP def = PROTECT(S4_current_def(name_sym));
