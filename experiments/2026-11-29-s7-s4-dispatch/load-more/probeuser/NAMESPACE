@@ -1,0 +1,4 @@
+importClassesFrom(probeload, ProbeLoadConnection)
+importFrom(methods, new, setClass)
+export(new_top, new_load)
+exportClasses(UserTopConnection, UserLoadConnection)

@@ -58,6 +58,19 @@ for (name in names(drivers)) {
   if (!ok) {
     next
   }
+  try_("S4 definition of DBIConnection in its namespace after loading", {
+    d <- get0(".__C__DBIConnection", asNamespace(name), inherits = FALSE)
+    if (is.null(d)) {
+      "none"
+    } else {
+      paste0(
+        "package ",
+        d@package,
+        ", slots ",
+        paste(sort(names(d@slots)), collapse = " ")
+      )
+    }
+  })
   con <- tryCatch(dbConnect(drivers[[name]]()), error = function(e) {
     cat(
       "  dbConnect():",

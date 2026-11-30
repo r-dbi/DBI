@@ -1,0 +1,6 @@
+importClassesFrom(DBI, DBIConnection, DBIResult, DBIObject)
+importMethodsFrom(DBI, dbIsValid)
+importFrom(methods, new, setClass, setClassUnion, setGeneric, setMethod, setOldClass, setValidity, validObject)
+export(probe_kind, new_conn, new_s3)
+exportClasses(ProbeUConnection, ProbeUConnOrNULL, ProbeDBIConnOrResult)
+exportMethods(probe_kind, dbIsValid)

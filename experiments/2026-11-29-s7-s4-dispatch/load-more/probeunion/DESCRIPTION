@@ -1,0 +1,10 @@
+Package: probeunion
+Title: Class Unions and Registered S3 Classes Defined at Load Time
+Version: 0.0.1
+Authors@R: person("A", "Probe", , "probe@example.com", role = c("aut", "cre"))
+Description: A backend class, a class union with it, a class union of DBI's
+    classes and an S3 class registered with setOldClass(), all defined in
+    .onLoad, with methods for them.
+License: CC0
+Imports: DBI, methods
+Encoding: UTF-8

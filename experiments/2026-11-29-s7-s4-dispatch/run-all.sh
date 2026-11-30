@@ -1,9 +1,10 @@
 #!/bin/bash
 # Runs every experiment of this record and copies the recorded output into output/.
 # Usage: [BACKENDS=<library>] run-all.sh <DBI checkout>
-# BACKENDS is a library with the RSQLite and duckdb binaries, DBItest and bench,
+# BACKENDS is a library with the RSQLite, duckdb and odbc binaries, DBItest and bench,
 # if they are not in the default library.
-# Takes about 30 minutes, most of it running test suites.
+# load-more/load-more.sh also needs an ODBC driver for SQLite registered as "SQLite3".
+# Takes about 35 minutes, most of it running test suites.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 vend=$here/../2026-11-29-s7-vendored
@@ -90,6 +91,8 @@ done
 "$here/stale.sh" > "$out/stale.txt" 2>&1
 # Backends that define their classes and methods at load time
 "$here/load-time.sh" > "$out/load-time.txt" 2>&1
+# What load-time.sh left untested; writes load-more-*.txt itself
+"$here/load-more/load-more.sh"
 
 # R CMD check of DBI, without tests and vignettes, for methods registered at top level and in .onLoad
 for v in s7m s7mo; do
