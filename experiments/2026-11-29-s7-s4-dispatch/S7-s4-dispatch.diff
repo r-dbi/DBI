@@ -1,7 +1,7 @@
 diff -ruN a/R/S4-generic.R b/R/S4-generic.R
 --- a/R/S4-generic.R
 +++ b/R/S4-generic.R
-@@ -18,9 +18,17 @@
+@@ -18,9 +18,21 @@
  #'   S7 generic, so S7 methods, for S7 classes and for S4 classes alike, live
  #'   in the S7 generic's method table.
  #'
@@ -19,10 +19,14 @@ diff -ruN a/R/S4-generic.R b/R/S4-generic.R
 +#' For objects of these classes, S4's rules choose among the methods,
 +#' registered with `setMethod()` or with `method<-`.
 +#' Methods for other classes are reached through the S4 default method.
++#' [S4_register()] registers the S4 copies of existing methods for the class
++#' it registers; a `methods::setOldClass()` call after `method<-` does not.
++#' A method registered with `setMethod()` for the same signature stays,
++#' and `method<-` with `NULL` removes only the copy that `method<-` made.
  #'
  #' @param generic An S7 generic created with [new_generic()].
  #' @param env Environment where the S4 generic will be created.
-@@ -68,9 +76,125 @@
+@@ -68,9 +80,190 @@
    )
    S4 <- methods::getGeneric(name, where = where)
    assign(".S7_generic", generic, envir = environment(S4))
@@ -93,7 +97,8 @@ diff -ruN a/R/S4-generic.R b/R/S4-generic.R
 +}
 +
 +# Registers `method` with S4 for `signature` if S4 knows all its classes.
-+# Returns TRUE if it did.
++# Keeps a method for the same signature that was registered with
++# setMethod() and not by S7. Returns TRUE if it registered the copy.
 +S4_mirror_method <- function(generic, signature, method, where) {
 +  S4 <- S7_generic_S4(generic, where)
 +  if (is.null(S4)) {
@@ -103,17 +108,45 @@ diff -ruN a/R/S4-generic.R b/R/S4-generic.R
 +  if (is.null(S4_signature)) {
 +    return(FALSE)
 +  }
-+  # The bare function, without the S7_method class
++  existing <- methods::getMethod(S4, S4_signature, optional = TRUE)
++  if (!is.null(existing) && !is_S4_copy(generic, S4_signature, existing)) {
++    return(FALSE)
++  }
++  # The bare function, without the S7_method class. An attribute on it would
++  # make S4 dispatch call methods::loadMethod() in R, which costs about 5 µs.
 +  attributes(method) <- NULL
 +  tryCatch(
 +    {
 +      methods::setMethod(S4, S4_signature, method, where = where)
++      S4_copies(generic)[[S4_copy_key(S4_signature)]] <-
++        methods::getMethod(S4, S4_signature)
 +      TRUE
 +    },
 +    error = function(e) FALSE
 +  )
 +}
 +
++# The S4 copies registered by S4_mirror_method(), by signature, kept with the
++# S7 generic's methods table, which every copy of the generic shares.
++S4_copies <- function(generic) {
++  table <- generic@methods
++  copies <- attr(table, "S4_copies", exact = TRUE)
++  if (is.null(copies)) {
++    copies <- new.env(hash = TRUE, parent = emptyenv())
++    attr(table, "S4_copies") <- copies
++  }
++  copies
++}
++
++S4_copy_key <- function(S4_signature) {
++  paste(S4_signature, collapse = "#")
++}
++
++is_S4_copy <- function(generic, S4_signature, method) {
++  identical(S4_copies(generic)[[S4_copy_key(S4_signature)]], method)
++}
++
++# Removes the S4 copy of a method, and no method that setMethod() registered.
 +S4_unmirror_method <- function(generic, signature, where) {
 +  S4 <- S7_generic_S4(generic, where)
 +  if (is.null(S4)) {
@@ -123,31 +156,85 @@ diff -ruN a/R/S4-generic.R b/R/S4-generic.R
 +  if (is.null(S4_signature)) {
 +    return(FALSE)
 +  }
++  existing <- methods::getMethod(S4, S4_signature, optional = TRUE)
++  if (is.null(existing) || !is_S4_copy(generic, S4_signature, existing)) {
++    return(FALSE)
++  }
++  key <- S4_copy_key(S4_signature)
++  rm(list = key, envir = S4_copies(generic))
 +  suppressWarnings(tryCatch(
 +    methods::removeMethod(S4, S4_signature, where = where),
 +    error = function(e) FALSE
 +  ))
 +}
 +
-+# Mirrors every method in a (nested) methods table.
-+S4_mirror_table <- function(generic, table, prefix, where) {
++# Mirrors every method in a (nested) methods table,
++# or, with `only`, those whose signature has a class registered under that name.
++S4_mirror_table <- function(generic, table, prefix, where, only = NULL) {
 +  for (name in names(table)) {
 +    x <- table[[name]]
 +    sig <- c(prefix, name)
 +    if (is.environment(x)) {
-+      S4_mirror_table(generic, x, sig, where)
++      S4_mirror_table(generic, x, sig, where, only)
 +    } else if (is.function(x)) {
 +      signature <- attr(x, "signature", exact = TRUE)
-+      if (!is.null(signature)) {
-+        S4_mirror_method(generic, signature, x, where)
++      if (is.null(signature)) {
++        next
++      }
++      if (!is.null(only) && !only %in% vcapply(signature, class_register)) {
++        next
++      }
++      S4_mirror_method(generic, signature, x, where)
++    }
++  }
++}
++
++# The S7 generics linked to the S4 generics that the methods package has cached.
++S4_linked_S7_generics <- function() {
++  table <- get(".genericTable", envir = asNamespace("methods"))
++  out <- list()
++  for (name in names(table)) {
++    x <- table[[name]]
++    for (S4 in if (is.list(x)) x else list(x)) {
++      S7 <- S4_generic_S7(S4)
++      if (!is.null(S7)) {
++        out[[length(out) + 1L]] <- S7
 +      }
 +    }
++  }
++  out
++}
++
++# Called by S4_register(): registers the S4 copies of methods for `class`
++# that `method<-` could not register before S4 knew the class.
++S4_mirror_registered <- function(class, where) {
++  name <- class_register(class)
++  for (generic in S4_linked_S7_generics()) {
++    S4_mirror_table(generic, generic@methods, list(), where, only = name)
 +  }
 +}
 +
  # The S7 generic linked to an S4 generic by S4_generic(), or NULL.
  S4_generic_S7 <- function(x) {
    if (!is_S4_generic(x)) {
+diff -ruN a/R/S4.R b/R/S4.R
+--- a/R/S4.R
++++ b/R/S4.R
+@@ -50,10 +50,13 @@
+   if (is_union(class)) {
+     return(invisible(S4_register_union(class, where)))
+   } else if (is_class(class)) {
+-    return(invisible(S4_register_class(class, where)))
++    name <- S4_register_class(class, where)
++    S4_mirror_registered(class, where)
++    return(invisible(name))
+   } else if (is_S3_class(class)) {
+     classes <- class$class
+     methods::setOldClass(classes, where = where)
++    S4_mirror_registered(class, where)
+     return(invisible(classes[1L]))
+   } else {
+     msg <- sprintf(
 diff -ruN a/R/method-register.R b/R/method-register.R
 --- a/R/method-register.R
 +++ b/R/method-register.R

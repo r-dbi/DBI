@@ -86,6 +86,55 @@ S4_generic(k)
 try_("existsMethod('k', 'Parent')", existsMethod("k", "Parent"))
 try_("k(child)", k(child))
 
+cat("\n## Classes registered with S4 after their methods\n")
+Late7 <- new_class("Late7", parent = Base7)
+method(f, Late7) <- function(x, ...) "S7 method for Late7"
+S4_register(Late7)
+try_("f(Late7()), S4_register() after method<-", f(Late7()))
+try_("method(f, object = Late7())", s7_says(f, Late7()))
+try_("existsMethod('f', 'Late7')", existsMethod("f", "Late7"))
+method(f, new_S3_class("lateS3")) <- function(x, ...) "S7 method for lateS3"
+S4_register(new_S3_class(c("lateS3", "list")))
+try_(
+  "f(<lateS3>), S4_register() of the S3 class after method<-",
+  f(structure(list(), class = c("lateS3", "list")))
+)
+method(f, new_S3_class("lateS3b")) <- function(x, ...) "S7 method for lateS3b"
+setOldClass(c("lateS3b", "list"))
+try_(
+  "f(<lateS3b>), setOldClass() after method<-",
+  f(structure(list(), class = c("lateS3b", "list")))
+)
+try_(
+  "method(f, object = <lateS3b>)",
+  s7_says(f, structure(list(), class = c("lateS3b", "list")))
+)
+try_("time per S4_register() of a new class, with these generics linked", {
+  n <- 20
+  classes <- lapply(seq_len(n), function(i) {
+    new_class(paste0("Many", i), parent = Base7)
+  })
+  t <- system.time(
+    for (cl in classes) {
+      S4_register(cl)
+    }
+  )[["elapsed"]]
+  sprintf("%.1f ms", 1000 * t / n)
+})
+
+cat("\n## A method registered with setMethod() for the same signature\n")
+setClass("Other", representation("VIRTUAL"))
+setClass("OtherChild", contains = "Other")
+setMethod("f", "Other", function(x, ...) "S4 method for Other")
+method(f, getClass("Other")) <- function(x, ...) "S7 method for Other"
+try_(
+  "f(new('OtherChild')) after setMethod() and method<-",
+  f(new("OtherChild"))
+)
+method(f, getClass("Other")) <- NULL
+try_("f(new('OtherChild')) after method<- NULL", f(new("OtherChild")))
+try_("existsMethod('f', 'Other')", existsMethod("f", "Other"))
+
 cat("\n## A method registered with setMethod() for a less specific class\n")
 setMethod("f", "Base7", function(x, ...) "S4 method for Base7")
 try_("f(Reg7()), S7 method for Reg7 too", {
