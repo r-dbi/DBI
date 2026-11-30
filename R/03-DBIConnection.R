@@ -7,7 +7,8 @@
 #' Individual drivers are free to implement single or multiple simultaneous connections.
 #'
 #' The `.dbi` slot, a named list, is reserved for DBI.
-#' [dbConnect()] keeps the driver there as `drv`.
+#' [dbConnect()] keeps the driver there as `drv`,
+#' and the DBI-level arguments under their own names.
 #' See [dbConnect()] for what is kept
 #' if it is called with a connector or with a connection.
 #' Backends must not write to it.

@@ -27,6 +27,21 @@
 #' For a connection, which creates a clone,
 #' this is the driver kept in that connection, if any,
 #' and otherwise what the backend's method stores, if anything.
+#' The generic also keeps the arguments in `...`
+#' that DBI itself needs, if any, under their own names.
+#' For a [DBIConnector-class], these include the arguments it stores,
+#' and arguments passed to `dbConnect()` win over them.
+#' A DBI-level argument that the method has not forced
+#' is evaluated by DBI after the method returns,
+#' i.e., after the connection is open.
+#' If its evaluation fails,
+#' the argument is dropped silently
+#' and `dbConnect()` still succeeds.
+#' A method that forces all its arguments,
+#' such as the one for a [DBIConnector-class],
+#' lets such an error propagate.
+#' Other arguments are neither evaluated nor kept.
+#' All arguments are still passed on to the method.
 #' Read the slot with `attr(con, ".dbi", exact = TRUE)`, not `con@.dbi`,
 #' see [DBIConnection-class].
 #'
@@ -54,7 +69,7 @@ setGeneric(
   def = function(drv, ...) {
     otel_local_active_span("dbConnect", drv)
     con <- standardGeneric("dbConnect")
-    set_dbi_state(con, dbi_connect_driver(drv))
+    set_dbi_state(con, c(dbi_connect_driver(drv), dbi_connect_args(...)))
   },
   valueClass = "DBIConnection"
 )

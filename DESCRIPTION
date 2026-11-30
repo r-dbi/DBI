@@ -18,7 +18,7 @@ URL: https://dbi.r-dbi.org, https://github.com/r-dbi/DBI
 BugReports: https://github.com/r-dbi/DBI/issues
 Depends:
     methods,
-    R (>= 3.0.0)
+    R (>= 4.1.0)
 Suggests:
     arrow,
     blob,
