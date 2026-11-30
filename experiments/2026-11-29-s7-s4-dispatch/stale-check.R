@@ -1,29 +1,51 @@
-# Added to DBI by stale-build-dbi.R for the variants stamp and stampi.
-# DBIObject carries a slot .dbi_abi whose prototype is `dbi_abi`.
-# Installing a backend from source copies the slot and its prototype
+# Added to DBI by stale-build-dbi.R for the variants stamp, stampi and s7stamp.
+# DBIObject carries a slot (S4) or property (S7) .dbi_abi whose default is `dbi_abi`.
+# Installing a backend from source copies it with its default
 # into the backend's class definitions, which the installed package keeps:
-# a backend installed against an older DBI has no such slot,
-# or a smaller value in its prototype once DBI raises `dbi_abi`.
+# an S4 class keeps it as a slot with a prototype, an S7 class in its properties.
+# A backend installed against an older DBI has no such slot or property,
+# or a smaller default once DBI raises `dbi_abi`.
 dbi_abi <- 2L
 
-# Classes that passed the check, by package and name
+# Classes that passed the check or are not DBI's, by package and name
 backend_checked <- new.env(parent = emptyenv())
 
 check_backend <- function(obj) {
-  if (!isS4(obj)) {
+  if (isS4(obj)) {
+    cl <- class(obj)
+    key <- paste0(attr(cl, "package"), "::", cl[[1]])
+  } else if (inherits(obj, "S7_object")) {
+    key <- class(obj)[[1]]
+  } else {
     return(invisible())
   }
-  cl <- class(obj)
-  key <- paste0(attr(cl, "package"), "::", cl[[1]])
   if (!is.null(backend_checked[[key]])) {
     return(invisible())
   }
-  def <- methods::getClassDef(cl[[1]], package = attr(cl, "package"))
-  stamp <- if (".dbi_abi" %in% names(def@slots)) {
-    attr(def@prototype, ".dbi_abi", exact = TRUE)
+  if (isS4(obj)) {
+    def <- methods::getClassDef(cl[[1]], package = attr(cl, "package"))
+    # Only classes that extend DBI's classes
+    if (is.null(def) || !methods::extends(def, "DBIObject")) {
+      backend_checked[[key]] <- TRUE
+      return(invisible())
+    }
+    package <- def@package
+    stamp <- if (".dbi_abi" %in% names(def@slots)) {
+      attr(def@prototype, ".dbi_abi", exact = TRUE)
+    }
+  } else {
+    if (
+      !inherits(obj, "DBIObject") || !requireNamespace("S7", quietly = TRUE)
+    ) {
+      backend_checked[[key]] <- TRUE
+      return(invisible())
+    }
+    class <- S7::S7_class(obj)
+    package <- if (is.null(class@package)) "(unknown)" else class@package
+    stamp <- class@properties[[".dbi_abi"]]$default
   }
   if (is.null(stamp) || stamp < dbi_abi) {
-    stale_backend(def@package, def@className)
+    stale_backend(package, key)
   }
   backend_checked[[key]] <- TRUE
   invisible()
