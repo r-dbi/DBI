@@ -18,12 +18,12 @@
 #'
 #' A package that manages a singleton connection can keep it in a
 #' package-level environment and register a finalizer that closes over the
-#' connection. Set `onexit = TRUE` so the finalizer also runs when R exits.
-#' Because the package environment remains reachable while the package is
-#' loaded, also disconnect the connection from the package's `.onUnload()`
-#' hook. Before disconnecting, check [dbIsValid()] because callers may already
-#' have closed the connection. The finalizer pattern is exercised in the
-#' package tests.
+#' connection. Because that environment stays reachable while the package is
+#' loaded, the finalizer does not run during normal operation. Set
+#' `onexit = TRUE` to run it when R exits, and also disconnect the connection
+#' from the package's `.onUnload()` hook. Before disconnecting, check
+#' [dbIsValid()] because callers may already have closed the connection. The
+#' finalizer pattern is exercised in the package tests.
 #'
 #' @inheritParams dbGetQuery
 #' @family DBIConnection generics

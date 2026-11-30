@@ -30,12 +30,12 @@ provides \code{dbPool()} for this use.
 
 A package that manages a singleton connection can keep it in a
 package-level environment and register a finalizer that closes over the
-connection. Set \code{onexit = TRUE} so the finalizer also runs when R exits.
-Because the package environment remains reachable while the package is
-loaded, also disconnect the connection from the package's \code{.onUnload()}
-hook. Before disconnecting, check \code{\link[=dbIsValid]{dbIsValid()}} because callers may already
-have closed the connection. The finalizer pattern is exercised in the
-package tests.
+connection. Because that environment stays reachable while the package is
+loaded, the finalizer does not run during normal operation. Set
+\code{onexit = TRUE} to run it when R exits, and also disconnect the connection
+from the package's \code{.onUnload()} hook. Before disconnecting, check
+\code{\link[=dbIsValid]{dbIsValid()}} because callers may already have closed the connection. The
+finalizer pattern is exercised in the package tests.
 }
 
 \section{Failure modes}{
