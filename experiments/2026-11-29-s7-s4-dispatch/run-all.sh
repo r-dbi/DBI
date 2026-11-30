@@ -23,9 +23,14 @@ lp() {
 }
 
 R_LIBS=$(lp) Rscript -e 'cat(R.version.string, "\n"); for (p in c("methods", "RSQLite", "duckdb", "DBItest", "testthat", "bench")) cat(p, format(packageVersion(p)), "\n")' > "$out/versions.txt"
+git -C "$dbi" log -1 --format='DBI checkout at %h' >> "$out/versions.txt"
+echo "Files outside experiments/ that differ from 225cff5: $(git -C "$dbi" diff --name-only 225cff5 HEAD -- . ':!experiments' | tr '\n' ' ')" >> "$out/versions.txt"
 
 # The four builds of S7, and the test suite of S7 1.0.0 against each
 "$here/build-s7.sh" > "$out/build-s7.txt"
+for v in v m f mf; do
+  R_LIBS=$(lp "$L/S7$v") Rscript -e 'cat("S7", format(packageVersion("S7")), "from", basename(dirname(find.package("S7"))), "\n")' >> "$out/versions.txt"
+done
 for t in S7_1.0.0.tar.gz RSQLite_3.54.1.tar.gz; do
   [ -f "dl/$t" ] || curl -sSfL -o "dl/$t" "https://cran.r-project.org/src/contrib/$t"
 done
@@ -45,6 +50,9 @@ done
 for v in s7m s7mo s7mr; do
   R_LIBS=$(lp "$L/S7m") Rscript "$here/build-dbi.R" "$v" > "$out/build-dbi-$v.txt" 2>&1
 done
+for v in main s7v s7m s7mo s7mr; do
+  R_LIBS=$(lp "$L/$v") Rscript -e 'cat("DBI", format(packageVersion("DBI")), "from", basename(dirname(find.package("DBI"))), "\n")' >> "$out/versions.txt"
+done
 for v in main s7m s7mo s7mr; do
   (cd "$WORK/src" && diff -ru s7v "$v" | grep -v '^diff -ru' | sed -E 's/^((\+\+\+|---) [^\t]*)\t.*/\1/') > "$out/dbi-$v.diff" || true
 done
@@ -62,8 +70,6 @@ for x in "main S7v" "s7v S7v" "s7mr S7m"; do
   _R_METHODS_SHOW_CHECKSUBCLASSES=true R_LIBS=$(lp "$L/$1" "$L/$2") Rscript "$here/inspect-binaries.R" > "$out/inspect-binaries-$1.txt" 2>&1
 done
 "$here/class-refresh.sh" > "$out/class-refresh.txt" 2>&1
-# DBI variants that refuse backends installed against an older DBI
-"$here/stale.sh" > "$out/stale.txt" 2>&1
 
 # The S7 backend probes7, installed against s7v, s7m and s7mo
 rm -f check/probes7_*.tar.gz
@@ -78,6 +84,9 @@ for x in "s7v s7v S7v" "s7v s7m S7m" "s7m s7m S7m" "s7mo s7mo S7m"; do
   set -- $x
   R_LIBS=$(lp "$L/probes7-$1" "$L/$2" "$L/$3") Rscript "$here/probe-s7backend.R" > "$out/probe-s7backend-$1-$2.txt" 2>&1
 done
+
+# DBI variants that refuse backends installed against an older DBI
+"$here/stale.sh" > "$out/stale.txt" 2>&1
 
 # R CMD check of DBI, without tests and vignettes, for methods registered at top level and in .onLoad
 for v in s7m s7mo; do

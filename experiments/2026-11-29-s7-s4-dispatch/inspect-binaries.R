@@ -86,13 +86,17 @@ for (pkg in c("RSQLite", "duckdb")) {
   gens <- Filter(function(n) is(get(n, db), "genericFunction"), sort(installed))
   cat(
     "Generics:",
-    paste0(
-      gens,
-      " (package ",
-      vapply(gens, function(n) get(n, db)@package, ""),
-      ")",
-      collapse = ", "
-    ),
+    if (length(gens) == 0) {
+      "none"
+    } else {
+      paste0(
+        gens,
+        " (package ",
+        vapply(gens, function(n) get(n, db)@package, ""),
+        ")",
+        collapse = ", "
+      )
+    },
     "\n"
   )
   conn <- grep(

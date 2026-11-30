@@ -71,6 +71,15 @@ try_(
   "getMethod('dbGetQuery', c('DBIConnection', 'character'))(local, 'SELECT 1')",
   getMethod("dbGetQuery", c("DBIConnection", "character"))(local, "SELECT 1")
 )
+try_("slots of a LocalConnection", names(getClass("LocalConnection")@slots))
+try_("prop(local, '.dbi') <- list(a = 1)", {
+  prop(local, ".dbi") <- list(a = 1)
+  deparse(prop(local, ".dbi"))
+})
+try_("local@.dbi <- list(a = 1)", {
+  local@.dbi <- list(a = 1)
+  deparse(local@.dbi)
+})
 try_(
   "selectMethod('dbGetQuery', c('LocalConnection', 'character'))@defined",
   selectMethod("dbGetQuery", c("LocalConnection", "character"))@defined[[1]]
@@ -127,4 +136,21 @@ for (backend in c("RSQLite", "duckdb")) {
     DBI::dbGetQuery(con, "SELECT 1 AS a")[[1]]
   )
   try_("dbDisconnect()", DBI::dbDisconnect(con))
+}
+
+cat("\n## Unregistering DBI's S7 method for dbGetQuery() in the session\n")
+if (
+  inherits(
+    get0("DBIConnection", asNamespace("DBI"), inherits = FALSE),
+    "S7_class"
+  )
+) {
+  try_("method(dbGetQuery, list(DBIConnection, class_character)) <- NULL", {
+    method(dbGetQuery, list(DBI::DBIConnection, class_character)) <- NULL
+    "done"
+  })
+  try_(
+    "existsMethod('dbGetQuery', c('DBIConnection', 'character')) afterwards",
+    existsMethod("dbGetQuery", c("DBIConnection", "character"))
+  )
 }

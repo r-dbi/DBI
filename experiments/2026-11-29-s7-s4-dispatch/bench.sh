@@ -2,7 +2,7 @@
 # Times DBI's dbGetQuery() with the DBI variants main, s7v, s7m and s7mo, three rounds, interleaved:
 # without a database (bench-dbi-dispatch.R), and on RSQLite with the RSQLite binary
 # (bench-dbgetquery.R of the record 2026-11-29-s7).
-# s7v uses the vendored S7, the others the S7 with S7-s4-dispatch.diff.
+# main and s7v run with the vendored S7, s7m and s7mo with the S7 with S7-s4-dispatch.diff.
 # Requires the RSQLite binary on the library path given as BACKENDS (default: none, the default library).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
