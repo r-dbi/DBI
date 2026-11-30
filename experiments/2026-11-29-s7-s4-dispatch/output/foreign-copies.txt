@@ -1,0 +1,20 @@
+## pkgG and pkgH installed and loaded with S7v
+  S4 method tables in pkgH's namespace: 
+  g(h): pkgH's method, frozen at installation
+  existsMethod('g', 'H'): FALSE
+Overwriting method g(S4<H>)
+  g(h) after method<- in the session: new method in the session
+  method(g, object = h)(h): new method in the session
+  g(h) after method<- NULL: error: Can't find method for `g(S4<H>)`.
+  existsMethod('g', 'H') after method<- NULL: FALSE
+
+## pkgG and pkgH installed and loaded with S7m
+  S4 method tables in pkgH's namespace: g:pkgG
+  g(h): pkgH's method, frozen at installation
+  existsMethod('g', 'H'): TRUE
+Overwriting method g(S4<H>)
+  g(h) after method<- in the session: new method in the session
+  method(g, object = h)(h): new method in the session
+  g(h) after method<- NULL: error: Can't find method for `g(S4<H>)`.
+  existsMethod('g', 'H') after method<- NULL: FALSE
+

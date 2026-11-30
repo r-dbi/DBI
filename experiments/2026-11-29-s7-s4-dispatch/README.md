@@ -13,8 +13,9 @@ Also how DBI could instead refuse such a backend with a clear error.
 The vendored, adapted S7 of the previous record (S7 1.0.0.9000), unchanged and with two further patches.
 DBI 1.3.0.9018 from a checkout whose files outside `experiments/` match `225cff5` except for `.Rbuildignore`.
 `225cff5` is the base of [#795](https://github.com/r-dbi/DBI/pull/795).
-RSQLite 3.54.1 and duckdb 2.0.1 as binaries from the Posit package manager, built for R 4.5.0 against CRAN's DBI.
-That is 1.3.0 in this environment's default library.
+RSQLite 3.54.1 and duckdb 2.0.1 as binaries from the Posit package manager (`Repository: RSPM`), built for R 4.5.0.
+Their `DESCRIPTION` files do not record which DBI they were built against.
+Their class definitions match an S4 DBI with slotless base classes, as DBI 1.3.0 in this environment's default library has.
 The binaries were installed into a library of their own for this run, as the default library had none, and never rebuilt.
 DBItest 1.9.0 (the previous record had 1.9.0.9000), testthat 3.3.2, bench 1.1.4.
 [`output/versions.txt`](output/versions.txt) has the versions as the run saw them, with the library of each build of S7 and DBI.
@@ -36,7 +37,9 @@ It installs four builds, each into a library of its own; the vendored copy itsel
     S4 knows S4 classes, S7 classes registered with `S4_register()`, and S3 classes registered with `setOldClass()`.
     It also knows base types other than `class_double`, `class_missing`, `NULL`, and `class_any` next to another class.
   - It keeps a method that `setMethod()` registered for the same signature.
-    It records its own S4 copies, and `method(generic, signature) <- NULL` removes only those.
+    `method(generic, signature) <- NULL` removes only S7's own copies.
+    S7 recognizes a copy that it recorded, or one whose function is that of the S7 method for the signature, before or after the change.
+    The second rule covers copies that another package made for the generic at its own installation.
   - `S4_generic()` registers S4 copies of methods registered before it.
     `S4_register()` registers S4 copies of existing methods for the class it registers.
     It does so on every linked generic that the methods package has cached.
@@ -58,7 +61,8 @@ The DBI variants, each installed into a library of its own:
 - `s7m`: the source of `s7v`, installed with `S7m` ([`build-dbi.R`](build-dbi.R)).
   DBI's methods for these generics are registered with S7 and S4 at top level, frozen into the installed package.
 - `s7mo`: as `s7m`, with these registrations moved into `.onLoad` ([`output/dbi-s7mo.diff`](output/dbi-s7mo.diff)).
-- `s7mr`: as `s7m`, plus a hook for the `onLoad` event of RSQLite and duckdb ([`dbi-refresh.R`](dbi-refresh.R), [`output/dbi-s7mr.diff`](output/dbi-s7mr.diff)).
+- `s7mr`: as `s7m`, plus a hook for the `onLoad` event of RSQLite and duckdb
+  ([`dbi-refresh.R`](dbi-refresh.R), [`output/dbi-s7mr.diff`](output/dbi-s7mr.diff)).
   The hook rebuilds the cached definitions of their classes against DBI's current classes.
 - `stamp`, `stampi` and `s7stamp` ([`stale-build-dbi.R`](stale-build-dbi.R), [`stale-check.R`](stale-check.R)):
   `DBIObject` gets `.dbi_abi`, whose default is a version stamp.
@@ -68,11 +72,14 @@ The DBI variants, each installed into a library of its own:
 
 The scripts:
 
-- The test suite of S7 1.0.0 against all four builds of S7, with [`s7-tests.R`](../2026-11-29-s7-vendored/s7-tests.R) of the previous record.
+- The test suite of S7 1.0.0 against all four builds of S7.
+  It runs with [`s7-tests.R`](../2026-11-29-s7-vendored/s7-tests.R) of the previous record.
 - [`probe-mirror.R`](probe-mirror.R), with `S7v` and `S7m`:
   which method a generic made with `S4_generic()` calls, and what S7 and S4 tools report.
   It covers single and multiple dispatch, registered and unregistered S7 classes, base types, a union, `super()` and `callNextMethod()`.
   It also covers classes registered with S4 after their methods, and a `setMethod()` for the signature of an S7 method.
+- [`foreign-copies.sh`](foreign-copies.sh), with `S7v` and `S7m`: two tiny packages, `pkgG` with a generic made with `S4_generic()`.
+  `pkgH` registers a method for it at top level and in `.onLoad`; a session then changes and removes that method.
 - [`probe-dbi.R`](probe-dbi.R), with each S7 variant of DBI and the two binaries:
   `getMethod()`, `existsMethod()`, `selectMethod()`, `showMethods()` and `callNextMethod()` on DBI's method for `dbGetQuery()`.
   Also the backends' connection classes as the session sees them, and S7 properties on a fresh S4 subclass of `DBIConnection`.
@@ -84,7 +91,8 @@ The scripts:
 - [`class-refresh.sh`](class-refresh.sh): two tiny packages, `pkgA` and `pkgB`, whose class `B` contains `pkgA`'s class `A`.
   `pkgB` is installed against `pkgA` 1.0 and loaded with `pkgA` 2.0.
   There, `A` gains a slot and a superclass, and a hook can refresh `B` ([`class-refresh-pkgA2.R`](class-refresh-pkgA2.R)).
-- [`stale.sh`](stale.sh): the variants `stamp`, `stampi` and `s7stamp` with the two binaries, `probebackend` of the first record and `probes7`.
+- [`stale.sh`](stale.sh): the variants `stamp`, `stampi` and `s7stamp`.
+  They run with the two binaries, `probebackend` of the first record and `probes7`.
   Each backend is installed from source against a variant, fresh or older, and probed with [`stale-probe.R`](stale-probe.R).
   It also probes an S4 class that does not extend `DBIObject`, and times the check with [`stale-bench.R`](stale-bench.R).
 - [`run-tests.R`](../2026-11-29-s7/run-tests.R) of the first record, with `NOT_CRAN=true`:
@@ -92,6 +100,7 @@ The scripts:
 - Timings with `bench::mark()`, `min_iterations = 20000` unless stated, medians, each build in its own process:
   - [`bench-dispatch.R`](../2026-11-29-s7-vendored/bench-dispatch.R) of the previous record with all four builds of S7;
   - [`bench-pieces.R`](bench-pieces.R) with `S7v` and `S7f`;
+  - [`bench-register.R`](bench-register.R) with `S7v` and `S7m`: `S4_register()` with 20 linked generics of 20 methods each;
   - [`bench.sh`](bench.sh), three interleaved rounds for `main`, `s7v`, `s7m` and `s7mo`:
     [`bench-dbi-dispatch.R`](bench-dbi-dispatch.R) times `dbGetQuery()` without a database;
     [`bench-dbgetquery.R`](../2026-11-29-s7/bench-dbgetquery.R) of the first record times it on RSQLite, with `min_iterations = 5000`.
@@ -102,43 +111,49 @@ The scripts:
 
 ### Where the time goes, and S4 speed by registering with S4
 
-- With `S7v`, a generic made with `S4_generic()` costs 7.1 µs on an S4 subclass of an abstract S7 class.
+- With `S7v`, a generic made with `S4_generic()` costs 8.6 µs on an S4 subclass of an abstract S7 class.
   The call finds the S7 method for the parent.
-  An S4 generic on an S4 object costs 0.83 µs in the same process ([`output/bench-dispatch-S7v.txt`](output/bench-dispatch-S7v.txt)).
+  An S4 generic on an S4 object costs 0.67 µs in the same process ([`output/bench-dispatch-S7v.txt`](output/bench-dispatch-S7v.txt)).
   The S4 generic's only S4 method is the default for `ANY`, which runs S7 dispatch, so each call pays both.
-- With `S7m`, the same call takes 1.03 µs against 0.86 µs for the S4 row ([`output/bench-dispatch-S7m.txt`](output/bench-dispatch-S7m.txt)).
-  With `S7mf`, it takes 1.69 µs against 1.36 µs ([`output/bench-dispatch-S7mf.txt`](output/bench-dispatch-S7mf.txt)).
-  The `S7mf` process was slower throughout, its S4 row included, which is run-to-run variation.
+- With `S7m`, the same call takes 0.90 µs against 0.68 µs for the S4 row
+  ([`output/bench-dispatch-S7m.txt`](output/bench-dispatch-S7m.txt)).
+  With `S7mf`, it takes 1.03 µs against 0.84 µs ([`output/bench-dispatch-S7mf.txt`](output/bench-dispatch-S7mf.txt)).
   S4 finds the S7 method's S4 copy itself; what remains is the S7 generic's body, which S4 runs before dispatching.
 - A first version of the patch marked each S4 copy with an attribute on the function.
   That made S4 dispatch call `methods::loadMethod()` in R: 5.9 µs instead of 0.87 µs in a comparison not kept in `output/`.
   So the patch records its copies in the S7 generic's method table instead.
 - `dbGetQuery()` without a database, on an S4 connection class whose own methods are cheap, took medians in three interleaved rounds
   ([`output/bench-dbgetquery.txt`](output/bench-dbgetquery.txt)):
-  - `main`: 37, 32 and 26 µs;
-  - `s7v`: 43, 38 and 37 µs;
-  - `s7m`: 34, 32 and 34 µs;
-  - `s7mo`: 32, 33 and 32 µs.
+  - `main`: 34, 29 and 33 µs;
+  - `s7v`: 43, 49 and 43 µs;
+  - `s7m`: 34, 30 and 30 µs;
+  - `s7mo`: 33, 32 and 30 µs.
 
   `s7m` and `s7mo` are at the level of `main`.
-  On RSQLite, at 162 to 220 µs a call, `s7v` was slower than `main` in each round, by 29 to 48 µs, in the same file.
-  `s7m` and `s7mo` were as fast as `main` in one round each and slower in the others, with no consistent order.
+- On RSQLite, at 148 to 222 µs a call, all three S7 variants were slower than `main` in each round of the same file.
+  `s7v` was slower by 27 to 58 µs, `s7m` by 21 to 39 µs and `s7mo` by 14 to 35 µs.
+  Runs vary: in the previous run of this record, `s7m` was as fast as `main` in one round.
+  A reviewer's rerun, relayed and not kept here, had `s7v` only 8 to 16 µs slower than `main`.
 - Without registering with S4, the remaining S7 dispatch splits as follows
   ([`output/bench-pieces-S7v.txt`](output/bench-pieces-S7v.txt), [`output/bench-pieces-S7f.txt`](output/bench-pieces-S7f.txt)):
-  - `obj_dispatch()` in R takes 1.45 µs for an S7 object and 5.2 µs for an S4 object;
-  - the cached `S4_obj_dispatch()` alone takes 3.9 µs;
-  - `methods::getClassDef()` alone, which that cache calls to validate, takes 1.03 µs;
-  - the lookup in C takes 0.3 µs;
-  - four nested closure calls take 0.76 to 1.3 µs;
+  - `obj_dispatch()` in R takes 1.14 µs for an S7 object and 4.35 µs for an S4 object;
+  - the cached `S4_obj_dispatch()` alone takes 3.3 µs;
+  - `methods::getClassDef()` alone, which that cache calls to validate, takes 0.92 µs;
+  - the lookup in C takes 0.26 µs;
+  - four nested closure calls take 0.59 µs, and 0.77 µs in the `S7f` process;
     they stand in for the generic, `S7_dispatch()`, the test for a missing argument and the method.
-- With `S7f`, which computes the dispatch vector in C, S7 dispatch takes 2.8 µs on S4 objects and 2.6 µs on S7 objects
+- With `S7f`, which computes the dispatch vector in C, S7 dispatch takes 2.6 µs on S4 and S7 objects alike
   ([`output/bench-dispatch-S7f.txt`](output/bench-dispatch-S7f.txt)).
-  With `S7v`, these are 8.3 and 4.4 µs; S4 dispatch takes 0.85 µs in the `S7f` process.
+  With `S7v`, these are 6.9 and 3.7 µs; S4 dispatch takes 0.86 µs in the `S7f` process.
   The rest is the closures and the bookkeeping around the method call.
   A cache in C alone stays at about three times S4 dispatch.
 - The test suite of S7 1.0.0 gives 615 tests with 0 failures and 3 skipped against all four builds (`output/s7-tests-*.txt`).
   `S7-s4-dispatch.diff` changes only generics made with `S4_generic()`, which the vendored S7 added, and `S4_register()`.
-  `S4_register()` took 12.0 ms per class with `S7m` and 14.2 ms with `S7v` in `probe-mirror.R`, so the extra scan is small.
+  `S7-s4-dispatch.diff` makes `S4_register()` scan the cached S4 generics for linked ones.
+  It took 24 to 28 ms per class with `S7m` and 18 to 21 ms with `S7v`, in three rounds of 50 classes.
+  The session had 20 linked generics of 20 methods each and 177 S4 generics cached
+  ([`output/bench-register-S7m.txt`](output/bench-register-S7m.txt), [`output/bench-register-S7v.txt`](output/bench-register-S7v.txt)).
+  With the few generics of `probe-mirror.R`, the two were 15.2 and 12.9 ms.
   `S7-fast-dispatch.diff` no longer calls `obj_dispatch()` in R for the common cases, so tracing or mocking it sees fewer calls.
   `ns_S7` in S7's C code is set when the shared library is loaded.
   It already pointed to the first namespace after S7 was unloaded and loaded again, and the patch leaves it so.
@@ -155,9 +170,10 @@ The scripts:
   `method()` still finds the same S7 method.
   `callNextMethod()` in an S4 method of a subclass reaches DBI's method with all variants, as with `main`.
   Unregistering DBI's S7 method in the session also removes its S4 copy, the one frozen into the installation included.
-- `probes7` gets the S4 copies of its methods whether it was installed against `s7v` or `s7m`, once it loads with `s7m`
-  ([`output/probe-s7backend-s7v-s7m.txt`](output/probe-s7backend-s7v-s7m.txt), [`output/probe-s7backend-s7m-s7m.txt`](output/probe-s7backend-s7m-s7m.txt)).
-  `S7_on_load()` registers them again in its `.onLoad`.
+- `probes7` gets the S4 copies of its methods whether it was installed against `s7v` or `s7m`, once it loads with `s7m`.
+  `S7_on_load()` registers them again in its `.onLoad`
+  ([`output/probe-s7backend-s7v-s7m.txt`](output/probe-s7backend-s7v-s7m.txt) and
+  [`output/probe-s7backend-s7m-s7m.txt`](output/probe-s7backend-s7m-s7m.txt)).
   An S7 class with a package is known to S4 as `<package>::<name>`, so `existsMethod()` needs that name.
   Registering one more S4 copy from the namespace of `probes7` after it is sealed fails.
   Such a method goes through the S4 default method only.
@@ -187,11 +203,17 @@ With `S7m`, S4 dispatch chooses among the S4 copies, so for classes S4 knows, S4
   S4 then finds the copy of the method for `list`, the class's other class, while S7 would call the method for the S3 class.
   A package should register such a class with `S4_register()`, or with `setOldClass()` before its methods.
 - A `setMethod()` for the signature of a later S7 method stays, and `<- NULL` on the S7 method leaves it, with both builds.
+- A copy that another package froze into its installation for the generic is replaced by `method<-` and removed by `<- NULL`
+  ([`output/foreign-copies.txt`](output/foreign-copies.txt)).
+  A first version recognized only the copies recorded with the generic, which such a copy is not.
+  It kept calling the frozen method after `method<-`, while `method()` named the new one.
+  A copy whose function `setMethod()` had to wrap, because its formals differ from the generic's, is still not recognized.
 
 ### DBI's own methods at load time instead of installation time
 
 - `s7mo` registers DBI's methods for its S7 generics in `.onLoad`, before `methods::cacheMetaData()` and the sealing of the namespace.
-  `getMethod()`, `existsMethod()`, `showMethods()` and `selectMethod()` give the same as with `s7m` ([`output/probe-dbi-s7mo.txt`](output/probe-dbi-s7mo.txt)).
+  `getMethod()`, `existsMethod()`, `showMethods()` and `selectMethod()` give the same as with `s7m`
+  ([`output/probe-dbi-s7mo.txt`](output/probe-dbi-s7mo.txt)).
   `dbGetQuery()` takes the same time (above).
 - `R CMD check` without tests and vignettes gives one warning for `s7m` and `s7mo` alike
   ([`output/check-dbi-s7m.txt`](output/check-dbi-s7m.txt), [`output/check-dbi-s7mo.txt`](output/check-dbi-s7mo.txt)).
@@ -232,7 +254,8 @@ With `S7m`, S4 dispatch chooses among the S4 copies, so for classes S4 knows, S4
   After that, `getClass("B")` has the new slot and superclass.
   `new()` in `pkgB` makes objects with the new slot and its prototype.
   `is(b, "Base")` and `extends("B", "Base")` are `TRUE`, the method for `Base` is found, and `validObject()` passes.
-- `s7mr` does the same for all classes of RSQLite and duckdb that extend `DBIObject` ([`output/probe-dbi-s7mr.txt`](output/probe-dbi-s7mr.txt)).
+- `s7mr` does the same for all classes of RSQLite and duckdb that extend `DBIObject`
+  ([`output/probe-dbi-s7mr.txt`](output/probe-dbi-s7mr.txt)).
   New connections of both binaries have the slots `.dbi`, `_S7_class` and `_S7_version`.
   `con@.dbi` and `prop(con, ".dbi")` return `list()`, and `con@.dbi <- list(a = 1)` works.
   `is()`, `S7_inherits()`, `validObject()` and `dbGetQuery()` work.
@@ -252,7 +275,7 @@ With `S7m`, S4 dispatch chooses among the S4 copies, so for classes S4 knows, S4
   A backend installed from source copies it into its class definitions.
   An S4 class gets it as a slot with its prototype, an S7 class in its properties.
   An S7 class keeps its parents' properties as at installation, as an S4 class keeps their slots.
-  The binaries, installed against DBI 1.3.0, lack it ([`output/stale.txt`](output/stale.txt)).
+  The binaries, installed against an older DBI, lack it ([`output/stale.txt`](output/stale.txt)).
 - With `stamp`, `dbConnect()` on the driver of either binary stops before dispatching.
   It signals one error of class `DBI_stale_backend` without a call, naming the package and saying to reinstall it.
   The driver exists, no connection is made.
@@ -265,22 +288,23 @@ With `S7m`, S4 dispatch chooses among the S4 copies, so for classes S4 knows, S4
 - The escape hatch is `options(DBI.stale_backend = "warn")` or the environment variable `R_DBI_STALE_BACKEND=warn`.
   It gives the same text as a warning, once per class and session, and the binaries then work.
   `"none"` skips the check.
-- The check takes 2.2 µs once a class has passed, against 0.14 µs for an empty function.
-  A `dbConnect()` with `probebackend` takes 42 µs with `main` and 55 µs.
-  The `initialize()` method of `stampi` raises `probebackend::Probe()` from 4.6 µs to 72 µs.
+- The check takes 2.6 µs once a class has passed, against 0.15 µs for an empty function.
+  A `dbConnect()` with `probebackend` takes 49 µs with `main`, 61 µs with `stamp` and 74 µs with `s7stamp`.
+  The `initialize()` method of `stampi` raises `probebackend::Probe()` from 4.7 µs to 69 µs.
   Every `new()` of a DBI class now runs it.
 
 ### Who would rebuild stale binaries
 
 Read from the sources on 2026-11-29; not measured.
 
-- The [CRAN Repository Policy](https://cran.r-project.org/web/packages/policies.html) says Windows and macOS binaries "are made automatically by batch jobs".
+- The [CRAN Repository Policy](https://cran.r-project.org/web/packages/policies.html) speaks of Windows and macOS binaries.
+  They "are made automatically by batch jobs".
   It also says that an update that changes a package's API is preceded by contacting the maintainers of affected packages.
   They get "at least 2 weeks, ideally more".
   The [ReadMe of the Windows binaries](https://cran.r-project.org/bin/windows/contrib/4.5/ReadMe)
   says they appear "about 1-3 days after the sources have been published".
   Neither says whether a package's binaries are rebuilt when a dependency changes.
-- [Posit Package Manager's documentation](https://docs.posit.co/rspm/admin/serving-binaries.html) says what happens when a package is updated.
+- [Posit Package Manager's documentation](https://docs.posit.co/rspm/admin/serving-binaries.html) describes an update of a package.
   Posit then "also rebuilds any dependent packages that use `LinkingTo`".
   RSQLite has DBI in `Imports` and links to cpp11 only; duckdb has DBI in `Depends` and links to nothing
   ([`output/inspect-binaries-main.txt`](output/inspect-binaries-main.txt)).
@@ -311,7 +335,7 @@ That works for classes S4 knows, and `getMethod()` and the other S4 tools then f
 The price is that S4's rules choose among those methods.
 They differ from S7's for multiple dispatch, for S3 classes such as data frames, and for S4 methods of less specific classes.
 So `method()` and `method_explain()` can name another method than the one called.
-Dispatch in C without registering with S4 brings S7 dispatch down to about 2.6 to 2.8 µs, still about three times S4 dispatch.
+Dispatch in C without registering with S4 brings S7 dispatch down to about 2.6 µs, still about three times S4 dispatch.
 DBI can register these methods in `.onLoad` instead of at top level with the same results.
 Backend binaries, S4 and S7 alike, keep the class definitions of the DBI they were installed against, and R does not refresh them.
 DBI can refresh them from a hook for each named backend's load, which makes a new slot such as `.dbi` reach old binaries' connections.
@@ -329,6 +353,7 @@ In the cases measured, that refuses installations made before the new DBI and le
 - Registering S4 copies only where S4 and S7 choose alike, such as single dispatch on S4 classes.
 - `setOldClass()` or `setClassUnion()` for a class after its S7 methods, which S7 does not see; only the `setOldClass()` case was probed.
 - `S4_register()` from a sealed namespace, where the S4 copies cannot be registered.
+- Methods whose formals differ from the generic's, for which `setMethod()` makes a wrapper that S7 does not recognize as its copy.
 - A refresh hook for backends DBI does not name, for example from DBI's reverse dependencies among installed packages.
   Also refreshing at `dbConnect()` instead, and objects saved with an old layout.
 - A stamp check when a backend's namespace loads.
@@ -344,6 +369,7 @@ In the cases measured, that refuses installations made before the new DBI and le
 `run-all.sh` keeps libraries, sources and logs in `$WORK`, by default `${TMPDIR:-/tmp}/s7-s4-dispatch`.
 It expects the RSQLite and duckdb binaries, DBItest, testthat and bench in the default library or in `BACKENDS`.
 The recorded run had them in `$WORK/lib/backends`, and other binaries can change the results.
+The recorded output names that library `$BACKENDS`.
 It downloads the source tarballs of S7 1.0.0 and RSQLite 3.54.1 from CRAN.
 It takes about 25 minutes.
 The recorded output replaces the work directory by `$WORK`, the default R library by `<R library>`, and the home directory by `~`.

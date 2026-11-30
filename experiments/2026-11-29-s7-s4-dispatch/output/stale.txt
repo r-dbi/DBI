@@ -286,27 +286,27 @@ DBI from main
 # A tibble: 3 × 3
   expression                                      min   median
   <bch:expr>                                 <bch:tm> <bch:tm>
-1 probebackend::Probe(), new() of the driver   3.31µs   4.61µs
-2 dbConnect(drv)                              35.27µs  42.35µs
-3 the check alone, for a class that passed   128.06ns 144.12ns
+1 probebackend::Probe(), new() of the driver   3.36µs    4.7µs
+2 dbConnect(drv)                              37.56µs     49µs
+3 the check alone, for a class that passed   130.04ns  145.1ns
 DBI from stamp 
 # A tibble: 3 × 3
   expression                                      min   median
   <bch:expr>                                 <bch:tm> <bch:tm>
-1 probebackend::Probe(), new() of the driver   3.28µs   4.38µs
-2 dbConnect(drv)                              45.97µs  55.47µs
-3 the check alone, for a class that passed     1.81µs   2.22µs
+1 probebackend::Probe(), new() of the driver   3.35µs   4.69µs
+2 dbConnect(drv)                              40.82µs  60.51µs
+3 the check alone, for a class that passed     1.87µs   2.56µs
 DBI from stampi 
 # A tibble: 3 × 3
   expression                                      min   median
   <bch:expr>                                 <bch:tm> <bch:tm>
-1 probebackend::Probe(), new() of the driver  56.73µs  71.79µs
-2 dbConnect(drv)                              87.42µs 136.17µs
-3 the check alone, for a class that passed     1.92µs   2.73µs
+1 probebackend::Probe(), new() of the driver  56.49µs  68.74µs
+2 dbConnect(drv)                              98.63µs 130.26µs
+3 the check alone, for a class that passed     1.82µs   2.92µs
 DBI from s7stamp 
 # A tibble: 3 × 3
   expression                                      min   median
   <bch:expr>                                 <bch:tm> <bch:tm>
-1 probebackend::Probe(), new() of the driver   5.19µs   7.64µs
-2 dbConnect(drv)                              64.59µs  81.47µs
-3 the check alone, for a class that passed     1.82µs   2.31µs
+1 probebackend::Probe(), new() of the driver    4.9µs   6.98µs
+2 dbConnect(drv)                              53.59µs  73.91µs
+3 the check alone, for a class that passed     1.51µs   2.29µs

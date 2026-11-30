@@ -1,0 +1,5 @@
+S7 from S7m 
+S4 generics cached: 177 
+round 1 : S4_register() of a new class, 20 linked generics with 20 methods each: 28.4 ms per class
+round 2 : S4_register() of a new class, 20 linked generics with 20 methods each: 25.9 ms per class
+round 3 : S4_register() of a new class, 20 linked generics with 20 methods each: 23.7 ms per class

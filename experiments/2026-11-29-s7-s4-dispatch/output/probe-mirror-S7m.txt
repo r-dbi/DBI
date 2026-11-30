@@ -35,7 +35,7 @@ S7 1.0.0.9000 from S7m
   f(<lateS3>), S4_register() of the S3 class after method<-: S7 method for lateS3
   f(<lateS3b>), setOldClass() after method<-: S7 method for list
   method(f, object = <lateS3b>): S3<lateS3b>
-  time per S4_register() of a new class, with these generics linked: 12.0 ms
+  time per S4_register() of a new class, with these generics linked: 15.2 ms
 
 ## A method registered with setMethod() for the same signature
   f(new('OtherChild')) after setMethod() and method<-: S4 method for Other

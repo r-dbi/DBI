@@ -2,6 +2,8 @@ DBI 1.3.0.9018 from s7mr
 
 # RSQLite 3.54.1 
 Built: R 4.5.0; x86_64-pc-linux-gnu; 2026-11-29 04:13:49 UTC; unix 
+Repository: RSPM
+Packaged: 2026-11-28 00:04:45 UTC; runner
 Depends: R (>= 3.1.0)
 Imports: bit64, blob (>= 1.2.0), DBI (>= 1.2.0), memoise, methods, rlang
 LinkingTo: cpp11 (>= 0.4.0)
@@ -63,6 +65,8 @@ DBIConnection now:
 
 # duckdb 2.0.1 
 Built: R 4.5.0; x86_64-pc-linux-gnu; 2026-11-24 05:24:55 UTC; unix 
+Repository: RSPM
+Packaged: 2026-11-21 20:06:06 UTC; runner
 Depends: DBI, R (>= 4.2.0)
 Imports: methods, utils
 LinkingTo: 
