@@ -1,0 +1,64 @@
+### probeunion installed against main, loaded with main
+DBI from main ; probeunion installed against pu-main 
+  frozen at installation (.__C__ and .__T__): none
+  superclasses of DBIConnection in DBI's namespace: DBIObject
+  superclasses of DBIConnection in the class cache: DBIObject            ProbeDBIConnOrResult
+  slots of ProbeUConnection: flag
+  prototype: new_conn()@flag: TRUE
+  validity: validObject(new('ProbeUConnection', flag = c(TRUE, FALSE))): error: invalid class “ProbeUConnection” object: flag must have length 1
+  probe_kind(<ProbeUConnection>): method for ProbeUConnOrNULL
+  probe_kind(NULL): method for ProbeUConnOrNULL
+  probe_kind(<probe_s3>): method for probe_s3
+  dbIsValid(<probe_s3>), whose method returns TRUE: TRUE
+  probe_kind(<SQLiteConnection>): error: unable to find an inherited method for function ‘probe_kind’ for signature ‘x = "SQLiteConnection"’
+  is(<SQLiteConnection>, 'ProbeDBIConnOrResult'): TRUE
+  probe_kind(<SQLiteResult>): error: unable to find an inherited method for function ‘probe_kind’ for signature ‘x = "SQLiteResult"’
+
+### probeuniontop installed against main, loaded with main
+DBI from main ; probeuniontop installed against put-main 
+  frozen at installation (.__C__ and .__T__): .__C__probe_s3                 .__C__ProbeDBIConnOrResult     .__C__ProbeUConnection         .__C__ProbeUConnOrNULL         .__T__dbIsValid:DBI            .__T__probe_kind:probeuniontop
+  superclasses of DBIConnection in DBI's namespace: DBIObject
+  superclasses of DBIConnection in the class cache: DBIObject            ProbeDBIConnOrResult
+  slots of ProbeUConnection: flag
+  prototype: new_conn()@flag: TRUE
+  validity: validObject(new('ProbeUConnection', flag = c(TRUE, FALSE))): error: invalid class “ProbeUConnection” object: flag must have length 1
+  probe_kind(<ProbeUConnection>): method for ProbeUConnOrNULL
+  probe_kind(NULL): method for ProbeUConnOrNULL
+  probe_kind(<probe_s3>): method for probe_s3
+  dbIsValid(<probe_s3>), whose method returns TRUE: TRUE
+  probe_kind(<SQLiteConnection>): error: unable to find an inherited method for function ‘probe_kind’ for signature ‘x = "SQLiteConnection"’
+  is(<SQLiteConnection>, 'ProbeDBIConnOrResult'): TRUE
+  probe_kind(<SQLiteResult>): error: unable to find an inherited method for function ‘probe_kind’ for signature ‘x = "SQLiteResult"’
+
+### probeunion installed against main, loaded with s7m
+DBI from s7m ; probeunion installed against pu-main 
+  frozen at installation (.__C__ and .__T__): none
+  superclasses of DBIConnection in DBI's namespace: DBIObject
+  superclasses of DBIConnection in the class cache: DBIObject            ProbeDBIConnOrResult
+  slots of ProbeUConnection: _S7_class   _S7_version .dbi        flag       
+  prototype: new_conn()@flag: TRUE
+  validity: validObject(new('ProbeUConnection', flag = c(TRUE, FALSE))): error: invalid class “ProbeUConnection” object: flag must have length 1
+  probe_kind(<ProbeUConnection>): method for ProbeUConnOrNULL
+  probe_kind(NULL): method for ProbeUConnOrNULL
+  probe_kind(<probe_s3>): method for probe_s3
+  dbIsValid(<probe_s3>), whose method returns TRUE: TRUE
+  probe_kind(<SQLiteConnection>): error: unable to find an inherited method for function ‘probe_kind’ for signature ‘x = "SQLiteConnection"’
+  is(<SQLiteConnection>, 'ProbeDBIConnOrResult'): TRUE
+  probe_kind(<SQLiteResult>): error: unable to find an inherited method for function ‘probe_kind’ for signature ‘x = "SQLiteResult"’
+
+### probeuniontop installed against main, loaded with s7m
+DBI from s7m ; probeuniontop installed against put-main 
+  frozen at installation (.__C__ and .__T__): .__C__probe_s3                 .__C__ProbeDBIConnOrResult     .__C__ProbeUConnection         .__C__ProbeUConnOrNULL         .__T__dbIsValid:DBI            .__T__probe_kind:probeuniontop
+  superclasses of DBIConnection in DBI's namespace: DBIObject
+  superclasses of DBIConnection in the class cache: DBIObject            ProbeDBIConnOrResult
+  slots of ProbeUConnection: flag
+  prototype: new_conn()@flag: TRUE
+  validity: validObject(new('ProbeUConnection', flag = c(TRUE, FALSE))): error: invalid class “ProbeUConnection” object: flag must have length 1
+  probe_kind(<ProbeUConnection>): method for ProbeUConnOrNULL
+  probe_kind(NULL): method for ProbeUConnOrNULL
+  probe_kind(<probe_s3>): method for probe_s3
+  dbIsValid(<probe_s3>), whose method returns TRUE: TRUE
+  probe_kind(<SQLiteConnection>): error: unable to find an inherited method for function ‘probe_kind’ for signature ‘x = "SQLiteConnection"’
+  is(<SQLiteConnection>, 'ProbeDBIConnOrResult'): TRUE
+  probe_kind(<SQLiteResult>): error: unable to find an inherited method for function ‘probe_kind’ for signature ‘x = "SQLiteResult"’
+

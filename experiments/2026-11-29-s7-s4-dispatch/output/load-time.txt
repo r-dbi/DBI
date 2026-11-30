@@ -22,6 +22,7 @@ DBI from main
 ## probebackend 
   installed against DBI from probe-main 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): .__C__ProbeConnection    .__C__ProbeDriver        .__C__ProbeResult        .__T__dbClearResult:DBI  .__T__dbConnect:DBI      .__T__dbDisconnect:DBI   .__T__dbFetch:DBI        .__T__dbGetStatement:DBI .__T__dbHasCompleted:DBI .__T__dbIsValid:DBI      .__T__dbSendQuery:DBI   
+  S4 definition of DBIConnection in its namespace after loading: none
   class: ProbeConnection
   attributes of the connection: class state
   is(con, 'DBIConnection'): TRUE
@@ -39,6 +40,7 @@ DBI from main
 ## probeload 
   installed against DBI from pl-main 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  S4 definition of DBIConnection in its namespace after loading: none
   class: ProbeLoadConnection
   attributes of the connection: class state
   is(con, 'DBIConnection'): TRUE
@@ -68,6 +70,7 @@ DBI from main
 ## probeload 
   installed against DBI from pl-s7m 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  S4 definition of DBIConnection in its namespace after loading: none
   class: ProbeLoadConnection
   attributes of the connection: class state
   is(con, 'DBIConnection'): TRUE
@@ -94,6 +97,7 @@ DBI from s7m
 ## probebackend 
   installed against DBI from probe-main 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): .__C__ProbeConnection    .__C__ProbeDriver        .__C__ProbeResult        .__T__dbClearResult:DBI  .__T__dbConnect:DBI      .__T__dbDisconnect:DBI   .__T__dbFetch:DBI        .__T__dbGetStatement:DBI .__T__dbHasCompleted:DBI .__T__dbIsValid:DBI      .__T__dbSendQuery:DBI   
+  S4 definition of DBIConnection in its namespace after loading: none
   class: ProbeConnection
   attributes of the connection: class state
   is(con, 'DBIConnection'): TRUE
@@ -112,6 +116,7 @@ DBI from s7m
 ## probeload 
   installed against DBI from pl-main 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  S4 definition of DBIConnection in its namespace after loading: none
   class: ProbeLoadConnection
   attributes of the connection: _S7_class   _S7_version .dbi        class       state      
   is(con, 'DBIConnection'): TRUE
@@ -130,6 +135,7 @@ DBI from s7m
 ## probes7 
   installed against DBI from probes7-s7m 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): .__C__DBIConnection              .__C__DBIDriver                  .__C__DBIObject                  .__C__DBIResult                  .__C__probes7::ProbeS7Connection .__C__probes7::ProbeS7Driver     .__C__probes7::ProbeS7Result     .__T__dbClearResult:DBI          .__T__dbConnect:DBI              .__T__dbDisconnect:DBI           .__T__dbFetch:DBI                .__T__dbGetQuery:DBI             .__T__dbGetStatement:DBI         .__T__dbHasCompleted:DBI         .__T__dbIsValid:DBI              .__T__dbSendQuery:DBI            .__T__initialize:methods         .__T__slotsFromS3:methods       
+  S4 definition of DBIConnection in its namespace after loading: package DBI, slots _S7_class _S7_version .dbi
   class: probes7::ProbeS7Connection
   attributes of the connection: _S7_class   _S7_version .dbi        class       state      
   is(con, 'DBIConnection'): TRUE
@@ -148,6 +154,7 @@ DBI from s7m
 ## probes7load 
   installed against DBI from pls7-s7m 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  S4 definition of DBIConnection in its namespace after loading: package DBI, slots _S7_class _S7_version .dbi
   class: probes7load::ProbeS7Connection
   attributes of the connection: _S7_class   _S7_version .dbi        class       state      
   is(con, 'DBIConnection'): TRUE
@@ -169,11 +176,13 @@ DBI from stamp
 ## probebackend 
   installed against DBI from probe-main 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): .__C__ProbeConnection    .__C__ProbeDriver        .__C__ProbeResult        .__T__dbClearResult:DBI  .__T__dbConnect:DBI      .__T__dbDisconnect:DBI   .__T__dbFetch:DBI        .__T__dbGetStatement:DBI .__T__dbHasCompleted:DBI .__T__dbIsValid:DBI      .__T__dbSendQuery:DBI   
+  S4 definition of DBIConnection in its namespace after loading: none
   dbConnect(): DBI_stale_backend Package 'probebackend' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.901 
 
 ## probeload 
   installed against DBI from pl-s7m 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  S4 definition of DBIConnection in its namespace after loading: none
   class: ProbeLoadConnection
   attributes of the connection: .dbi_abi class    state   
   is(con, 'DBIConnection'): TRUE
@@ -200,11 +209,13 @@ DBI from s7stamp
 ## probebackend 
   installed against DBI from probe-main 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): .__C__ProbeConnection    .__C__ProbeDriver        .__C__ProbeResult        .__T__dbClearResult:DBI  .__T__dbConnect:DBI      .__T__dbDisconnect:DBI   .__T__dbFetch:DBI        .__T__dbGetStatement:DBI .__T__dbHasCompleted:DBI .__T__dbIsValid:DBI      .__T__dbSendQuery:DBI   
+  S4 definition of DBIConnection in its namespace after loading: none
   dbConnect(): DBI_stale_backend Package 'probebackend' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.901 
 
 ## probeload 
   installed against DBI from pl-main 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  S4 definition of DBIConnection in its namespace after loading: none
   class: ProbeLoadConnection
   attributes of the connection: _S7_class   _S7_version .dbi        .dbi_abi    class       state      
   is(con, 'DBIConnection'): TRUE
@@ -223,11 +234,13 @@ DBI from s7stamp
 ## probes7 
   installed against DBI from probes7-s7m 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): .__C__DBIConnection              .__C__DBIDriver                  .__C__DBIObject                  .__C__DBIResult                  .__C__probes7::ProbeS7Connection .__C__probes7::ProbeS7Driver     .__C__probes7::ProbeS7Result     .__T__dbClearResult:DBI          .__T__dbConnect:DBI              .__T__dbDisconnect:DBI           .__T__dbFetch:DBI                .__T__dbGetQuery:DBI             .__T__dbGetStatement:DBI         .__T__dbHasCompleted:DBI         .__T__dbIsValid:DBI              .__T__dbSendQuery:DBI            .__T__initialize:methods         .__T__slotsFromS3:methods       
+  S4 definition of DBIConnection in its namespace after loading: package DBI, slots _S7_class _S7_version .dbi
   dbConnect(): DBI_stale_backend Package 'probes7' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: it 
 
 ## probes7load 
   installed against DBI from pls7-s7m 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  S4 definition of DBIConnection in its namespace after loading: package probes7load, slots _S7_class _S7_version .dbi .dbi_abi
   class: probes7load::ProbeS7Connection
   attributes of the connection: _S7_class   _S7_version .dbi        .dbi_abi    class       state      
 Found more than one class "DBIConnection" in cache; using the first, from namespace 'DBI'
@@ -260,6 +273,7 @@ DBI from s7stamp
 ## probes7load 
   installed against DBI from pls7-s7m 
   frozen at installation (.__C__ and .__T__ in the lazy-load database): none
+  S4 definition of DBIConnection in its namespace after loading: package DBI, slots _S7_class _S7_version .dbi .dbi_abi
   class: probes7load::ProbeS7Connection
   attributes of the connection: _S7_class   _S7_version .dbi        .dbi_abi    class       state      
   is(con, 'DBIConnection'): TRUE
@@ -294,21 +308,21 @@ DBI from s7m
   dbGetQuery(): 1
 
 ### Load time of each backend in seconds, DBI and S7 loaded already, ten fresh processes each, with DBI s7m
-probebackend: 0.014  0.014  0.014  0.014  0.015  0.015  0.015  0.015  0.015  0.015  
-probeload: 0.022  0.023  0.023  0.024  0.024  0.024  0.024  0.025  0.027  0.032  
-probes7: 0.043  0.044  0.044  0.045  0.045  0.047  0.048  0.05  0.054  0.063  
-probes7load: 0.1  0.101  0.104  0.104  0.107  0.111  0.112  0.112  0.116  0.152  
+probebackend: 0.014  0.014  0.014  0.016  0.016  0.016  0.022  0.023  0.024  0.029  
+probeload: 0.023  0.023  0.023  0.024  0.024  0.025  0.026  0.031  0.036  0.038  
+probes7: 0.043  0.043  0.044  0.045  0.046  0.047  0.048  0.051  0.052  0.07  
+probes7load: 0.097  0.099  0.1  0.1  0.102  0.102  0.103  0.117  0.12  0.128  
 
 ### Dispatch, with DBI s7m
 DBI from s7m 
 # A tibble: 8 × 3
   expression                      min   median
   <bch:expr>                 <bch:tm> <bch:tm>
-1 dbIsValid(), probebackend    7.35µs   9.37µs
-2 dbGetQuery(), probebackend 182.87µs 230.81µs
-3 dbIsValid(), probeload       7.41µs      9µs
-4 dbGetQuery(), probeload    201.97µs 252.17µs
-5 dbIsValid(), probes7         9.56µs   11.2µs
-6 dbGetQuery(), probes7       290.1µs 371.08µs
-7 dbIsValid(), probes7load     9.88µs  11.29µs
-8 dbGetQuery(), probes7load  279.68µs 363.05µs
+1 dbIsValid(), probebackend     7.3µs   9.46µs
+2 dbGetQuery(), probebackend 187.19µs 376.52µs
+3 dbIsValid(), probeload       7.34µs  12.27µs
+4 dbGetQuery(), probeload    201.56µs 265.27µs
+5 dbIsValid(), probes7         9.57µs  11.06µs
+6 dbGetQuery(), probes7      288.17µs 368.15µs
+7 dbIsValid(), probes7load     9.88µs  11.41µs
+8 dbGetQuery(), probes7load  285.14µs 366.78µs

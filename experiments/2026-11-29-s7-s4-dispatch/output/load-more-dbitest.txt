@@ -1,0 +1,162 @@
+### probebackend with DBI main
+NULL
+probebackend installed against DBI from probe-main ; DBI from main 
+  tests: 22 expectations: 246 failed: 26 errors: 3 skipped: 0 
+  Getting started: package_dependencies: 4 expectations, 0 failed
+  Getting started: package_name: 2 expectations, 1 failed
+  Full compliance: compliance: 31 expectations, 12 failed
+  Full compliance: reexport: 2 expectations, 1 failed
+  Full compliance: ellipsis: 28 expectations, 0 failed
+  Driver: constructor: 2 expectations, 2 failed, error
+  Driver: data_type_formals: 2 expectations, 0 failed
+  Driver: data_type_driver: 72 expectations, 0 failed
+  Driver: get_info_driver: 0 expectations, 0 failed, error
+  Driver: connect_formals: 2 expectations, 0 failed
+  Driver: connect_can_connect: 3 expectations, 0 failed
+  Driver: connect_format: 4 expectations, 0 failed
+  Driver: connect_bigint_integer: 2 expectations, 0 failed
+  Driver: connect_bigint_numeric: 3 expectations, 2 failed
+  Driver: connect_bigint_character: 3 expectations, 2 failed
+  Driver: connect_bigint_integer64: 5 expectations, 4 failed
+  Connection: disconnect_formals: 2 expectations, 0 failed
+  Connection: can_disconnect: 3 expectations, 0 failed
+  Connection: disconnect_closed_connection: 2 expectations, 1 failed
+  Connection: disconnect_invalid_connection: 2 expectations, 1 failed
+  Connection: data_type_connection: 72 expectations, 0 failed
+  Connection: get_info_connection: 0 expectations, 0 failed, error
+
+### probeload with DBI main
+NULL
+probeload installed against DBI from pl-main ; DBI from main 
+  tests: 22 expectations: 246 failed: 26 errors: 3 skipped: 0 
+  Getting started: package_dependencies: 4 expectations, 0 failed
+  Getting started: package_name: 2 expectations, 1 failed
+  Full compliance: compliance: 31 expectations, 12 failed
+  Full compliance: reexport: 2 expectations, 1 failed
+  Full compliance: ellipsis: 28 expectations, 0 failed
+  Driver: constructor: 2 expectations, 2 failed, error
+  Driver: data_type_formals: 2 expectations, 0 failed
+  Driver: data_type_driver: 72 expectations, 0 failed
+  Driver: get_info_driver: 0 expectations, 0 failed, error
+  Driver: connect_formals: 2 expectations, 0 failed
+  Driver: connect_can_connect: 3 expectations, 0 failed
+  Driver: connect_format: 4 expectations, 0 failed
+  Driver: connect_bigint_integer: 2 expectations, 0 failed
+  Driver: connect_bigint_numeric: 3 expectations, 2 failed
+  Driver: connect_bigint_character: 3 expectations, 2 failed
+  Driver: connect_bigint_integer64: 5 expectations, 4 failed
+  Connection: disconnect_formals: 2 expectations, 0 failed
+  Connection: can_disconnect: 3 expectations, 0 failed
+  Connection: disconnect_closed_connection: 2 expectations, 1 failed
+  Connection: disconnect_invalid_connection: 2 expectations, 1 failed
+  Connection: data_type_connection: 72 expectations, 0 failed
+  Connection: get_info_connection: 0 expectations, 0 failed, error
+
+### probebackend with DBI s7m
+NULL
+probebackend installed against DBI from probe-main ; DBI from s7m 
+  tests: 22 expectations: 246 failed: 26 errors: 3 skipped: 0 
+  Getting started: package_dependencies: 4 expectations, 0 failed
+  Getting started: package_name: 2 expectations, 1 failed
+  Full compliance: compliance: 31 expectations, 12 failed
+  Full compliance: reexport: 2 expectations, 1 failed
+  Full compliance: ellipsis: 28 expectations, 0 failed
+  Driver: constructor: 2 expectations, 2 failed, error
+  Driver: data_type_formals: 2 expectations, 0 failed
+  Driver: data_type_driver: 72 expectations, 0 failed
+  Driver: get_info_driver: 0 expectations, 0 failed, error
+  Driver: connect_formals: 2 expectations, 0 failed
+  Driver: connect_can_connect: 3 expectations, 0 failed
+  Driver: connect_format: 4 expectations, 0 failed
+  Driver: connect_bigint_integer: 2 expectations, 0 failed
+  Driver: connect_bigint_numeric: 3 expectations, 2 failed
+  Driver: connect_bigint_character: 3 expectations, 2 failed
+  Driver: connect_bigint_integer64: 5 expectations, 4 failed
+  Connection: disconnect_formals: 2 expectations, 0 failed
+  Connection: can_disconnect: 3 expectations, 0 failed
+  Connection: disconnect_closed_connection: 2 expectations, 1 failed
+  Connection: disconnect_invalid_connection: 2 expectations, 1 failed
+  Connection: data_type_connection: 72 expectations, 0 failed
+  Connection: get_info_connection: 0 expectations, 0 failed, error
+
+### probeload with DBI s7m
+NULL
+probeload installed against DBI from pl-main ; DBI from s7m 
+  tests: 22 expectations: 246 failed: 26 errors: 3 skipped: 0 
+  Getting started: package_dependencies: 4 expectations, 0 failed
+  Getting started: package_name: 2 expectations, 1 failed
+  Full compliance: compliance: 31 expectations, 12 failed
+  Full compliance: reexport: 2 expectations, 1 failed
+  Full compliance: ellipsis: 28 expectations, 0 failed
+  Driver: constructor: 2 expectations, 2 failed, error
+  Driver: data_type_formals: 2 expectations, 0 failed
+  Driver: data_type_driver: 72 expectations, 0 failed
+  Driver: get_info_driver: 0 expectations, 0 failed, error
+  Driver: connect_formals: 2 expectations, 0 failed
+  Driver: connect_can_connect: 3 expectations, 0 failed
+  Driver: connect_format: 4 expectations, 0 failed
+  Driver: connect_bigint_integer: 2 expectations, 0 failed
+  Driver: connect_bigint_numeric: 3 expectations, 2 failed
+  Driver: connect_bigint_character: 3 expectations, 2 failed
+  Driver: connect_bigint_integer64: 5 expectations, 4 failed
+  Connection: disconnect_formals: 2 expectations, 0 failed
+  Connection: can_disconnect: 3 expectations, 0 failed
+  Connection: disconnect_closed_connection: 2 expectations, 1 failed
+  Connection: disconnect_invalid_connection: 2 expectations, 1 failed
+  Connection: data_type_connection: 72 expectations, 0 failed
+  Connection: get_info_connection: 0 expectations, 0 failed, error
+
+### probes7 with DBI s7m
+NULL
+probes7 installed against DBI from probes7-s7m ; DBI from s7m 
+  tests: 22 expectations: 175 failed: 12 errors: 9 skipped: 0 
+  Getting started: package_dependencies: 1 expectations, 1 failed, error
+  Getting started: package_name: 0 expectations, 0 failed, error
+  Full compliance: compliance: 1 expectations, 0 failed, error
+  Full compliance: reexport: 0 expectations, 0 failed, error
+  Full compliance: ellipsis: 0 expectations, 0 failed, error
+  Driver: constructor: 0 expectations, 0 failed, error
+  Driver: data_type_formals: 2 expectations, 0 failed
+  Driver: data_type_driver: 72 expectations, 0 failed
+  Driver: get_info_driver: 0 expectations, 0 failed, error
+  Driver: connect_formals: 2 expectations, 0 failed
+  Driver: connect_can_connect: 3 expectations, 1 failed
+  Driver: connect_format: 0 expectations, 0 failed, error
+  Driver: connect_bigint_integer: 2 expectations, 0 failed
+  Driver: connect_bigint_numeric: 3 expectations, 2 failed
+  Driver: connect_bigint_character: 3 expectations, 2 failed
+  Driver: connect_bigint_integer64: 5 expectations, 4 failed
+  Connection: disconnect_formals: 2 expectations, 0 failed
+  Connection: can_disconnect: 3 expectations, 0 failed
+  Connection: disconnect_closed_connection: 2 expectations, 1 failed
+  Connection: disconnect_invalid_connection: 2 expectations, 1 failed
+  Connection: data_type_connection: 72 expectations, 0 failed
+  Connection: get_info_connection: 0 expectations, 0 failed, error
+
+### probes7load with DBI s7m
+NULL
+probes7load installed against DBI from pls7-s7m ; DBI from s7m 
+  tests: 22 expectations: 175 failed: 12 errors: 9 skipped: 0 
+  Getting started: package_dependencies: 1 expectations, 1 failed, error
+  Getting started: package_name: 0 expectations, 0 failed, error
+  Full compliance: compliance: 1 expectations, 0 failed, error
+  Full compliance: reexport: 0 expectations, 0 failed, error
+  Full compliance: ellipsis: 0 expectations, 0 failed, error
+  Driver: constructor: 0 expectations, 0 failed, error
+  Driver: data_type_formals: 2 expectations, 0 failed
+  Driver: data_type_driver: 72 expectations, 0 failed
+  Driver: get_info_driver: 0 expectations, 0 failed, error
+  Driver: connect_formals: 2 expectations, 0 failed
+  Driver: connect_can_connect: 3 expectations, 1 failed
+  Driver: connect_format: 0 expectations, 0 failed, error
+  Driver: connect_bigint_integer: 2 expectations, 0 failed
+  Driver: connect_bigint_numeric: 3 expectations, 2 failed
+  Driver: connect_bigint_character: 3 expectations, 2 failed
+  Driver: connect_bigint_integer64: 5 expectations, 4 failed
+  Connection: disconnect_formals: 2 expectations, 0 failed
+  Connection: can_disconnect: 3 expectations, 0 failed
+  Connection: disconnect_closed_connection: 2 expectations, 1 failed
+  Connection: disconnect_invalid_connection: 2 expectations, 1 failed
+  Connection: data_type_connection: 72 expectations, 0 failed
+  Connection: get_info_connection: 0 expectations, 0 failed, error
+
