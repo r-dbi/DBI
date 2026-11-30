@@ -32,6 +32,10 @@ that are implemented in various backend packages.
 
 - [`duckdb::dbListFields("duckdb_connection", "character")`](https://r.duckdb.org/reference/duckdb_connection-class.html)
 
+- [`duckdb::dbListFields("duckdb_connection", "Id")`](https://r.duckdb.org/reference/duckdb_connection-class.html)
+
+- [`lazysf::dbListFields("GDALVectorConnection", "character")`](https://hypertidy.github.io/lazysf/reference/GDALVectorConnection-class.html)
+
 - [`odbc::dbListFields("OdbcConnection", "character")`](https://odbc.r-dbi.org/reference/OdbcConnection.html)
 
 - [`odbc::dbListFields("OdbcConnection", "Id")`](https://odbc.r-dbi.org/reference/OdbcConnection.html)
@@ -44,9 +48,9 @@ that are implemented in various backend packages.
 
 - [`RJDBC::dbListFields("JDBCConnection", "ANY")`](https://rdrr.io/pkg/RJDBC/man/JDBCConnection-methods.html)
 
-- [`RMySQL::dbListFields("MySQLConnection", "character")`](https://r-dbi.r-universe.dev/RMySQL/reference/dbReadTable.html)
+- [`RMySQL::dbListFields("MySQLConnection", "character")`](https://rdrr.io/pkg/RMySQL/man/dbReadTable.html)
 
-- [`RMySQL::dbListFields("MySQLResult", "missing")`](https://r-dbi.r-universe.dev/RMySQL/reference/query.html)
+- [`RMySQL::dbListFields("MySQLResult", "missing")`](https://rdrr.io/pkg/RMySQL/man/query.html)
 
 - [`RPostgres::dbListFields("PqConnection", "character")`](https://rpostgres.r-dbi.org/reference/postgres-tables.html)
 
@@ -55,16 +59,6 @@ that are implemented in various backend packages.
 - [`RPostgreSQL::dbListFields("PostgreSQLConnection", "character")`](https://rdrr.io/pkg/RPostgreSQL/man/dbListTables-methods.html)
 
 - [`RPostgreSQL::dbListFields("PostgreSQLResult", "missing")`](https://rdrr.io/pkg/RPostgreSQL/man/dbListTables-methods.html)
-
-- [`RPresto::dbListFields("PrestoConnection", "character")`](https://rdrr.io/pkg/RPresto/man/PrestoConnection-class.html)
-
-- [`RPresto::dbListFields("PrestoConnection", "dbplyr_schema")`](https://rdrr.io/pkg/RPresto/man/PrestoConnection-class.html)
-
-- [`RPresto::dbListFields("PrestoConnection", "Id")`](https://rdrr.io/pkg/RPresto/man/PrestoConnection-class.html)
-
-- [`RPresto::dbListFields("PrestoConnection", "SQL")`](https://rdrr.io/pkg/RPresto/man/PrestoConnection-class.html)
-
-- [`RPresto::dbListFields("PrestoResult", "missing")`](https://rdrr.io/pkg/RPresto/man/PrestoResult-class.html)
 
 - [`sergeant::dbListFields("DrillConnection", "character")`](https://rdrr.io/pkg/sergeant/man/DrillConnection-class.html)
 
@@ -128,10 +122,10 @@ The `name` argument can be
 - a string
 
 - the return value of
-  [`DBI::dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md)
+  [`dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md)
 
 - a value from the `table` column from the return value of
-  [`DBI::dbListObjects()`](https://dbi.r-dbi.org/reference/dbListObjects.md)
+  [`dbListObjects()`](https://dbi.r-dbi.org/reference/dbListObjects.md)
   where `is_prefix` is `FALSE`
 
 A column named `row_names` is treated like any other column.

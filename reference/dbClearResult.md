@@ -23,9 +23,11 @@ that are implemented in various backend packages.
 
 - [`dittodb::dbClearResult("DBIMockResult")`](https://dittodb.jonkeane.com/reference/mock-db-methods.html)
 
+- [`duckdb::dbClearResult("duckdb_result_arrow")`](https://r.duckdb.org/reference/duckdb_result_arrow-class.html)
+
 - [`duckdb::dbClearResult("duckdb_result")`](https://r.duckdb.org/reference/duckdb_result-class.html)
 
-- [`lazysf::dbClearResult("SFSQLResult")`](https://hypertidy.github.io/lazysf/reference/SFSQLResult-class.html)
+- [`lazysf::dbClearResult("GDALVectorResult")`](https://hypertidy.github.io/lazysf/reference/GDALVectorResult-class.html)
 
 - [`odbc::dbClearResult("OdbcResult")`](https://odbc.r-dbi.org/reference/OdbcResult.html)
 
@@ -35,13 +37,11 @@ that are implemented in various backend packages.
 
 - [`RMariaDB::dbClearResult("MariaDBResult")`](https://rmariadb.r-dbi.org/reference/query.html)
 
-- [`RMySQL::dbClearResult("MySQLResult")`](https://r-dbi.r-universe.dev/RMySQL/reference/query.html)
+- [`RMySQL::dbClearResult("MySQLResult")`](https://rdrr.io/pkg/RMySQL/man/query.html)
 
 - [`RPostgres::dbClearResult("PqResult")`](https://rpostgres.r-dbi.org/reference/postgres-query.html)
 
 - [`RPostgreSQL::dbClearResult("PostgreSQLResult")`](https://rdrr.io/pkg/RPostgreSQL/man/dbSendQuery-methods.html)
-
-- [`RPresto::dbClearResult("PrestoResult")`](https://rdrr.io/pkg/RPresto/man/PrestoResult-class.html)
 
 - [`RSQLite::dbClearResult("SQLiteResult")`](https://rsqlite.r-dbi.org/reference/SQLiteResult-class.html)
 
@@ -179,9 +179,8 @@ and
 `dbClearResult()` frees all resources associated with retrieving the
 result of a query or update operation. The DBI backend can expect a call
 to `dbClearResult()` for each
-[`DBI::dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md)
-or
-[`DBI::dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md)
+[`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md) or
+[`dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md)
 call.
 
 ## See also
@@ -204,6 +203,7 @@ Other DBIResult generics:
 Other DBIResultArrow generics:
 [`DBIResultArrow-class`](https://dbi.r-dbi.org/reference/DBIResultArrow-class.md),
 [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md),
 [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md),
 [`dbHasCompleted()`](https://dbi.r-dbi.org/reference/dbHasCompleted.md),
@@ -211,6 +211,7 @@ Other DBIResultArrow generics:
 
 Other data retrieval generics:
 [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md),
 [`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md),
 [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md),

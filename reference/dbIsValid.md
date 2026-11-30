@@ -31,9 +31,13 @@ that are implemented in various backend packages.
 
 - [`duckdb::dbIsValid("duckdb_driver")`](https://r.duckdb.org/reference/duckdb_driver-class.html)
 
+- [`duckdb::dbIsValid("duckdb_result_arrow")`](https://r.duckdb.org/reference/duckdb_result_arrow-class.html)
+
 - [`duckdb::dbIsValid("duckdb_result")`](https://r.duckdb.org/reference/duckdb_result-class.html)
 
-- [`lazysf::dbIsValid("SFSQLDriver")`](https://hypertidy.github.io/lazysf/reference/SFSQLDriver-class.html)
+- [`lazysf::dbIsValid("GDALVectorConnection")`](https://hypertidy.github.io/lazysf/reference/GDALVectorConnection-class.html)
+
+- [`lazysf::dbIsValid("GDALVectorDriver")`](https://hypertidy.github.io/lazysf/reference/GDALVectorDriver-class.html)
 
 - [`odbc::dbIsValid("OdbcConnection")`](https://odbc.r-dbi.org/reference/OdbcConnection.html)
 
@@ -57,19 +61,17 @@ that are implemented in various backend packages.
 
 - [`RMariaDB::dbIsValid("MariaDBResult")`](https://rmariadb.r-dbi.org/reference/MariaDBResult-class.html)
 
-- [`RMySQL::dbIsValid("MySQLConnection")`](https://r-dbi.r-universe.dev/RMySQL/reference/isIdCurrent.html)
+- [`RMySQL::dbIsValid("MySQLConnection")`](https://rdrr.io/pkg/RMySQL/man/isIdCurrent.html)
 
-- [`RMySQL::dbIsValid("MySQLDriver")`](https://r-dbi.r-universe.dev/RMySQL/reference/isIdCurrent.html)
+- [`RMySQL::dbIsValid("MySQLDriver")`](https://rdrr.io/pkg/RMySQL/man/isIdCurrent.html)
 
-- [`RMySQL::dbIsValid("MySQLResult")`](https://r-dbi.r-universe.dev/RMySQL/reference/isIdCurrent.html)
+- [`RMySQL::dbIsValid("MySQLResult")`](https://rdrr.io/pkg/RMySQL/man/isIdCurrent.html)
 
 - [`RPostgres::dbIsValid("PqConnection")`](https://rpostgres.r-dbi.org/reference/PqConnection-class.html)
 
 - [`RPostgres::dbIsValid("PqDriver")`](https://rpostgres.r-dbi.org/reference/PqResult-class.html)
 
 - [`RPostgres::dbIsValid("PqResult")`](https://rpostgres.r-dbi.org/reference/PqResult-class.html)
-
-- [`RPresto::dbIsValid("PrestoResult")`](https://rdrr.io/pkg/RPresto/man/PrestoResult-class.html)
 
 - [`RSQLite::dbIsValid("SQLiteConnection")`](https://rsqlite.r-dbi.org/reference/SQLiteConnection-class.html)
 
@@ -107,24 +109,23 @@ dbIsValid(dbObj, ...)
 
 `dbIsValid()` returns a logical scalar, `TRUE` if the object specified
 by `dbObj` is valid, `FALSE` otherwise. A
-[DBI::DBIConnection](https://dbi.r-dbi.org/reference/DBIConnection-class.md)
+[DBIConnection](https://dbi.r-dbi.org/reference/DBIConnection-class.md)
 object is initially valid, and becomes invalid after disconnecting with
-[`DBI::dbDisconnect()`](https://dbi.r-dbi.org/reference/dbDisconnect.md).
-For an invalid connection object (e.g., for some drivers if the object
-is saved to a file and then restored), the method also returns `FALSE`.
-A [DBI::DBIResult](https://dbi.r-dbi.org/reference/DBIResult-class.md)
-object is valid after a call to
-[`DBI::dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md),
-and stays valid even after all rows have been fetched; only clearing it
-with
-[`DBI::dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
+[`dbDisconnect()`](https://dbi.r-dbi.org/reference/dbDisconnect.md). For
+an invalid connection object (e.g., for some drivers if the object is
+saved to a file and then restored), the method also returns `FALSE`. A
+[DBIResult](https://dbi.r-dbi.org/reference/DBIResult-class.md) object
+is valid after a call to
+[`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md), and
+stays valid even after all rows have been fetched; only clearing it with
+[`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
 invalidates it. A
-[DBI::DBIResult](https://dbi.r-dbi.org/reference/DBIResult-class.md)
-object is also valid after a call to
-[`DBI::dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md),
+[DBIResult](https://dbi.r-dbi.org/reference/DBIResult-class.md) object
+is also valid after a call to
+[`dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md),
 and stays valid after querying the number of rows affected; only
 clearing it with
-[`DBI::dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
+[`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
 invalidates it. If the connection to the database system is dropped
 (e.g., due to connectivity problems, server failure, etc.),
 `dbIsValid()` should return `FALSE`. This is not tested automatically.
@@ -189,6 +190,7 @@ Other DBIResult generics:
 Other DBIResultArrow generics:
 [`DBIResultArrow-class`](https://dbi.r-dbi.org/reference/DBIResultArrow-class.md),
 [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md),
 [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md),

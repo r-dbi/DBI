@@ -40,13 +40,11 @@ that are implemented in various backend packages.
 
 - [`RMariaDB::dbRemoveTable("MariaDBConnection", "character")`](https://rmariadb.r-dbi.org/reference/mariadb-tables.html)
 
-- [`RMySQL::dbRemoveTable("MySQLConnection", "character")`](https://r-dbi.r-universe.dev/RMySQL/reference/dbReadTable.html)
+- [`RMySQL::dbRemoveTable("MySQLConnection", "character")`](https://rdrr.io/pkg/RMySQL/man/dbReadTable.html)
 
 - [`RPostgres::dbRemoveTable("PqConnection", "character")`](https://rpostgres.r-dbi.org/reference/postgres-tables.html)
 
 - [`RPostgreSQL::dbRemoveTable("PostgreSQLConnection", "character")`](https://rdrr.io/pkg/RPostgreSQL/man/dbReadTable-methods.html)
-
-- [`RPresto::dbRemoveTable("PrestoConnection", "ANY")`](https://rdrr.io/pkg/RPresto/man/PrestoConnection-class.html)
 
 - [`RSQLite::dbRemoveTable("SQLiteConnection", "character")`](https://rsqlite.r-dbi.org/reference/SQLiteConnection-class.html)
 
@@ -99,7 +97,7 @@ view with this function may result in an error.
 
 An error is raised when calling this method for a closed or invalid
 connection. An error is also raised if `name` cannot be processed with
-[`DBI::dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md)
+[`dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md)
 or if this results in a non-scalar.
 
 ## Additional arguments
@@ -125,9 +123,8 @@ if the table does not exist.
 
 A table removed by `dbRemoveTable()` doesn't appear in the list of
 tables returned by
-[`DBI::dbListTables()`](https://dbi.r-dbi.org/reference/dbListTables.md),
-and
-[`DBI::dbExistsTable()`](https://dbi.r-dbi.org/reference/dbExistsTable.md)
+[`dbListTables()`](https://dbi.r-dbi.org/reference/dbListTables.md), and
+[`dbExistsTable()`](https://dbi.r-dbi.org/reference/dbExistsTable.md)
 returns `FALSE`. The removal propagates immediately to other connections
 to the same database. This function can also be used to remove a
 temporary table.
@@ -139,7 +136,7 @@ allow non-syntactic names for their objects:
   quoting, perhaps by calling `dbQuoteIdentifier(conn, x = name)`
 
 - If the result of a call to
-  [`DBI::dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md):
+  [`dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md):
   no more quoting is done
 
 ## See also

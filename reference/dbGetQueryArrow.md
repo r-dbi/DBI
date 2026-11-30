@@ -77,11 +77,7 @@ performance optimization.
 
 An error is raised when issuing a query over a closed or invalid
 connection, if the syntax of the query is invalid, or if the query is
-not a non-`NA` string. The object returned by `dbGetQueryArrow()` can
-also be passed to
-[`nanoarrow::as_nanoarrow_array_stream()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_array_stream.html)
-to create a nanoarrow array stream object that can be used to read the
-result set in batches. The chunk size is implementation-specific.
+not a non-`NA` string.
 
 ## Additional arguments
 
@@ -97,8 +93,21 @@ They must be provided as named arguments. See the "Specification" and
 "Value" sections for details on their usage.
 
 The `param` argument allows passing query parameters, see
-[`DBI::dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md) for
-details.
+[`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md) for details.
+
+## Specification
+
+The object returned by `dbGetQueryArrow()` can also be passed to
+[`nanoarrow::as_nanoarrow_array_stream()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_array_stream.html)
+to create a nanoarrow array stream object that can be used to read the
+result set in batches. The chunk size is implementation-specific. The
+schema of the result is available before any batch is consumed:
+[`nanoarrow::infer_nanoarrow_schema()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_schema.html)
+applied to the object returned by `dbGetQueryArrow()` gives a struct
+schema with one child per column, named like the columns. Inspecting the
+schema does not consume the stream. The schema is complete even if the
+result has zero rows: it has as many children as the result has columns,
+named like the columns.
 
 ## Specification for the `immediate` argument
 
@@ -136,7 +145,7 @@ Examples for possible behaviors:
     2.  A query with parameters is passed:
 
         1.  `params` not given: waiting for parameters via
-            [`DBI::dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md)
+            [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md)
 
         2.  `params` given: query is executed
 
@@ -178,6 +187,7 @@ Other DBIConnection generics:
 
 Other data retrieval generics:
 [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md),
 [`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md),

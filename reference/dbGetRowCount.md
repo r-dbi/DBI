@@ -20,19 +20,19 @@ that are implemented in various backend packages.
 
 - [`DatabaseConnector::dbGetRowCount("DatabaseConnectorJdbcResult")`](https://ohdsi.github.io/DatabaseConnector/reference/dbGetRowCount-DatabaseConnectorJdbcResult-method.html)
 
+- [`duckdb::dbGetRowCount("duckdb_result_arrow")`](https://r.duckdb.org/reference/duckdb_result_arrow-class.html)
+
 - [`duckdb::dbGetRowCount("duckdb_result")`](https://r.duckdb.org/reference/duckdb_result-class.html)
 
 - [`odbc::dbGetRowCount("OdbcResult")`](https://odbc.r-dbi.org/reference/OdbcResult.html)
 
 - [`RMariaDB::dbGetRowCount("MariaDBResult")`](https://rmariadb.r-dbi.org/reference/result-meta.html)
 
-- [`RMySQL::dbGetRowCount("MySQLResult")`](https://r-dbi.r-universe.dev/RMySQL/reference/result-meta.html)
+- [`RMySQL::dbGetRowCount("MySQLResult")`](https://rdrr.io/pkg/RMySQL/man/result-meta.html)
 
 - [`RPostgres::dbGetRowCount("PqResult")`](https://rpostgres.r-dbi.org/reference/PqResult-class.html)
 
 - [`RPostgreSQL::dbGetRowCount("PostgreSQLResult")`](https://rdrr.io/pkg/RPostgreSQL/man/dbGetInfo-methods.html)
-
-- [`RPresto::dbGetRowCount("PrestoResult")`](https://rdrr.io/pkg/RPresto/man/PrestoResult-class.html)
 
 - [`RSQLite::dbGetRowCount("SQLiteResult")`](https://rsqlite.r-dbi.org/reference/SQLiteResult-class.html)
 
@@ -59,22 +59,22 @@ dbGetRowCount(res, ...)
 
 `dbGetRowCount()` returns a scalar number (integer or numeric), the
 number of rows fetched so far. After calling
-[`DBI::dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md),
-the row count is initially zero. After a call to
-[`DBI::dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md) without
-limit, the row count matches the total number of rows returned. Fetching
-a limited number of rows increases the number of rows by the number of
+[`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md), the
+row count is initially zero. After a call to
+[`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md) without limit,
+the row count matches the total number of rows returned. Fetching a
+limited number of rows increases the number of rows by the number of
 rows returned, even if fetching past the end of the result set. For
 queries with an empty result set, zero is returned even after fetching.
 For data manipulation statements issued with
-[`DBI::dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md),
+[`dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md),
 zero is returned before and after calling
 [`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md).
 
 ## Failure modes
 
 Attempting to get the row count for a result set cleared with
-[`DBI::dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
+[`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
 gives an error.
 
 ## See also

@@ -152,6 +152,9 @@ Returning and sending data in the Arrow format.
 - [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md)
   **\[experimental\]** : Fetch the next batch of records from a
   previously executed query as an Arrow object
+- [`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md)
+  **\[experimental\]** : Release a chunk fetched with
+  dbFetchArrowChunk()
 
 ## Classes
 

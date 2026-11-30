@@ -31,6 +31,7 @@
 <url><loc>https://dbi.r-dbi.org/reference/dbBind.html</loc></url>
 <url><loc>https://dbi.r-dbi.org/reference/dbCallProc.html</loc></url>
 <url><loc>https://dbi.r-dbi.org/reference/dbCanConnect.html</loc></url>
+<url><loc>https://dbi.r-dbi.org/reference/dbClearArrowChunk.html</loc></url>
 <url><loc>https://dbi.r-dbi.org/reference/dbClearResult.html</loc></url>
 <url><loc>https://dbi.r-dbi.org/reference/dbColumnInfo.html</loc></url>
 <url><loc>https://dbi.r-dbi.org/reference/dbConnect.html</loc></url>

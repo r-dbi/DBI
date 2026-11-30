@@ -20,6 +20,8 @@ that are implemented in various backend packages.
 
 - [`DatabaseConnector::dbGetStatement("DatabaseConnectorJdbcResult")`](https://ohdsi.github.io/DatabaseConnector/reference/dbGetStatement-DatabaseConnectorJdbcResult-method.html)
 
+- [`duckdb::dbGetStatement("duckdb_result_arrow")`](https://r.duckdb.org/reference/duckdb_result_arrow-class.html)
+
 - [`duckdb::dbGetStatement("duckdb_result")`](https://r.duckdb.org/reference/duckdb_result-class.html)
 
 - [`odbc::dbGetStatement("OdbcResult")`](https://odbc.r-dbi.org/reference/OdbcResult.html)
@@ -28,13 +30,11 @@ that are implemented in various backend packages.
 
 - [`RMariaDB::dbGetStatement("MariaDBResult")`](https://rmariadb.r-dbi.org/reference/query.html)
 
-- [`RMySQL::dbGetStatement("MySQLResult")`](https://r-dbi.r-universe.dev/RMySQL/reference/query.html)
+- [`RMySQL::dbGetStatement("MySQLResult")`](https://rdrr.io/pkg/RMySQL/man/query.html)
 
 - [`RPostgres::dbGetStatement("PqResult")`](https://rpostgres.r-dbi.org/reference/PqResult-class.html)
 
 - [`RPostgreSQL::dbGetStatement("PostgreSQLResult")`](https://rdrr.io/pkg/RPostgreSQL/man/dbGetInfo-methods.html)
-
-- [`RPresto::dbGetStatement("PrestoResult")`](https://rdrr.io/pkg/RPresto/man/PrestoResult-class.html)
 
 - [`RSQLite::dbGetStatement("SQLiteResult")`](https://rsqlite.r-dbi.org/reference/SQLiteResult-class.html)
 
@@ -62,14 +62,13 @@ dbGetStatement(res, ...)
 ## Value
 
 `dbGetStatement()` returns a string, the query used in either
-[`DBI::dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md)
-or
-[`DBI::dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md).
+[`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md) or
+[`dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md).
 
 ## Failure modes
 
 Attempting to query the statement for a result set cleared with
-[`DBI::dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
+[`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
 gives an error.
 
 ## See also

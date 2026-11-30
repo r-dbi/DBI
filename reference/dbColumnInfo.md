@@ -25,6 +25,8 @@ that are implemented in various backend packages.
 
 - [`dittodb::dbColumnInfo("DBIMockResult")`](https://dittodb.jonkeane.com/reference/mock-db-methods.html)
 
+- [`duckdb::dbColumnInfo("duckdb_result_arrow")`](https://r.duckdb.org/reference/duckdb_result_arrow-class.html)
+
 - [`duckdb::dbColumnInfo("duckdb_result")`](https://r.duckdb.org/reference/duckdb_result-class.html)
 
 - [`odbc::dbColumnInfo("OdbcResult")`](https://odbc.r-dbi.org/reference/OdbcResult.html)
@@ -35,15 +37,13 @@ that are implemented in various backend packages.
 
 - [`RMariaDB::dbColumnInfo("MariaDBResult")`](https://rmariadb.r-dbi.org/reference/result-meta.html)
 
-- [`RMySQL::dbColumnInfo("MySQLConnection")`](https://r-dbi.r-universe.dev/RMySQL/reference/dbColumnInfo-MySQLConnection-method.html)
+- [`RMySQL::dbColumnInfo("MySQLConnection")`](https://rdrr.io/pkg/RMySQL/man/dbColumnInfo-MySQLConnection-method.html)
 
-- [`RMySQL::dbColumnInfo("MySQLResult")`](https://r-dbi.r-universe.dev/RMySQL/reference/result-meta.html)
+- [`RMySQL::dbColumnInfo("MySQLResult")`](https://rdrr.io/pkg/RMySQL/man/result-meta.html)
 
 - [`RPostgres::dbColumnInfo("PqResult")`](https://rpostgres.r-dbi.org/reference/PqResult-class.html)
 
 - [`RPostgreSQL::dbColumnInfo("PostgreSQLResult")`](https://rdrr.io/pkg/RPostgreSQL/man/dbGetInfo-methods.html)
-
-- [`RPresto::dbColumnInfo("PrestoResult")`](https://rdrr.io/pkg/RPresto/man/PrestoResult-class.html)
 
 - [`RSQLite::dbColumnInfo("SQLiteResult")`](https://rsqlite.r-dbi.org/reference/SQLiteResult-class.html)
 
@@ -72,10 +72,10 @@ dbColumnInfo(res, ...)
 and `"type"` (in that order) (and optional columns that start with a
 dot). The `"name"` and `"type"` columns contain the names and types of
 the R columns of the data frame that is returned from
-[`DBI::dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md). The
-`"type"` column is of type `character` and only for information. Do not
-compute on the `"type"` column, instead use `dbFetch(res, n = 0)` to
-create a zero-row data frame initialized with the correct data types.
+[`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md). The `"type"`
+column is of type `character` and only for information. Do not compute
+on the `"type"` column, instead use `dbFetch(res, n = 0)` to create a
+zero-row data frame initialized with the correct data types.
 
 ## The data retrieval flow
 

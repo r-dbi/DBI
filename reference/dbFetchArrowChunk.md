@@ -15,6 +15,8 @@ that are implemented in various backend packages.
 
 - [`adbi::dbFetchArrowChunk("AdbiResultArrow")`](https://adbi.r-dbi.org/reference/AdbiResultArrow-class.html)
 
+- [`duckdb::dbFetchArrowChunk("duckdb_result_arrow")`](https://r.duckdb.org/reference/duckdb_result_arrow-class.html)
+
 ## Usage
 
 ``` r
@@ -69,7 +71,9 @@ also `vignette("dbi-advanced")` for a walkthrough.
 
 3.  Use
     [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md)
-    to get a data stream.
+    to get a data stream, or `dbFetchArrowChunk()` to get the next
+    chunk. Optionally, release a chunk early with
+    [`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md).
 
 4.  Repeat the last two steps as necessary.
 
@@ -93,17 +97,28 @@ chunk. The size of the chunk is implementation-specific. The object
 returned by `dbFetchArrowChunk()` can also be passed to
 [`nanoarrow::as_nanoarrow_array()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_array.html)
 to create a nanoarrow array object. The chunk size is
-implementation-specific.
+implementation-specific. Each chunk carries the schema of the result:
+[`nanoarrow::infer_nanoarrow_schema()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_schema.html)
+applied to the object returned by `dbFetchArrowChunk()` gives a struct
+schema with one child per column, named like the columns. The names and
+formats of the children are the same for all chunks of a result,
+including the zero-length chunk returned after
+[`dbHasCompleted()`](https://dbi.r-dbi.org/reference/dbHasCompleted.md)
+has returned `TRUE`.
 
 ## See also
 
 Close the result set with
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md) as
-soon as you finish retrieving the records you want.
+soon as you finish retrieving the records you want. Release a chunk
+early with
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md)
+when memory is tight.
 
 Other DBIResultArrow generics:
 [`DBIResultArrow-class`](https://dbi.r-dbi.org/reference/DBIResultArrow-class.md),
 [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md),
 [`dbHasCompleted()`](https://dbi.r-dbi.org/reference/dbHasCompleted.md),
@@ -111,6 +126,7 @@ Other DBIResultArrow generics:
 
 Other data retrieval generics:
 [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md),
 [`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md),

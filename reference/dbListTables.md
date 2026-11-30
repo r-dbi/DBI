@@ -22,7 +22,7 @@ that are implemented in various backend packages.
 
 - [`duckdb::dbListTables("duckdb_connection")`](https://r.duckdb.org/reference/duckdb_connection-class.html)
 
-- [`lazysf::dbListTables("SFSQLConnection")`](https://hypertidy.github.io/lazysf/reference/SFSQLConnection-class.html)
+- [`lazysf::dbListTables("GDALVectorConnection")`](https://hypertidy.github.io/lazysf/reference/GDALVectorConnection-class.html)
 
 - [`odbc::dbListTables("Microsoft SQL Server")`](https://odbc.r-dbi.org/reference/SQLServer.html)
 
@@ -36,13 +36,11 @@ that are implemented in various backend packages.
 
 - [`RMariaDB::dbListTables("MariaDBConnection")`](https://rmariadb.r-dbi.org/reference/mariadb-tables.html)
 
-- [`RMySQL::dbListTables("MySQLConnection")`](https://r-dbi.r-universe.dev/RMySQL/reference/dbReadTable.html)
+- [`RMySQL::dbListTables("MySQLConnection")`](https://rdrr.io/pkg/RMySQL/man/dbReadTable.html)
 
 - [`RPostgres::dbListTables("PqConnection")`](https://rpostgres.r-dbi.org/reference/postgres-tables.html)
 
 - [`RPostgreSQL::dbListTables("PostgreSQLConnection")`](https://rdrr.io/pkg/RPostgreSQL/man/dbListTables-methods.html)
-
-- [`RPresto::dbListTables("PrestoConnection")`](https://rdrr.io/pkg/RPresto/man/PrestoConnection-class.html)
 
 - [`RSQLite::dbListTables("SQLiteConnection")`](https://rsqlite.r-dbi.org/reference/SQLiteConnection-class.html)
 
@@ -71,9 +69,9 @@ dbListTables(conn, ...)
 
 `dbListTables()` returns a character vector that enumerates all tables
 and views in the database. Tables added with
-[`DBI::dbWriteTable()`](https://dbi.r-dbi.org/reference/dbWriteTable.md)
-are part of the list. As soon a table is removed from the database, it
-is also removed from the list of database tables.
+[`dbWriteTable()`](https://dbi.r-dbi.org/reference/dbWriteTable.md) are
+part of the list. As soon a table is removed from the database, it is
+also removed from the list of database tables.
 
 The same applies to temporary tables if supported by the database.
 

@@ -23,7 +23,7 @@ that are implemented in various backend packages.
 
 - `duckdb::dbFetch("duckdb_result", "ANY")`
 
-- `lazysf::dbFetch("SFSQLResult", "ANY")`
+- `lazysf::dbFetch("GDALVectorResult", "ANY")`
 
 - `odbc::dbFetch("OdbcResult", "ANY")`
 
@@ -31,15 +31,11 @@ that are implemented in various backend packages.
 
 - `RMariaDB::dbFetch("MariaDBResult", "ANY")`
 
-- [`RMySQL::dbFetch("MySQLResult", "missing")`](https://r-dbi.r-universe.dev/RMySQL/reference/query.html)
+- [`RMySQL::dbFetch("MySQLResult", "missing")`](https://rdrr.io/pkg/RMySQL/man/query.html)
 
-- [`RMySQL::dbFetch("MySQLResult", "numeric")`](https://r-dbi.r-universe.dev/RMySQL/reference/query.html)
+- [`RMySQL::dbFetch("MySQLResult", "numeric")`](https://rdrr.io/pkg/RMySQL/man/query.html)
 
 - `RPostgres::dbFetch("PqResult", "ANY")`
-
-- [`RPresto::dbFetch("PrestoResult", "missing")`](https://rdrr.io/pkg/RPresto/man/PrestoResult-class.html)
-
-- [`RPresto::dbFetch("PrestoResult", "numeric")`](https://rdrr.io/pkg/RPresto/man/PrestoResult-class.html)
 
 - `RSQLite::dbFetch("SQLiteResult", "ANY")`
 
@@ -153,10 +149,13 @@ argument is not an atomic whole number greater or equal to -1 or Inf, an
 error is raised, but a subsequent call to `dbFetch()` with proper `n`
 argument succeeds.
 
-Calling `dbFetch()` on a result set from a data manipulation query
-created by
-[`DBI::dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md)
-can be fetched and return an empty data frame, with a warning.
+Calling `dbFetch()` on a result set from a statement such as
+`CREATE TABLE` or `INSERT` created by
+[`dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md)
+returns an empty data frame, with a warning. Such result sets are meant
+for side effects only and should not be fetched; use
+[`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md) for
+queries that return data.
 
 ## Specification
 
@@ -257,6 +256,7 @@ Other DBIResult generics:
 
 Other data retrieval generics:
 [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md),
 [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md),

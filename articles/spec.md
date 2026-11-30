@@ -16,9 +16,9 @@ the tests will be reflected in this document.
 ## DBI: R Database Interface
 
 DBI defines an interface for communication between R and relational
-database management systems. All classes in this package are virtual and
-need to be extended by the various R/DBMS implementations (so-called
-*DBI backends*).
+database management systems. The base classes for drivers, connections
+and results in this package are virtual and need to be extended by the
+various R/DBMS implementations (so-called *DBI backends*).
 
 ### Definition
 
@@ -49,6 +49,7 @@ with an empty argument list.
 ### Examples
 
 ``` r
+
 RSQLite::SQLite()
 ```
 
@@ -57,6 +58,7 @@ RSQLite::SQLite()
 This section describes the behavior of the following method:
 
 ``` r
+
 dbDataType(dbObj, obj, ...)
 ```
 
@@ -129,6 +131,7 @@ usable in an SQL statement of the form `"CREATE TABLE test (a ...)"`.
 ### Examples
 
 ``` r
+
 dbDataType(ANSI(), 1:5)
 dbDataType(ANSI(), 1)
 dbDataType(ANSI(), TRUE)
@@ -164,6 +167,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbConnect(drv, ...)
 ```
 
@@ -180,9 +184,9 @@ check if a connection can be established.
 
 ### Arguments
 
-|       |                                                                                                                                                                               |
-|-------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `drv` | An object that inherits from DBIDriver, or an existing DBIConnection object (in order to clone an existing connection).                                                       |
+|  |  |
+|----|----|
+| `drv` | An object that inherits from DBIDriver, or an existing DBIConnection object (in order to clone an existing connection). |
 | `...` | Authentication arguments needed by the DBMS instance; these typically include `user`, `password`, `host`, `port`, `dbname`, etc. For details see the appropriate `DBIDriver`. |
 
 ### Value
@@ -232,6 +236,7 @@ integer data is returned. The following values are supported:
 ### Examples
 
 ``` r
+
 # SQLite only needs a path to the database. (Here, ":memory:" is a special
 # path that creates an in-memory database.) Other database drivers
 # will require more details (like user, password, host, port, etc.)
@@ -253,6 +258,7 @@ dbListTables(con <- dbConnect(RSQLite::SQLite(), ":memory:"))
 This section describes the behavior of the following method:
 
 ``` r
+
 dbDisconnect(conn, ...)
 ```
 
@@ -263,10 +269,10 @@ resources (e.g., memory, sockets).
 
 ### Arguments
 
-|        |                                                                                                       |
-|--------|-------------------------------------------------------------------------------------------------------|
+|  |  |
+|----|----|
 | `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `...`  | Other parameters passed on to methods.                                                                |
+| `...` | Other parameters passed on to methods. |
 
 ### Value
 
@@ -286,6 +292,7 @@ an already disconnected or invalid connection.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 dbDisconnect(con)
 ```
@@ -295,6 +302,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbSendQuery(conn, statement, ...)
 ```
 
@@ -316,11 +324,11 @@ instead to retrieve the results as an Arrow object.
 
 ### Arguments
 
-|             |                                                                                                       |
-|-------------|-------------------------------------------------------------------------------------------------------|
-| `conn`      | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `statement` | a character string containing SQL.                                                                    |
-| `...`       | Other parameters passed on to methods.                                                                |
+|  |  |
+|----|----|
+| `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
+| `statement` | a character string containing SQL. |
+| `...` | Other parameters passed on to methods. |
 
 ### Additional arguments
 
@@ -483,6 +491,7 @@ is set to `TRUE`.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "mtcars", mtcars)
@@ -515,6 +524,7 @@ dbDisconnect(con)
 This section describes the behavior of the following methods:
 
 ``` r
+
 dbFetch(res, n = -1, ...)
 
 fetch(res, n = -1, ...)
@@ -527,11 +537,11 @@ as a data.frame.
 
 ### Arguments
 
-|       |                                                                                                                                                                      |
-|-------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `res` | An object inheriting from DBIResult, created by [`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md).                                                   |
-| `n`   | maximum number of records to retrieve per fetch. Use `n = -1` or `n = Inf` to retrieve all pending records. Some implementations may recognize other special values. |
-| `...` | Other arguments passed on to methods.                                                                                                                                |
+|  |  |
+|----|----|
+| `res` | An object inheriting from DBIResult, created by [`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md). |
+| `n` | maximum number of records to retrieve per fetch. Use `n = -1` or `n = Inf` to retrieve all pending records. Some implementations may recognize other special values. |
+| `...` | Other arguments passed on to methods. |
 
 ### Details
 
@@ -617,9 +627,13 @@ error is raised, but a subsequent call to
 `n` argument succeeds.
 
 Calling [`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md) on a
-result set from a data manipulation query created by
+result set from a statement such as `⁠CREATE TABLE⁠` or `INSERT` created
+by
 [`dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md)
-can be fetched and return an empty data frame, with a warning.
+returns an empty data frame, with a warning. Such result sets are meant
+for side effects only and should not be fetched; use
+[`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md) for
+queries that return data.
 
 ### Specification
 
@@ -693,6 +707,7 @@ the following rules apply:
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "mtcars", mtcars)
@@ -718,6 +733,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbClearResult(res, ...)
 ```
 
@@ -860,6 +876,7 @@ call.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 rs <- dbSendQuery(con, "SELECT 1")
@@ -874,6 +891,7 @@ dbDisconnect(con)
 This section describes the behavior of the following methods:
 
 ``` r
+
 dbBind(res, params, ...)
 
 dbBindArrow(res, params, ...)
@@ -913,11 +931,11 @@ is compatible with
 
 ### Arguments
 
-|          |                                                                                                                                                                                                                                                                                                     |
-|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `res`    | An object inheriting from DBIResult.                                                                                                                                                                                                                                                                |
+|  |  |
+|----|----|
+| `res` | An object inheriting from DBIResult. |
 | `params` | For [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md), a list of values, named or unnamed, or a data frame, with one element/column per query parameter. For [`dbBindArrow()`](https://dbi.r-dbi.org/reference/dbBind.md), values as a nanoarrow stream, with one column per query parameter. |
-| `...`    | Other arguments passed on to methods.                                                                                                                                                                                                                                                               |
+| `...` | Other arguments passed on to methods. |
 
 ### Details
 
@@ -1039,7 +1057,10 @@ also `vignette("dbi-advanced")` for a walkthrough.
 
 3.  Use
     [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md)
-    to get a data stream.
+    to get a data stream, or
+    [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md)
+    to get the next chunk. Optionally, release a chunk early with
+    [`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md).
 
 4.  Repeat the last two steps as necessary.
 
@@ -1296,6 +1317,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbGetQuery(conn, statement, ...)
 ```
 
@@ -1317,11 +1339,11 @@ results as an Arrow object, see
 
 ### Arguments
 
-|             |                                                                                                       |
-|-------------|-------------------------------------------------------------------------------------------------------|
-| `conn`      | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `statement` | a character string containing SQL.                                                                    |
-| `...`       | Other parameters passed on to methods.                                                                |
+|  |  |
+|----|----|
+| `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
+| `statement` | a character string containing SQL. |
+| `...` | Other parameters passed on to methods. |
 
 ### Additional arguments
 
@@ -1433,6 +1455,7 @@ proper `n` argument succeeds.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "mtcars", mtcars)
@@ -1457,6 +1480,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbSendStatement(conn, statement, ...)
 ```
 
@@ -1475,11 +1499,11 @@ after that. For interactive use, you should almost always prefer
 
 ### Arguments
 
-|             |                                                                                                       |
-|-------------|-------------------------------------------------------------------------------------------------------|
-| `conn`      | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `statement` | a character string containing SQL.                                                                    |
-| `...`       | Other parameters passed on to methods.                                                                |
+|  |  |
+|----|----|
+| `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
+| `statement` | a character string containing SQL. |
+| `...` | Other parameters passed on to methods. |
 
 ### Additional arguments
 
@@ -1618,6 +1642,7 @@ parameters are given (by passing the `params` argument) or the
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "cars", head(cars, 3))
@@ -1657,6 +1682,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbExecute(conn, statement, ...)
 ```
 
@@ -1677,11 +1703,11 @@ the “The command execution flow” section.
 
 ### Arguments
 
-|             |                                                                                                       |
-|-------------|-------------------------------------------------------------------------------------------------------|
-| `conn`      | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `statement` | a character string containing SQL.                                                                    |
-| `...`       | Other parameters passed on to methods.                                                                |
+|  |  |
+|----|----|
+| `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
+| `statement` | a character string containing SQL. |
+| `...` | Other parameters passed on to methods. |
 
 ### Additional arguments
 
@@ -1772,6 +1798,7 @@ statement is not a non-`NA` string.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "cars", head(cars, 3))
@@ -1798,6 +1825,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbQuoteString(conn, x, ...)
 ```
 
@@ -1809,11 +1837,11 @@ protect against SQL injection attacks.
 
 ### Arguments
 
-|        |                                                                                                       |
-|--------|-------------------------------------------------------------------------------------------------------|
+|  |  |
+|----|----|
 | `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `x`    | A character vector to quote as string.                                                                |
-| `...`  | Other arguments passed on to methods.                                                                 |
+| `x` | A character vector to quote as string. |
+| `...` | Other arguments passed on to methods. |
 
 ### Value
 
@@ -1852,6 +1880,7 @@ The strings `"NA"` or `"NULL"` are not treated specially.
 ### Examples
 
 ``` r
+
 # Quoting ensures that arbitrary input is safe for use in a query
 name <- "Robert'); DROP TABLE Students;--"
 dbQuoteString(ANSI(), name)
@@ -1873,6 +1902,7 @@ dbQuoteString(ANSI(), dbQuoteString(ANSI(), name))
 This section describes the behavior of the following method:
 
 ``` r
+
 dbQuoteLiteral(conn, x, ...)
 ```
 
@@ -1884,11 +1914,11 @@ generate valid SQL and protect against SQL injection attacks.
 
 ### Arguments
 
-|        |                                                                                                       |
-|--------|-------------------------------------------------------------------------------------------------------|
+|  |  |
+|----|----|
 | `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `x`    | A vector to quote as string.                                                                          |
-| `...`  | Other arguments passed on to methods.                                                                 |
+| `x` | A vector to quote as string. |
+| `...` | Other arguments passed on to methods. |
 
 ### Value
 
@@ -1923,6 +1953,7 @@ equal to `x` for any scalar integer, numeric, string, and logical. If
 ### Examples
 
 ``` r
+
 # Quoting ensures that arbitrary input is safe for use in a query
 name <- "Robert'); DROP TABLE Students;--"
 dbQuoteLiteral(ANSI(), name)
@@ -1950,6 +1981,7 @@ dbQuoteLiteral(ANSI(), dbQuoteLiteral(ANSI(), name))
 This section describes the behavior of the following method:
 
 ``` r
+
 dbQuoteIdentifier(conn, x, ...)
 ```
 
@@ -1962,11 +1994,11 @@ SQL and protect against SQL injection attacks. The inverse operation is
 
 ### Arguments
 
-|        |                                                                                                       |
-|--------|-------------------------------------------------------------------------------------------------------|
+|  |  |
+|----|----|
 | `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `x`    | A character vector, SQL or Id object to quote as identifier.                                          |
-| `...`  | Other arguments passed on to methods.                                                                 |
+| `x` | A character vector, SQL or Id object to quote as identifier. |
+| `...` | Other arguments passed on to methods. |
 
 ### Value
 
@@ -2008,6 +2040,7 @@ query, and not by
 ### Examples
 
 ``` r
+
 # Quoting ensures that arbitrary input is safe for use in a query
 name <- "Robert'); DROP TABLE Students;--"
 dbQuoteIdentifier(ANSI(), name)
@@ -2031,6 +2064,7 @@ dbQuoteIdentifier(ANSI(), dbQuoteIdentifier(ANSI(), name))
 This section describes the behavior of the following method:
 
 ``` r
+
 dbUnquoteIdentifier(conn, x, ...)
 ```
 
@@ -2042,11 +2076,11 @@ back to a list of Id objects.
 
 ### Arguments
 
-|        |                                                                                                       |
-|--------|-------------------------------------------------------------------------------------------------------|
+|  |  |
+|----|----|
 | `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `x`    | An SQL or Id object.                                                                                  |
-| `...`  | Other arguments passed on to methods.                                                                 |
+| `x` | An SQL or Id object. |
+| `...` | Other arguments passed on to methods. |
 
 ### Value
 
@@ -2089,6 +2123,7 @@ same result as quoting the identifier constructed by
 ### Examples
 
 ``` r
+
 # Unquoting allows to understand the structure of a
 # possibly complex quoted identifier
 dbUnquoteIdentifier(
@@ -2117,6 +2152,7 @@ dbQuoteIdentifier(
 This section describes the behavior of the following method:
 
 ``` r
+
 dbReadTable(conn, name, ...)
 ```
 
@@ -2217,6 +2253,7 @@ and `check.names` (non-scalars, unsupported data types, `NA` for
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "mtcars", mtcars[1:10, ])
@@ -2230,6 +2267,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbWriteTable(conn, name, value, ...)
 ```
 
@@ -2419,6 +2457,7 @@ error.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "mtcars", mtcars[1:5, ])
@@ -2440,6 +2479,7 @@ dbReadTable(con, "mtcars")
 This section describes the behavior of the following method:
 
 ``` r
+
 dbCreateTable(conn, name, fields, ..., row.names = NULL, temporary = FALSE)
 ```
 
@@ -2540,6 +2580,7 @@ incompatible values, duplicate names) also raise an error.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 dbCreateTable(con, "iris", iris)
 dbReadTable(con, "iris")
@@ -2551,6 +2592,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbAppendTable(conn, name, value, ..., row.names = NULL)
 ```
 
@@ -2682,6 +2724,7 @@ of the existing table. The order of the columns does not matter.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 dbCreateTable(con, "iris", iris)
 dbAppendTable(con, "iris", iris)
@@ -2694,6 +2737,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbRemoveTable(conn, name, ...)
 ```
 
@@ -2771,6 +2815,7 @@ or if this results in a non-scalar.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbExistsTable(con, "iris")
@@ -2787,6 +2832,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbListTables(conn, ...)
 ```
 
@@ -2798,10 +2844,10 @@ database backends (in particular RMariaDB and RMySQL) support this.
 
 ### Arguments
 
-|        |                                                                                                       |
-|--------|-------------------------------------------------------------------------------------------------------|
+|  |  |
+|----|----|
 | `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `...`  | Other parameters passed on to methods.                                                                |
+| `...` | Other parameters passed on to methods. |
 
 ### Value
 
@@ -2825,6 +2871,7 @@ connection.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbListTables(con)
@@ -2839,6 +2886,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbListFields(conn, name, ...)
 ```
 
@@ -2883,6 +2931,7 @@ A column named `row_names` is treated like any other column.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "mtcars", mtcars)
@@ -2896,6 +2945,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbExistsTable(conn, name, ...)
 ```
 
@@ -2944,6 +2994,7 @@ returns `TRUE`.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbExistsTable(con, "iris")
@@ -2958,6 +3009,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbListObjects(conn, prefix = NULL, ...)
 ```
 
@@ -2975,11 +3027,11 @@ including those that can only be accessed by giving the full namespace.
 
 ### Arguments
 
-|          |                                                                                                                                                                                                                                                                    |
-|----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `conn`   | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md).                                                                                                                                                              |
+|  |  |
+|----|----|
+| `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
 | `prefix` | A fully qualified path in the database’s namespace, or `NULL`. This argument will be processed with [`dbUnquoteIdentifier()`](https://dbi.r-dbi.org/reference/dbUnquoteIdentifier.md). If given the method will return all objects accessible through this prefix. |
-| `...`    | Other parameters passed on to methods.                                                                                                                                                                                                                             |
+| `...` | Other parameters passed on to methods. |
 
 ### Value
 
@@ -3034,6 +3086,7 @@ which returns `TRUE`.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbListObjects(con)
@@ -3048,6 +3101,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbIsValid(dbObj, ...)
 ```
 
@@ -3058,10 +3112,10 @@ hasn’t been disconnected or cleared).
 
 ### Arguments
 
-|         |                                                                                    |
-|---------|------------------------------------------------------------------------------------|
+|  |  |
+|----|----|
 | `dbObj` | An object inheriting from DBIObject, i.e. DBIDriver, DBIConnection, or a DBIResult |
-| `...`   | Other arguments to methods.                                                        |
+| `...` | Other arguments to methods. |
 
 ### Value
 
@@ -3089,6 +3143,7 @@ return `FALSE`. This is not tested automatically.
 ### Examples
 
 ``` r
+
 dbIsValid(RSQLite::SQLite())
 
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
@@ -3109,6 +3164,7 @@ dbIsValid(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbHasCompleted(res, ...)
 ```
 
@@ -3214,6 +3270,7 @@ after trying to fetch only one more row.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "mtcars", mtcars)
@@ -3234,6 +3291,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbGetStatement(res, ...)
 ```
 
@@ -3266,6 +3324,7 @@ gives an error.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "mtcars", mtcars)
@@ -3281,6 +3340,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbGetRowCount(res, ...)
 ```
 
@@ -3323,6 +3383,7 @@ gives an error.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "mtcars", mtcars)
@@ -3344,6 +3405,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbGetRowsAffected(res, ...)
 ```
 
@@ -3425,6 +3487,7 @@ gives an error.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "mtcars", mtcars)
@@ -3441,6 +3504,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbColumnInfo(res, ...)
 ```
 
@@ -3543,6 +3607,7 @@ Column names that correspond to SQL or R keywords are left unchanged.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 rs <- dbSendQuery(con, "SELECT 1 AS a, 2 AS b")
@@ -3558,6 +3623,7 @@ dbDisconnect(con)
 This section describes the behavior of the following methods:
 
 ``` r
+
 dbBegin(conn, ...)
 
 dbCommit(conn, ...)
@@ -3580,10 +3646,10 @@ operations to multiple tables.
 
 ### Arguments
 
-|        |                                                                                                       |
-|--------|-------------------------------------------------------------------------------------------------------|
+|  |  |
+|----|----|
 | `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `...`  | Other parameters passed on to methods.                                                                |
+| `...` | Other parameters passed on to methods. |
 
 ### Details
 
@@ -3680,6 +3746,7 @@ dbDisconnect(con)
 This section describes the behavior of the following methods:
 
 ``` r
+
 dbWithTransaction(conn, code, ...)
 
 dbBreak()
@@ -3706,11 +3773,11 @@ allows an early exit with rollback, it can be called only inside
 
 ### Arguments
 
-|        |                                                                                                       |
-|--------|-------------------------------------------------------------------------------------------------------|
+|  |  |
+|----|----|
 | `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `code` | An arbitrary block of R code.                                                                         |
-| `...`  | Other parameters passed on to methods.                                                                |
+| `code` | An arbitrary block of R code. |
+| `...` | Other parameters passed on to methods. |
 
 ### Details
 
@@ -3796,6 +3863,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbGetInfo(dbObj, ...)
 ```
 
@@ -3806,10 +3874,10 @@ DBIResult.
 
 ### Arguments
 
-|         |                                                                                    |
-|---------|------------------------------------------------------------------------------------|
+|  |  |
+|----|----|
 | `dbObj` | An object inheriting from DBIObject, i.e. DBIDriver, DBIConnection, or a DBIResult |
-| `...`   | Other arguments to methods.                                                        |
+| `...` | Other arguments to methods. |
 
 ### Value
 
@@ -3871,6 +3939,7 @@ and
 ### Examples
 
 ``` r
+
 dbGetInfo(RSQLite::SQLite())
 ```
 
@@ -3879,6 +3948,7 @@ dbGetInfo(RSQLite::SQLite())
 This section describes the behavior of the following method:
 
 ``` r
+
 dbSendQueryArrow(conn, statement, ...)
 ```
 
@@ -3903,11 +3973,11 @@ to retrieve the results as a data frame.
 
 ### Arguments
 
-|             |                                                                                                       |
-|-------------|-------------------------------------------------------------------------------------------------------|
-| `conn`      | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `statement` | a character string containing SQL.                                                                    |
-| `...`       | Other parameters passed on to methods.                                                                |
+|  |  |
+|----|----|
+| `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
+| `statement` | a character string containing SQL. |
+| `...` | Other parameters passed on to methods. |
 
 ### Additional arguments
 
@@ -3937,7 +4007,11 @@ warning. The newly opened result set is valid and must be cleared with
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md).
 
 The `param` argument allows passing query parameters, see
-[`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md) for details.
+[`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md) for details. The
+schema of the result does not depend on the values bound to a query: for
+a column with a declared type, executing the same query with different
+parameters via [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md)
+returns chunks whose children have the same names and formats.
 
 ### Specification for the `immediate` argument
 
@@ -4024,7 +4098,10 @@ also `vignette("dbi-advanced")` for a walkthrough.
 
 3.  Use
     [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md)
-    to get a data stream.
+    to get a data stream, or
+    [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md)
+    to get the next chunk. Optionally, release a chunk early with
+    [`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md).
 
 4.  Repeat the last two steps as necessary.
 
@@ -4048,6 +4125,7 @@ is set to `TRUE`.
 ### Examples
 
 ``` r
+
 # Retrieve data as arrow table
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
@@ -4064,6 +4142,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbFetchArrow(res, ...)
 ```
 
@@ -4077,10 +4156,10 @@ to fetch results in chunks.
 
 ### Arguments
 
-|       |                                                                                                                                   |
-|-------|-----------------------------------------------------------------------------------------------------------------------------------|
+|  |  |
+|----|----|
 | `res` | An object inheriting from DBIResultArrow, created by [`dbSendQueryArrow()`](https://dbi.r-dbi.org/reference/dbSendQueryArrow.md). |
-| `...` | Other arguments passed on to methods.                                                                                             |
+| `...` | Other arguments passed on to methods. |
 
 ### Value
 
@@ -4116,7 +4195,10 @@ also `vignette("dbi-advanced")` for a walkthrough.
 
 3.  Use
     [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md)
-    to get a data stream.
+    to get a data stream, or
+    [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md)
+    to get the next chunk. Optionally, release a chunk early with
+    [`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md).
 
 4.  Repeat the last two steps as necessary.
 
@@ -4141,11 +4223,18 @@ the entire result. The object returned by
 also be passed to
 [`nanoarrow::as_nanoarrow_array_stream()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_array_stream.html)
 to create a nanoarrow array stream object that can be used to read the
-result set in batches. The chunk size is implementation-specific.
+result set in batches. The chunk size is implementation-specific. The
+schema of the result is available before any batch is consumed:
+[`nanoarrow::infer_nanoarrow_schema()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_schema.html)
+applied to the object returned by
+[`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md)
+gives a struct schema with one child per column, named like the columns.
+Inspecting the schema does not consume the stream.
 
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "mtcars", mtcars)
@@ -4163,6 +4252,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbFetchArrowChunk(res, ...)
 ```
 
@@ -4177,10 +4267,10 @@ fetch all results.
 
 ### Arguments
 
-|       |                                                                                                                                   |
-|-------|-----------------------------------------------------------------------------------------------------------------------------------|
+|  |  |
+|----|----|
 | `res` | An object inheriting from DBIResultArrow, created by [`dbSendQueryArrow()`](https://dbi.r-dbi.org/reference/dbSendQueryArrow.md). |
-| `...` | Other arguments passed on to methods.                                                                                             |
+| `...` | Other arguments passed on to methods. |
 
 ### Value
 
@@ -4216,7 +4306,10 @@ also `vignette("dbi-advanced")` for a walkthrough.
 
 3.  Use
     [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md)
-    to get a data stream.
+    to get a data stream, or
+    [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md)
+    to get the next chunk. Optionally, release a chunk early with
+    [`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md).
 
 4.  Repeat the last two steps as necessary.
 
@@ -4242,11 +4335,20 @@ returned by
 can also be passed to
 [`nanoarrow::as_nanoarrow_array()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_array.html)
 to create a nanoarrow array object. The chunk size is
-implementation-specific.
+implementation-specific. Each chunk carries the schema of the result:
+[`nanoarrow::infer_nanoarrow_schema()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_schema.html)
+applied to the object returned by
+[`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md)
+gives a struct schema with one child per column, named like the columns.
+The names and formats of the children are the same for all chunks of a
+result, including the zero-length chunk returned after
+[`dbHasCompleted()`](https://dbi.r-dbi.org/reference/dbHasCompleted.md)
+has returned `TRUE`.
 
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTable(con, "mtcars", mtcars)
@@ -4267,6 +4369,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbGetQueryArrow(conn, statement, ...)
 ```
 
@@ -4291,11 +4394,11 @@ For retrieving results as a data frame, see
 
 ### Arguments
 
-|             |                                                                                                       |
-|-------------|-------------------------------------------------------------------------------------------------------|
-| `conn`      | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
-| `statement` | a character string containing SQL.                                                                    |
-| `...`       | Other parameters passed on to methods.                                                                |
+|  |  |
+|----|----|
+| `conn` | A DBIConnection object, as returned by [`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md). |
+| `statement` | a character string containing SQL. |
+| `...` | Other parameters passed on to methods. |
 
 ### Additional arguments
 
@@ -4313,6 +4416,23 @@ They must be provided as named arguments. See the “Specification” and
 
 The `param` argument allows passing query parameters, see
 [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md) for details.
+
+### Specification
+
+The object returned by
+[`dbGetQueryArrow()`](https://dbi.r-dbi.org/reference/dbGetQueryArrow.md)
+can also be passed to
+[`nanoarrow::as_nanoarrow_array_stream()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_array_stream.html)
+to create a nanoarrow array stream object that can be used to read the
+result set in batches. The chunk size is implementation-specific. The
+schema of the result is available before any batch is consumed:
+[`nanoarrow::infer_nanoarrow_schema()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_schema.html)
+applied to the object returned by
+[`dbGetQueryArrow()`](https://dbi.r-dbi.org/reference/dbGetQueryArrow.md)
+gives a struct schema with one child per column, named like the columns.
+Inspecting the schema does not consume the stream. The schema is
+complete even if the result has zero rows: it has as many children as
+the result has columns, named like the columns.
 
 ### Specification for the `immediate` argument
 
@@ -4384,16 +4504,12 @@ performance optimization.
 
 An error is raised when issuing a query over a closed or invalid
 connection, if the syntax of the query is invalid, or if the query is
-not a non-`NA` string. The object returned by
-[`dbGetQueryArrow()`](https://dbi.r-dbi.org/reference/dbGetQueryArrow.md)
-can also be passed to
-[`nanoarrow::as_nanoarrow_array_stream()`](https://arrow.apache.org/nanoarrow/latest/r/reference/as_nanoarrow_array_stream.html)
-to create a nanoarrow array stream object that can be used to read the
-result set in batches. The chunk size is implementation-specific.
+not a non-`NA` string.
 
 ### Examples
 
 ``` r
+
 # Retrieve data as arrow table
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
@@ -4408,6 +4524,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbReadTableArrow(conn, name, ...)
 ```
 
@@ -4438,7 +4555,9 @@ table, effectively the result of calling
 [`dbGetQueryArrow()`](https://dbi.r-dbi.org/reference/dbGetQueryArrow.md)
 with `⁠SELECT * FROM <name>⁠`.
 
-An empty table is returned as an Arrow object with zero rows.
+An empty table is returned as an Arrow object with zero rows. A column
+of type `BIGINT` is returned as an Arrow column of type `int64`, which
+converts to bit64::integer64 without loss of precision.
 
 ### Failure modes
 
@@ -4466,6 +4585,7 @@ allow non-syntactic names for their objects:
 ### Examples
 
 ``` r
+
 # Read data as Arrow table
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
@@ -4480,6 +4600,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbWriteTableArrow(conn, name, value, ...)
 ```
 
@@ -4629,6 +4750,7 @@ also raise an error.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 
 dbWriteTableArrow(con, "mtcars", nanoarrow::as_nanoarrow_array_stream(mtcars[1:5, ]))
@@ -4642,6 +4764,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbCreateTableArrow(conn, name, value, ..., temporary = FALSE)
 ```
 
@@ -4731,6 +4854,7 @@ values, duplicate names) also raise an error.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 ptype <- data.frame(a = numeric())
 dbCreateTableArrow(con, "df", nanoarrow::infer_nanoarrow_schema(ptype))
@@ -4743,6 +4867,7 @@ dbDisconnect(con)
 This section describes the behavior of the following method:
 
 ``` r
+
 dbAppendTableArrow(conn, name, value, ...)
 ```
 
@@ -4848,6 +4973,7 @@ of the existing table. The order of the columns does not matter.
 ### Examples
 
 ``` r
+
 con <- dbConnect(RSQLite::SQLite(), ":memory:")
 dbCreateTableArrow(con, "iris", iris[0, ])
 dbAppendTableArrow(con, "iris", iris[1:5, ])

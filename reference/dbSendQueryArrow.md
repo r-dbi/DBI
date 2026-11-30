@@ -21,9 +21,11 @@ This documentation page describes the generics. Refer to the
 documentation pages linked below for the documentation for the methods
 that are implemented in various backend packages.
 
-- [`adbi::dbSendQueryArrow("AdbiConnection")`](https://adbi.r-dbi.org/reference/dbSendQuery.html)
+- `adbi::dbSendQueryArrow("AdbiConnection", "ANY")`
 
-- [`pool::dbSendQueryArrow("Pool")`](http://rstudio.github.io/pool/reference/DBI-wrap.md)
+- [`duckdb::dbSendQueryArrow("duckdb_connection", "character")`](https://r.duckdb.org/reference/duckdb_connection-class.html)
+
+- `pool::dbSendQueryArrow("Pool", "ANY")`
 
 ## Usage
 
@@ -51,12 +53,12 @@ dbSendQueryArrow(conn, statement, ...)
 ## Value
 
 `dbSendQueryArrow()` returns an S4 object that inherits from
-[DBI::DBIResultArrow](https://dbi.r-dbi.org/reference/DBIResultArrow-class.md).
+[DBIResultArrow](https://dbi.r-dbi.org/reference/DBIResultArrow-class.md).
 The result set can be used with
-[`DBI::dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md)
-to extract records. Once you have finished using a result, make sure to
+[`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md) to
+extract records. Once you have finished using a result, make sure to
 clear it with
-[`DBI::dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md).
+[`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md).
 
 ## Details
 
@@ -92,7 +94,10 @@ also `vignette("dbi-advanced")` for a walkthrough.
 
 3.  Use
     [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md)
-    to get a data stream.
+    to get a data stream, or
+    [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md)
+    to get the next chunk. Optionally, release a chunk early with
+    [`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md).
 
 4.  Repeat the last two steps as necessary.
 
@@ -130,7 +135,7 @@ sections for details on their usage.
 
 No warnings occur under normal conditions. When done, the DBIResult
 object must be cleared with a call to
-[`DBI::dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md).
+[`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md).
 Failure to clear the result set leads to a warning when the connection
 is closed.
 
@@ -140,8 +145,11 @@ warning. The newly opened result set is valid and must be cleared with
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md).
 
 The `param` argument allows passing query parameters, see
-[`DBI::dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md) for
-details.
+[`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md) for details. The
+schema of the result does not depend on the values bound to a query: for
+a column with a declared type, executing the same query with different
+parameters via [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md)
+returns chunks whose children have the same names and formats.
 
 ## Specification for the `immediate` argument
 
@@ -179,7 +187,7 @@ Examples for possible behaviors:
     2.  A query with parameters is passed:
 
         1.  `params` not given: waiting for parameters via
-            [`DBI::dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md)
+            [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md)
 
         2.  `params` given: query is executed
 
@@ -221,6 +229,7 @@ Other DBIConnection generics:
 
 Other data retrieval generics:
 [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md),
 [`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md),

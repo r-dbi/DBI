@@ -35,6 +35,8 @@ that are implemented in various backend packages.
 
 - [`bigrquery::dbBind("BigQueryResult")`](https://bigrquery.r-dbi.org/reference/DBI.html)
 
+- [`duckdb::dbBind("duckdb_result_arrow")`](https://r.duckdb.org/reference/duckdb_result_arrow-class.html)
+
 - [`duckdb::dbBind("duckdb_result")`](https://r.duckdb.org/reference/duckdb_result-class.html)
 
 - [`odbc::dbBind("OdbcResult")`](https://odbc.r-dbi.org/reference/OdbcResult.html)
@@ -75,11 +77,10 @@ dbBindArrow(res, params, ...)
 ## Value
 
 `dbBind()` returns the result set, invisibly, for queries issued by
-[`DBI::dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md)
-or
-[`DBI::dbSendQueryArrow()`](https://dbi.r-dbi.org/reference/dbSendQueryArrow.md)
+[`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md) or
+[`dbSendQueryArrow()`](https://dbi.r-dbi.org/reference/dbSendQueryArrow.md)
 and also for data manipulation statements issued by
-[`DBI::dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md).
+[`dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md).
 
 ## Details
 
@@ -184,7 +185,10 @@ also `vignette("dbi-advanced")` for a walkthrough.
 
 3.  Use
     [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md)
-    to get a data stream.
+    to get a data stream, or
+    [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md)
+    to get the next chunk. Optionally, release a chunk early with
+    [`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md).
 
 4.  Repeat the last two steps as necessary.
 
@@ -247,7 +251,7 @@ mixing placeholders of different types (in particular mixing positional
 and named placeholders) is not specified.
 
 Calling `dbBind()` on a result set already cleared by
-[`DBI::dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
+[`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
 also raises an error.
 
 ## Specification
@@ -255,57 +259,56 @@ also raises an error.
 DBI clients execute parametrized statements as follows:
 
 1.  Call
-    [`DBI::dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md),
-    [`DBI::dbSendQueryArrow()`](https://dbi.r-dbi.org/reference/dbSendQueryArrow.md)
+    [`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md),
+    [`dbSendQueryArrow()`](https://dbi.r-dbi.org/reference/dbSendQueryArrow.md)
     or
-    [`DBI::dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md)
+    [`dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md)
     with a query or statement that contains placeholders, store the
     returned
-    [DBI::DBIResult](https://dbi.r-dbi.org/reference/DBIResult-class.md)
+    [DBIResult](https://dbi.r-dbi.org/reference/DBIResult-class.md)
     object in a variable. Mixing placeholders (in particular, named and
     unnamed ones) is not recommended. It is good practice to register a
     call to
-    [`DBI::dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
+    [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
     via [`on.exit()`](https://rdrr.io/r/base/on.exit.html) right after
     calling
     [`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md) or
     [`dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md)
-    (see the last enumeration item). Until `DBI::dbBind()` or
-    `DBI::dbBindArrow()` have been called, the returned result set
-    object has the following behavior:
+    (see the last enumeration item). Until `dbBind()` or `dbBindArrow()`
+    have been called, the returned result set object has the following
+    behavior:
 
-    - [`DBI::dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md)
-      raises an error (for
+    - [`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md) raises
+      an error (for
       [`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md)
       and
       [`dbSendQueryArrow()`](https://dbi.r-dbi.org/reference/dbSendQueryArrow.md))
 
-    - [`DBI::dbGetRowCount()`](https://dbi.r-dbi.org/reference/dbGetRowCount.md)
+    - [`dbGetRowCount()`](https://dbi.r-dbi.org/reference/dbGetRowCount.md)
       returns zero (for
       [`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md)
       and
       [`dbSendQueryArrow()`](https://dbi.r-dbi.org/reference/dbSendQueryArrow.md))
 
-    - [`DBI::dbGetRowsAffected()`](https://dbi.r-dbi.org/reference/dbGetRowsAffected.md)
+    - [`dbGetRowsAffected()`](https://dbi.r-dbi.org/reference/dbGetRowsAffected.md)
       returns an integer `NA` (for
       [`dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md))
 
-    - [`DBI::dbIsValid()`](https://dbi.r-dbi.org/reference/dbIsValid.md)
+    - [`dbIsValid()`](https://dbi.r-dbi.org/reference/dbIsValid.md)
       returns `TRUE`
 
-    - [`DBI::dbHasCompleted()`](https://dbi.r-dbi.org/reference/dbHasCompleted.md)
+    - [`dbHasCompleted()`](https://dbi.r-dbi.org/reference/dbHasCompleted.md)
       returns `FALSE`
 
-2.  Call `DBI::dbBind()` or `DBI::dbBindArrow()`:
+2.  Call `dbBind()` or `dbBindArrow()`:
 
-    - For `DBI::dbBind()`, the `params` argument must be a list where
-      all elements have the same lengths and contain values supported by
-      the backend. A
-      [data.frame](https://rdrr.io/r/base/data.frame.html) is internally
-      stored as such a list.
+    - For `dbBind()`, the `params` argument must be a list where all
+      elements have the same lengths and contain values supported by the
+      backend. A [data.frame](https://rdrr.io/r/base/data.frame.html) is
+      internally stored as such a list.
 
-    - For `DBI::dbBindArrow()`, the `params` argument must be a
-      nanoarrow array stream, with one column per query parameter.
+    - For `dbBindArrow()`, the `params` argument must be a nanoarrow
+      array stream, with one column per query parameter.
 
 3.  Retrieve the data or the number of affected rows from the
     `DBIResult` object.
@@ -314,18 +317,17 @@ DBI clients execute parametrized statements as follows:
       [`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md)
       or
       [`dbSendQueryArrow()`](https://dbi.r-dbi.org/reference/dbSendQueryArrow.md),
-      call
-      [`DBI::dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md).
+      call [`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md).
 
     - For statements issued by `dbSendStatements()`, call
-      [`DBI::dbGetRowsAffected()`](https://dbi.r-dbi.org/reference/dbGetRowsAffected.md).
-      (Execution begins immediately after the `DBI::dbBind()` call, the
+      [`dbGetRowsAffected()`](https://dbi.r-dbi.org/reference/dbGetRowsAffected.md).
+      (Execution begins immediately after the `dbBind()` call, the
       statement is processed entirely before the function returns.)
 
 4.  Repeat 2. and 3. as necessary.
 
 5.  Close the result set via
-    [`DBI::dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md).
+    [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md).
 
 The elements of the `params` argument do not need to be scalars, vectors
 of arbitrary length (including length 0) are supported. For queries,
@@ -394,6 +396,7 @@ Other DBIResult generics:
 
 Other DBIResultArrow generics:
 [`DBIResultArrow-class`](https://dbi.r-dbi.org/reference/DBIResultArrow-class.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md),
 [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md),
@@ -401,6 +404,7 @@ Other DBIResultArrow generics:
 [`dbIsValid()`](https://dbi.r-dbi.org/reference/dbIsValid.md)
 
 Other data retrieval generics:
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md),
 [`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md),

@@ -54,9 +54,9 @@ that are implemented in various backend packages.
 
 - [`RMariaDB::dbWriteTable("MariaDBConnection", "character", "data.frame")`](https://rmariadb.r-dbi.org/reference/mariadb-tables.html)
 
-- [`RMySQL::dbWriteTable("MySQLConnection", "character", "character")`](https://r-dbi.r-universe.dev/RMySQL/reference/dbWriteTable.html)
+- [`RMySQL::dbWriteTable("MySQLConnection", "character", "character")`](https://rdrr.io/pkg/RMySQL/man/dbWriteTable.html)
 
-- [`RMySQL::dbWriteTable("MySQLConnection", "character", "data.frame")`](https://r-dbi.r-universe.dev/RMySQL/reference/dbWriteTable.html)
+- [`RMySQL::dbWriteTable("MySQLConnection", "character", "data.frame")`](https://rdrr.io/pkg/RMySQL/man/dbWriteTable.html)
 
 - [`RPostgres::dbWriteTable("PqConnection", "character", "data.frame")`](https://rpostgres.r-dbi.org/reference/postgres-tables.html)
 
@@ -64,15 +64,9 @@ that are implemented in various backend packages.
 
 - [`RPostgreSQL::dbWriteTable("PostgreSQLConnection", "character", "data.frame")`](https://rdrr.io/pkg/RPostgreSQL/man/dbReadTable-methods.html)
 
-- [`RPresto::dbWriteTable("PrestoConnection", "ANY", "data.frame")`](https://rdrr.io/pkg/RPresto/man/PrestoConnection-class.html)
-
 - [`RSQLite::dbWriteTable("SQLiteConnection", "character", "character")`](https://rsqlite.r-dbi.org/reference/dbWriteTable.html)
 
 - [`RSQLite::dbWriteTable("SQLiteConnection", "character", "data.frame")`](https://rsqlite.r-dbi.org/reference/dbWriteTable.html)
-
-- [`sf::dbWriteTable("DBIObject", "character", "sf")`](https://r-spatial.github.io/sf/reference/dbWriteTable.html)
-
-- [`sf::dbWriteTable("PostgreSQLConnection", "character", "sf")`](https://r-spatial.github.io/sf/reference/dbWriteTable.html)
 
 - `sparklyr::dbWriteTable("spark_connection", "ANY", "ANY")`
 
@@ -154,7 +148,7 @@ unchanged.
 
 An error is raised when calling this method for a closed or invalid
 connection. An error is also raised if `name` cannot be processed with
-[`DBI::dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md)
+[`dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md)
 or if this results in a non-scalar. Invalid values for the additional
 arguments `row.names`, `overwrite`, `append`, `field.types`, and
 `temporary` (non-scalars, unsupported data types, `NA`, incompatible
@@ -189,7 +183,7 @@ allow non-syntactic names for their objects:
   quoting, perhaps by calling `dbQuoteIdentifier(conn, x = name)`
 
 - If the result of a call to
-  [`DBI::dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md):
+  [`dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md):
   no more quoting is done
 
 The `value` argument must be a data frame with a subset of the columns
@@ -217,7 +211,7 @@ non-syntactic identifiers, also for table names and column names.
 
 The following data types must be supported at least, and be read
 identically with
-[`DBI::dbReadTable()`](https://dbi.r-dbi.org/reference/dbReadTable.md):
+[`dbReadTable()`](https://dbi.r-dbi.org/reference/dbReadTable.md):
 
 - integer
 
@@ -265,12 +259,12 @@ The `field.types` argument must be a named character vector with at most
 one entry for each column. It indicates the SQL data type to be used for
 a new column. If a column is missed from `field.types`, the type is
 inferred from the input data with
-[`DBI::dbDataType()`](https://dbi.r-dbi.org/reference/dbDataType.md).
+[`dbDataType()`](https://dbi.r-dbi.org/reference/dbDataType.md).
 
 The interpretation of
 [rownames](https://dbi.r-dbi.org/reference/rownames.md) depends on the
 `row.names` argument, see
-[`DBI::sqlRownamesToColumn()`](https://dbi.r-dbi.org/reference/rownames.md)
+[`sqlRownamesToColumn()`](https://dbi.r-dbi.org/reference/rownames.md)
 for details:
 
 - If `FALSE` or `NULL`, row names are ignored.

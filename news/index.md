@@ -1,5 +1,84 @@
 # Changelog
 
+## DBI 1.4.0 (2026-11-30)
+
+### Breaking changes
+
+- The default
+  [`dbQuoteString()`](https://dbi.r-dbi.org/reference/dbQuoteString.md)
+  and
+  [`dbQuoteLiteral()`](https://dbi.r-dbi.org/reference/dbQuoteLiteral.md)
+  methods now keep the names of their input, as
+  [`dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md)
+  already did ([\#799](https://github.com/r-dbi/DBI/issues/799)). Named
+  input gives named output, which can break downstream code or snapshot
+  tests that compare the result with
+  [`identical()`](https://rdrr.io/r/base/identical.html). The generated
+  SQL is unchanged.
+
+  ``` r
+
+  names(dbQuoteString(ANSI(), c(a = "x")))
+  # DBI 1.3.0: NULL
+  # DBI 1.4.0: "a"
+  ```
+
+### Features
+
+- New experimental
+  [`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md)
+  releases a chunk fetched with
+  [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md)
+  before the garbage collector does, for when memory is tight and chunks
+  are large ([\#797](https://github.com/r-dbi/DBI/issues/797)). The
+  caller owns each chunk. The default method releases nanoarrow arrays
+  and does nothing for other objects, so backends need not implement it.
+
+  ``` r
+
+  rs <- dbSendQueryArrow(con, "SELECT * FROM mtcars")
+  while (!dbHasCompleted(rs)) {
+    chunk <- dbFetchArrowChunk(rs)
+    df <- as.data.frame(chunk)
+    dbClearArrowChunk(rs, chunk)
+  }
+  dbClearResult(rs)
+  ```
+
+### Bug fixes
+
+- OpenTelemetry query span names stay a single string when the SQL has
+  several `FROM` clauses ([@federiva](https://github.com/federiva),
+  [\#768](https://github.com/r-dbi/DBI/issues/768)).
+
+### Documentation
+
+- Update the specification from DBItest 1.9.0, which is now required in
+  Suggests ([\#793](https://github.com/r-dbi/DBI/issues/793)). The
+  schema of the results of
+  [`dbGetQueryArrow()`](https://dbi.r-dbi.org/reference/dbGetQueryArrow.md)
+  and
+  [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md)
+  must be available before any batch is consumed. For
+  [`dbGetQueryArrow()`](https://dbi.r-dbi.org/reference/dbGetQueryArrow.md),
+  it must be complete even if the result has zero rows.
+
+- Say that only the base classes for drivers, connections and results
+  are virtual, instead of all classes
+  ([\#798](https://github.com/r-dbi/DBI/issues/798)).
+
+- The README names the real driver generators
+  [`RSQLite::SQLite()`](https://rsqlite.r-dbi.org/reference/SQLite.html),
+  [`RPostgres::Postgres()`](https://rpostgres.r-dbi.org/reference/Postgres.html)
+  and
+  [`RMariaDB::MariaDB()`](https://rmariadb.r-dbi.org/reference/dbConnect-MariaDBDriver-method.html),
+  linked to their packages’ documentation
+  ([\#760](https://github.com/r-dbi/DBI/issues/760),
+  [\#761](https://github.com/r-dbi/DBI/issues/761)), and uses
+  [`pak::pak()`](https://pak.r-lib.org/reference/pak.html) for the
+  development install
+  ([\#747](https://github.com/r-dbi/DBI/issues/747)).
+
 ## DBI 1.3.0 (2026-02-11)
 
 ### Features

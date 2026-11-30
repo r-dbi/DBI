@@ -61,16 +61,6 @@ Other DBIDriver generics:
 [`dbIsValid()`](https://dbi.r-dbi.org/reference/dbIsValid.md),
 [`dbListConnections()`](https://dbi.r-dbi.org/reference/dbListConnections.md)
 
-Other DBIDriver generics:
-[`DBIDriver-class`](https://dbi.r-dbi.org/reference/DBIDriver-class.md),
-[`dbCanConnect()`](https://dbi.r-dbi.org/reference/dbCanConnect.md),
-[`dbConnect()`](https://dbi.r-dbi.org/reference/dbConnect.md),
-[`dbDataType()`](https://dbi.r-dbi.org/reference/dbDataType.md),
-[`dbGetInfo()`](https://dbi.r-dbi.org/reference/dbGetInfo.md),
-[`dbIsReadOnly()`](https://dbi.r-dbi.org/reference/dbIsReadOnly.md),
-[`dbIsValid()`](https://dbi.r-dbi.org/reference/dbIsValid.md),
-[`dbListConnections()`](https://dbi.r-dbi.org/reference/dbListConnections.md)
-
 ## Examples
 
 ``` r

@@ -22,9 +22,11 @@ that are implemented in various backend packages.
 
 - [`dittodb::dbHasCompleted("DBIMockResult")`](https://dittodb.jonkeane.com/reference/mock-db-methods.html)
 
+- [`duckdb::dbHasCompleted("duckdb_result_arrow")`](https://r.duckdb.org/reference/duckdb_result_arrow-class.html)
+
 - [`duckdb::dbHasCompleted("duckdb_result")`](https://r.duckdb.org/reference/duckdb_result-class.html)
 
-- [`lazysf::dbHasCompleted("SFSQLResult")`](https://hypertidy.github.io/lazysf/reference/SFSQLResult-class.html)
+- [`lazysf::dbHasCompleted("GDALVectorResult")`](https://hypertidy.github.io/lazysf/reference/GDALVectorResult-class.html)
 
 - [`odbc::dbHasCompleted("OdbcResult")`](https://odbc.r-dbi.org/reference/OdbcResult.html)
 
@@ -34,13 +36,11 @@ that are implemented in various backend packages.
 
 - [`RMariaDB::dbHasCompleted("MariaDBResult")`](https://rmariadb.r-dbi.org/reference/result-meta.html)
 
-- [`RMySQL::dbHasCompleted("MySQLResult")`](https://r-dbi.r-universe.dev/RMySQL/reference/result-meta.html)
+- [`RMySQL::dbHasCompleted("MySQLResult")`](https://rdrr.io/pkg/RMySQL/man/result-meta.html)
 
 - [`RPostgres::dbHasCompleted("PqResult")`](https://rpostgres.r-dbi.org/reference/postgres-query.html)
 
 - [`RPostgreSQL::dbHasCompleted("PostgreSQLResult")`](https://rdrr.io/pkg/RPostgreSQL/man/dbGetInfo-methods.html)
-
-- [`RPresto::dbHasCompleted("PrestoResult")`](https://rdrr.io/pkg/RPresto/man/PrestoResult-class.html)
 
 - [`RSQLite::dbHasCompleted("SQLiteResult")`](https://rsqlite.r-dbi.org/reference/SQLiteResult-class.html)
 
@@ -68,12 +68,12 @@ dbHasCompleted(res, ...)
 ## Value
 
 `dbHasCompleted()` returns a logical scalar. For a query initiated by
-[`DBI::dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md)
-with non-empty result set, `dbHasCompleted()` returns `FALSE` initially
-and `TRUE` after calling
-[`DBI::dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md) without
-limit. For a query initiated by
-[`DBI::dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md),
+[`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md) with
+non-empty result set, `dbHasCompleted()` returns `FALSE` initially and
+`TRUE` after calling
+[`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md) without limit.
+For a query initiated by
+[`dbSendStatement()`](https://dbi.r-dbi.org/reference/dbSendStatement.md),
 `dbHasCompleted()` always returns `TRUE`.
 
 ## The data retrieval flow
@@ -132,7 +132,7 @@ requires an active connection established by
 ## Failure modes
 
 Attempting to query completion status for a result set cleared with
-[`DBI::dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
+[`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md)
 gives an error.
 
 ## Specification
@@ -167,6 +167,7 @@ Other DBIResult generics:
 Other DBIResultArrow generics:
 [`DBIResultArrow-class`](https://dbi.r-dbi.org/reference/DBIResultArrow-class.md),
 [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md),
 [`dbFetchArrowChunk()`](https://dbi.r-dbi.org/reference/dbFetchArrowChunk.md),
@@ -174,6 +175,7 @@ Other DBIResultArrow generics:
 
 Other data retrieval generics:
 [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md),
 [`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md),

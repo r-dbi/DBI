@@ -23,7 +23,7 @@ that are implemented in various backend packages.
 
 - [`implyr::dbDisconnect("src_impala")`](https://rdrr.io/pkg/implyr/man/dbDisconnect-src_impala-method.html)
 
-- [`lazysf::dbDisconnect("SFSQLConnection")`](https://hypertidy.github.io/lazysf/reference/SFSQLConnection-class.html)
+- [`lazysf::dbDisconnect("GDALVectorConnection")`](https://hypertidy.github.io/lazysf/reference/GDALVectorConnection-class.html)
 
 - [`odbc::dbDisconnect("OdbcConnection")`](https://odbc.r-dbi.org/reference/OdbcConnection.html)
 
@@ -35,13 +35,11 @@ that are implemented in various backend packages.
 
 - [`RMariaDB::dbDisconnect("MariaDBConnection")`](https://rmariadb.r-dbi.org/reference/MariaDBConnection-class.html)
 
-- [`RMySQL::dbDisconnect("MySQLConnection")`](https://r-dbi.r-universe.dev/RMySQL/reference/dbConnect-MySQLDriver-method.html)
+- [`RMySQL::dbDisconnect("MySQLConnection")`](https://rdrr.io/pkg/RMySQL/man/dbConnect-MySQLDriver-method.html)
 
 - [`RPostgres::dbDisconnect("PqConnection")`](https://rpostgres.r-dbi.org/reference/Postgres.html)
 
 - [`RPostgreSQL::dbDisconnect("PostgreSQLConnection")`](https://rdrr.io/pkg/RPostgreSQL/man/dbConnect-methods.html)
-
-- [`RPresto::dbDisconnect("PrestoConnection")`](https://rdrr.io/pkg/RPresto/man/Presto.html)
 
 - [`RSQLite::dbDisconnect("SQLiteConnection")`](https://rsqlite.r-dbi.org/reference/SQLite.html)
 

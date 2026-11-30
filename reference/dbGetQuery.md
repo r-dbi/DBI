@@ -40,8 +40,6 @@ that are implemented in various backend packages.
 
 - [`RPostgreSQL::dbGetQuery("PostgreSQLConnection", "character")`](https://rdrr.io/pkg/RPostgreSQL/man/dbSendQuery-methods.html)
 
-- [`RPresto::dbGetQuery("PrestoConnection", "character")`](https://rdrr.io/pkg/RPresto/man/PrestoConnection-class.html)
-
 - `sparklyr::dbGetQuery("spark_connection", "ANY")`
 
 ## Usage
@@ -130,8 +128,7 @@ the columns of the data frame are still fully typed. Fetching fewer rows
 than available is permitted, no warning is issued.
 
 The `param` argument allows passing query parameters, see
-[`DBI::dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md) for
-details.
+[`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md) for details.
 
 ## Specification for the `immediate` argument
 
@@ -169,7 +166,7 @@ Examples for possible behaviors:
     2.  A query with parameters is passed:
 
         1.  `params` not given: waiting for parameters via
-            [`DBI::dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md)
+            [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md)
 
         2.  `params` given: query is executed
 
@@ -211,6 +208,7 @@ Other DBIConnection generics:
 
 Other data retrieval generics:
 [`dbBind()`](https://dbi.r-dbi.org/reference/dbBind.md),
+[`dbClearArrowChunk()`](https://dbi.r-dbi.org/reference/dbClearArrowChunk.md),
 [`dbClearResult()`](https://dbi.r-dbi.org/reference/dbClearResult.md),
 [`dbFetch()`](https://dbi.r-dbi.org/reference/dbFetch.md),
 [`dbFetchArrow()`](https://dbi.r-dbi.org/reference/dbFetchArrow.md),

@@ -30,7 +30,7 @@ that are implemented in various backend packages.
 
 - [`duckdb::dbExistsTable("duckdb_connection", "ANY")`](https://r.duckdb.org/reference/duckdb_connection-class.html)
 
-- [`lazysf::dbExistsTable("SFSQLConnection", "ANY")`](https://hypertidy.github.io/lazysf/reference/SFSQLConnection-class.html)
+- [`lazysf::dbExistsTable("GDALVectorConnection", "ANY")`](https://hypertidy.github.io/lazysf/reference/GDALVectorConnection-class.html)
 
 - [`odbc::dbExistsTable("Microsoft SQL Server", "character")`](https://odbc.r-dbi.org/reference/SQLServer.html)
 
@@ -54,15 +54,13 @@ that are implemented in various backend packages.
 
 - [`RMariaDB::dbExistsTable("MariaDBConnection", "character")`](https://rmariadb.r-dbi.org/reference/mariadb-tables.html)
 
-- [`RMySQL::dbExistsTable("MySQLConnection", "character")`](https://r-dbi.r-universe.dev/RMySQL/reference/dbReadTable.html)
+- [`RMySQL::dbExistsTable("MySQLConnection", "character")`](https://rdrr.io/pkg/RMySQL/man/dbReadTable.html)
 
 - [`RPostgres::dbExistsTable("PqConnection", "character")`](https://rpostgres.r-dbi.org/reference/postgres-tables.html)
 
 - [`RPostgres::dbExistsTable("PqConnection", "Id")`](https://rpostgres.r-dbi.org/reference/postgres-tables.html)
 
 - [`RPostgreSQL::dbExistsTable("PostgreSQLConnection", "character")`](https://rdrr.io/pkg/RPostgreSQL/man/dbReadTable-methods.html)
-
-- [`RPresto::dbExistsTable("PrestoConnection", "ANY")`](https://rdrr.io/pkg/RPresto/man/PrestoConnection-class.html)
 
 - [`RSQLite::dbExistsTable("SQLiteConnection", "character")`](https://rsqlite.r-dbi.org/reference/SQLiteConnection-class.html)
 
@@ -117,7 +115,7 @@ This includes temporary tables if supported by the database.
 
 An error is raised when calling this method for a closed or invalid
 connection. An error is also raised if `name` cannot be processed with
-[`DBI::dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md)
+[`dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md)
 or if this results in a non-scalar.
 
 ## Specification
@@ -129,11 +127,11 @@ allow non-syntactic names for their objects:
   quoting, perhaps by calling `dbQuoteIdentifier(conn, x = name)`
 
 - If the result of a call to
-  [`DBI::dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md):
+  [`dbQuoteIdentifier()`](https://dbi.r-dbi.org/reference/dbQuoteIdentifier.md):
   no more quoting is done
 
 For all tables listed by
-[`DBI::dbListTables()`](https://dbi.r-dbi.org/reference/dbListTables.md),
+[`dbListTables()`](https://dbi.r-dbi.org/reference/dbListTables.md),
 `dbExistsTable()` returns `TRUE`.
 
 ## See also

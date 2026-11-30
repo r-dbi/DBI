@@ -33,7 +33,9 @@ that are implemented in various backend packages.
 
 - [`duckdb::dbGetInfo("duckdb_result")`](https://r.duckdb.org/reference/duckdb_result-class.html)
 
-- [`lazysf::dbGetInfo("SFSQLDriver")`](https://hypertidy.github.io/lazysf/reference/SFSQLDriver-class.html)
+- [`lazysf::dbGetInfo("GDALVectorConnection")`](https://hypertidy.github.io/lazysf/reference/GDALVectorConnection-class.html)
+
+- [`lazysf::dbGetInfo("GDALVectorDriver")`](https://hypertidy.github.io/lazysf/reference/GDALVectorDriver-class.html)
 
 - [`odbc::dbGetInfo("OdbcConnection")`](https://odbc.r-dbi.org/reference/OdbcConnection.html)
 
@@ -55,11 +57,11 @@ that are implemented in various backend packages.
 
 - [`RMariaDB::dbGetInfo("MariaDBDriver")`](https://rmariadb.r-dbi.org/reference/MariaDBDriver-class.html)
 
-- [`RMySQL::dbGetInfo("MySQLConnection")`](https://r-dbi.r-universe.dev/RMySQL/reference/db-meta.html)
+- [`RMySQL::dbGetInfo("MySQLConnection")`](https://rdrr.io/pkg/RMySQL/man/db-meta.html)
 
-- [`RMySQL::dbGetInfo("MySQLDriver")`](https://r-dbi.r-universe.dev/RMySQL/reference/dbGetInfo-MySQLDriver-method.html)
+- [`RMySQL::dbGetInfo("MySQLDriver")`](https://rdrr.io/pkg/RMySQL/man/dbGetInfo-MySQLDriver-method.html)
 
-- [`RMySQL::dbGetInfo("MySQLResult")`](https://r-dbi.r-universe.dev/RMySQL/reference/query.html)
+- [`RMySQL::dbGetInfo("MySQLResult")`](https://rdrr.io/pkg/RMySQL/man/query.html)
 
 - [`RPostgres::dbGetInfo("PqConnection")`](https://rpostgres.r-dbi.org/reference/PqConnection-class.html)
 
@@ -70,12 +72,6 @@ that are implemented in various backend packages.
 - [`RPostgreSQL::dbGetInfo("PostgreSQLDriver")`](https://rdrr.io/pkg/RPostgreSQL/man/dbGetInfo-methods.html)
 
 - [`RPostgreSQL::dbGetInfo("PostgreSQLResult")`](https://rdrr.io/pkg/RPostgreSQL/man/dbGetInfo-methods.html)
-
-- [`RPresto::dbGetInfo("PrestoConnection")`](https://rdrr.io/pkg/RPresto/man/dbGetInfo.html)
-
-- [`RPresto::dbGetInfo("PrestoDriver")`](https://rdrr.io/pkg/RPresto/man/dbGetInfo.html)
-
-- [`RPresto::dbGetInfo("PrestoResult")`](https://rdrr.io/pkg/RPresto/man/dbGetInfo.html)
 
 - [`RSQLite::dbGetInfo("SQLiteConnection")`](https://rsqlite.r-dbi.org/reference/SQLiteConnection-class.html)
 
@@ -110,7 +106,7 @@ dbGetInfo(dbObj, ...)
 ## Value
 
 For objects of class
-[DBI::DBIDriver](https://dbi.r-dbi.org/reference/DBIDriver-class.md),
+[DBIDriver](https://dbi.r-dbi.org/reference/DBIDriver-class.md),
 `dbGetInfo()` returns a named list that contains at least the following
 components:
 
@@ -119,7 +115,7 @@ components:
 - `client.version`: the version of the DBMS client library.
 
 For objects of class
-[DBI::DBIConnection](https://dbi.r-dbi.org/reference/DBIConnection-class.md),
+[DBIConnection](https://dbi.r-dbi.org/reference/DBIConnection-class.md),
 `dbGetInfo()` returns a named list that contains at least the following
 components:
 
@@ -135,27 +131,27 @@ components:
   component. Components that are not applicable should be set to `NA`.
 
 For objects of class
-[DBI::DBIResult](https://dbi.r-dbi.org/reference/DBIResult-class.md),
+[DBIResult](https://dbi.r-dbi.org/reference/DBIResult-class.md),
 `dbGetInfo()` returns a named list that contains at least the following
 components:
 
 - `statatment`: the statement used with
-  [`DBI::dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md)
-  or [`DBI::dbExecute()`](https://dbi.r-dbi.org/reference/dbExecute.md),
-  as returned by
-  [`DBI::dbGetStatement()`](https://dbi.r-dbi.org/reference/dbGetStatement.md),
+  [`dbSendQuery()`](https://dbi.r-dbi.org/reference/dbSendQuery.md) or
+  [`dbExecute()`](https://dbi.r-dbi.org/reference/dbExecute.md), as
+  returned by
+  [`dbGetStatement()`](https://dbi.r-dbi.org/reference/dbGetStatement.md),
 
 - `row.count`: the number of rows fetched so far (for queries), as
   returned by
-  [`DBI::dbGetRowCount()`](https://dbi.r-dbi.org/reference/dbGetRowCount.md),
+  [`dbGetRowCount()`](https://dbi.r-dbi.org/reference/dbGetRowCount.md),
 
 - `rows.affected`: the number of rows affected (for statements), as
   returned by
-  [`DBI::dbGetRowsAffected()`](https://dbi.r-dbi.org/reference/dbGetRowsAffected.md)
+  [`dbGetRowsAffected()`](https://dbi.r-dbi.org/reference/dbGetRowsAffected.md)
 
 - `has.completed`: a logical that indicates if the query or statement
   has completed, as returned by
-  [`DBI::dbHasCompleted()`](https://dbi.r-dbi.org/reference/dbHasCompleted.md).
+  [`dbHasCompleted()`](https://dbi.r-dbi.org/reference/dbHasCompleted.md).
 
 ## Implementation notes
 
@@ -229,9 +225,9 @@ Other DBIResult generics:
 ``` r
 dbGetInfo(RSQLite::SQLite())
 #> $driver.version
-#> [1] ‘2.4.6’
+#> [1] ‘3.54.1’
 #> 
 #> $client.version
-#> [1] ‘3.51.2’
+#> [1] ‘3.54.1’
 #> 
 ```

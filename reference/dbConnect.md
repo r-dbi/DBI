@@ -27,7 +27,7 @@ that are implemented in various backend packages.
 
 - [`duckdb::dbConnect("duckdb_driver")`](https://r.duckdb.org/reference/duckdb.html)
 
-- [`lazysf::dbConnect("SFSQLDriver")`](https://hypertidy.github.io/lazysf/reference/dbConnect-SFSQLDriver-method.html)
+- [`lazysf::dbConnect("GDALVectorDriver")`](https://hypertidy.github.io/lazysf/reference/dbConnect-GDALVectorDriver-method.html)
 
 - [`odbc::dbConnect("DatabricksOdbcDriver")`](https://odbc.r-dbi.org/reference/databricks.html)
 
@@ -45,9 +45,9 @@ that are implemented in various backend packages.
 
 - [`RMariaDB::dbConnect("MariaDBDriver")`](https://rmariadb.r-dbi.org/reference/dbConnect-MariaDBDriver-method.html)
 
-- [`RMySQL::dbConnect("MySQLConnection")`](https://r-dbi.r-universe.dev/RMySQL/reference/dbConnect-MySQLDriver-method.html)
+- [`RMySQL::dbConnect("MySQLConnection")`](https://rdrr.io/pkg/RMySQL/man/dbConnect-MySQLDriver-method.html)
 
-- [`RMySQL::dbConnect("MySQLDriver")`](https://r-dbi.r-universe.dev/RMySQL/reference/dbConnect-MySQLDriver-method.html)
+- [`RMySQL::dbConnect("MySQLDriver")`](https://rdrr.io/pkg/RMySQL/man/dbConnect-MySQLDriver-method.html)
 
 - [`RPostgres::dbConnect("PqDriver")`](https://rpostgres.r-dbi.org/reference/Postgres.html)
 
@@ -58,8 +58,6 @@ that are implemented in various backend packages.
 - [`RPostgreSQL::dbConnect("PostgreSQLConnection")`](https://rdrr.io/pkg/RPostgreSQL/man/dbConnect-methods.html)
 
 - [`RPostgreSQL::dbConnect("PostgreSQLDriver")`](https://rdrr.io/pkg/RPostgreSQL/man/dbConnect-methods.html)
-
-- [`RPresto::dbConnect("PrestoDriver")`](https://rdrr.io/pkg/RPresto/man/Presto.html)
 
 - [`RSQLite::dbConnect("SQLiteConnection")`](https://rsqlite.r-dbi.org/reference/SQLite.html)
 
@@ -92,7 +90,7 @@ dbConnect(drv, ...)
 ## Value
 
 `dbConnect()` returns an S4 object that inherits from
-[DBI::DBIConnection](https://dbi.r-dbi.org/reference/DBIConnection-class.md).
+[DBIConnection](https://dbi.r-dbi.org/reference/DBIConnection-class.md).
 This object is used to communicate with the database engine.
 
 A [`format()`](https://rdrr.io/r/base/format.html) method is defined for
