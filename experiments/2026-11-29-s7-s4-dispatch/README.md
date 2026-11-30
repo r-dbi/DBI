@@ -38,8 +38,7 @@ It installs four builds, each into a library of its own; the vendored copy itsel
     It also knows base types other than `class_double`, `class_missing`, `NULL`, and `class_any` next to another class.
   - It keeps a method that `setMethod()` registered for the same signature.
     `method(generic, signature) <- NULL` removes only S7's own copies.
-    S7 recognizes a copy that it recorded, or one whose function is that of the S7 method for the signature, before or after the change.
-    The second rule covers copies that another package made for the generic at its own installation.
+    S7 recognizes a copy that it recorded with the generic in this session or in the generic's package.
   - `S4_generic()` registers S4 copies of methods registered before it.
     `S4_register()` registers S4 copies of existing methods for the class it registers.
     It does so on every linked generic that the methods package has cached.
@@ -78,8 +77,9 @@ The scripts:
   which method a generic made with `S4_generic()` calls, and what S7 and S4 tools report.
   It covers single and multiple dispatch, registered and unregistered S7 classes, base types, a union, `super()` and `callNextMethod()`.
   It also covers classes registered with S4 after their methods, and a `setMethod()` for the signature of an S7 method.
-- [`foreign-copies.sh`](foreign-copies.sh), with `S7v` and `S7m`: two tiny packages, `pkgG` with a generic made with `S4_generic()`.
-  `pkgH` registers a method for it at top level and in `.onLoad`; a session then changes and removes that method.
+- [`foreign-copies.sh`](foreign-copies.sh), with `S7v` and `S7m`: three tiny packages, `pkgG` with a generic made with `S4_generic()`.
+  `pkgH` registers methods for it at top level and with `S7_on_load()` in `.onLoad`, one with an argument the generic lacks.
+  `pkgK` registers one at top level only; a session then changes and removes these methods.
 - [`probe-dbi.R`](probe-dbi.R), with each S7 variant of DBI and the two binaries:
   `getMethod()`, `existsMethod()`, `selectMethod()`, `showMethods()` and `callNextMethod()` on DBI's method for `dbGetQuery()`.
   Also the backends' connection classes as the session sees them, and S7 properties on a fresh S4 subclass of `DBIConnection`.
@@ -101,6 +101,7 @@ The scripts:
   - [`bench-dispatch.R`](../2026-11-29-s7-vendored/bench-dispatch.R) of the previous record with all four builds of S7;
   - [`bench-pieces.R`](bench-pieces.R) with `S7v` and `S7f`;
   - [`bench-register.R`](bench-register.R) with `S7v` and `S7m`: `S4_register()` with 20 linked generics of 20 methods each;
+    also `method<-` for an S4 class on one of them;
   - [`bench.sh`](bench.sh), three interleaved rounds for `main`, `s7v`, `s7m` and `s7mo`:
     [`bench-dbi-dispatch.R`](bench-dbi-dispatch.R) times `dbGetQuery()` without a database;
     [`bench-dbgetquery.R`](../2026-11-29-s7/bench-dbgetquery.R) of the first record times it on RSQLite, with `min_iterations = 5000`.
@@ -150,10 +151,12 @@ The scripts:
 - The test suite of S7 1.0.0 gives 615 tests with 0 failures and 3 skipped against all four builds (`output/s7-tests-*.txt`).
   `S7-s4-dispatch.diff` changes only generics made with `S4_generic()`, which the vendored S7 added, and `S4_register()`.
   `S7-s4-dispatch.diff` makes `S4_register()` scan the cached S4 generics for linked ones.
-  It took 24 to 28 ms per class with `S7m` and 18 to 21 ms with `S7v`, in three rounds of 50 classes.
+  It took 26 to 41 ms per class with `S7m` and 20 to 25 ms with `S7v`, in three rounds of 50 classes.
   The session had 20 linked generics of 20 methods each and 177 S4 generics cached
   ([`output/bench-register-S7m.txt`](output/bench-register-S7m.txt), [`output/bench-register-S7v.txt`](output/bench-register-S7v.txt)).
-  With the few generics of `probe-mirror.R`, the two were 15.2 and 12.9 ms.
+  With the few generics of `probe-mirror.R`, the two were 27.8 and 15.6 ms.
+  `method<-` for an S4 class on a linked generic took 3.3 to 3.9 ms per call with `S7m` and 1.2 to 1.8 ms with `S7v`.
+  The extra time is `setMethod()` for the S4 copy.
   `S7-fast-dispatch.diff` no longer calls `obj_dispatch()` in R for the common cases, so tracing or mocking it sees fewer calls.
   `ns_S7` in S7's C code is set when the shared library is loaded.
   It already pointed to the first namespace after S7 was unloaded and loaded again, and the patch leaves it so.
@@ -203,11 +206,13 @@ With `S7m`, S4 dispatch chooses among the S4 copies, so for classes S4 knows, S4
   S4 then finds the copy of the method for `list`, the class's other class, while S7 would call the method for the S3 class.
   A package should register such a class with `S4_register()`, or with `setOldClass()` before its methods.
 - A `setMethod()` for the signature of a later S7 method stays, and `<- NULL` on the S7 method leaves it, with both builds.
+  So does one registered with the same function as the S7 method, and one equal to it in value.
 - A copy that another package froze into its installation for the generic is replaced by `method<-` and removed by `<- NULL`
-  ([`output/foreign-copies.txt`](output/foreign-copies.txt)).
-  A first version recognized only the copies recorded with the generic, which such a copy is not.
-  It kept calling the frozen method after `method<-`, while `method()` named the new one.
-  A copy whose function `setMethod()` had to wrap, because its formals differ from the generic's, is still not recognized.
+  if that package calls `S7_on_load()` in its `.onLoad` ([`output/foreign-copies.txt`](output/foreign-copies.txt)).
+  `S7_on_load()` registers the method again before `methods::cacheMetaData()`, so S7 records the copy in the session.
+  This holds for a copy that `setMethod()` wraps in `.local`, because the method has an argument the generic lacks.
+  A package that skips `S7_on_load()`, which S7 requires for methods on another package's generic, keeps its frozen copy.
+  After `method<-` in the session, S4 still calls the frozen method while `method()` names the new one, and `<- NULL` leaves it.
 
 ### DBI's own methods at load time instead of installation time
 
@@ -315,8 +320,8 @@ Read from the sources on 2026-11-29; not measured.
     say CRAN rebuilds Windows binaries of reverse dependencies and has not done so for macOS;
   - a thread on r-sig-mac ([2023-09](https://stat.ethz.ch/pipermail/r-sig-mac/2023-September/014857.html))
     asks for rebuilds when a `LinkingTo` dependency changes;
-  - a [2026 report on the R developer blog](https://svn.r-project.org/R-dev-web/trunk/Blog2/content/post/2026-06-17-STF-project-milestone-2.Rmd)
-    describes a planned versioning of rebuilt binaries; fetching it returned HTTP 503.
+  - a report on the R developer blog describes a planned versioning of rebuilt binaries; fetching it returned HTTP 503:
+    <https://svn.r-project.org/R-dev-web/trunk/Blog2/content/post/2026-06-17-STF-project-milestone-2.Rmd>.
 - For r-universe, two web searches for how it rebuilds packages when a dependency is updated found no documentation page on it.
   docs.r-universe.dev itself was not read.
 - Analysis, not measured: a source install against the new DBI has fresh class definitions.
@@ -353,7 +358,6 @@ In the cases measured, that refuses installations made before the new DBI and le
 - Registering S4 copies only where S4 and S7 choose alike, such as single dispatch on S4 classes.
 - `setOldClass()` or `setClassUnion()` for a class after its S7 methods, which S7 does not see; only the `setOldClass()` case was probed.
 - `S4_register()` from a sealed namespace, where the S4 copies cannot be registered.
-- Methods whose formals differ from the generic's, for which `setMethod()` makes a wrapper that S7 does not recognize as its copy.
 - A refresh hook for backends DBI does not name, for example from DBI's reverse dependencies among installed packages.
   Also refreshing at `dbConnect()` instead, and objects saved with an old layout.
 - A stamp check when a backend's namespace loads.

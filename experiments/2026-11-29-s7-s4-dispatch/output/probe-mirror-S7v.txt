@@ -29,12 +29,15 @@ S7 1.0.0.9000 from S7v
   f(<lateS3>), S4_register() of the S3 class after method<-: S7 method for lateS3
   f(<lateS3b>), setOldClass() after method<-: S7 method for lateS3b
   method(f, object = <lateS3b>): S3<lateS3b>
-  time per S4_register() of a new class, with these generics linked: 12.9 ms
+  time per S4_register() of a new class, with these generics linked: 15.6 ms
 
 ## A method registered with setMethod() for the same signature
   f(new('OtherChild')) after setMethod() and method<-: S4 method for Other
   f(new('OtherChild')) after method<- NULL: S4 method for Other
   existsMethod('f', 'Other'): TRUE
+  f(new('SharedChild')) after both and method<- NULL: the same function, registered with setMethod() and method<-
+Overwriting method f(S4<Equal>)
+  f(new('EqualChild')), setMethod() equal in value to an S7 method, after a second method<-: equal text
 
 ## A method registered with setMethod() for a less specific class
   f(Reg7()), S7 method for Reg7 too: S4 method for Base7
