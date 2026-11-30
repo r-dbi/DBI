@@ -6,6 +6,18 @@
 #' @section Implementation note:
 #' Individual drivers are free to implement single or multiple simultaneous connections.
 #'
+#' The `.dbi` slot, a named list, is reserved for DBI.
+#' [dbConnect()] keeps the driver there as `drv`.
+#' See [dbConnect()] for what is kept
+#' if it is called with a connector or with a connection.
+#' Backends must not write to it.
+#' Read it with `attr(con, ".dbi", exact = TRUE)`, not `con@.dbi`,
+#' because objects from a backend installed against an older version of DBI,
+#' or deserialized from one, lack the slot.
+#' For such an object, `attr()` returns `NULL` when DBI has stored nothing,
+#' for instance if it was not created through DBI's generics
+#' or was deserialized from an older version of DBI.
+#'
 #' @docType class
 #' @name DBIConnection-class
 #' @family DBI classes
@@ -20,7 +32,12 @@
 #' dbDisconnect(con)
 #' }
 #' @export
-setClass("DBIConnection", contains = c("DBIObject", "VIRTUAL"))
+setClass(
+  "DBIConnection",
+  slots = c(.dbi = "list"),
+  prototype = prototype(.dbi = list()),
+  contains = c("DBIObject", "VIRTUAL")
+)
 
 show_connection <- function(object) {
   cat("<", is(object)[1], ">\n", sep = "")

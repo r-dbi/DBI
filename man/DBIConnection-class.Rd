@@ -11,6 +11,18 @@ and it provides access to dynamic queries, result sets, DBMS session management 
 \section{Implementation note}{
 
 Individual drivers are free to implement single or multiple simultaneous connections.
+
+The \code{.dbi} slot, a named list, is reserved for DBI.
+\code{\link[=dbConnect]{dbConnect()}} keeps the driver there as \code{drv}.
+See \code{\link[=dbConnect]{dbConnect()}} for what is kept
+if it is called with a connector or with a connection.
+Backends must not write to it.
+Read it with \code{attr(con, ".dbi", exact = TRUE)}, not \code{con@.dbi},
+because objects from a backend installed against an older version of DBI,
+or deserialized from one, lack the slot.
+For such an object, \code{attr()} returns \code{NULL} when DBI has stored nothing,
+for instance if it was not created through DBI's generics
+or was deserialized from an older version of DBI.
 }
 
 \examples{
