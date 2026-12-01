@@ -1,0 +1,490 @@
+# Codemod: moves a package's top-level class and method definitions into a function that .onLoad calls,
+# so that the installed package freezes no class definitions and they follow the DBI loaded at run time.
+# Usage: Rscript codemod.R <source package> <output directory>
+# Writes the converted copy to <output directory> and one line of tab-separated results to stdout:
+# package, files, moved expressions, moved with a roxygen block, flags.
+# The source is only read and parsed, never evaluated.
+#
+# What it moves, in collation order, from each top-level expression that calls one of `defining`
+# outside a function literal, also inside if(), local() or {}:
+# - an assignment `X <- <expr>` becomes `assign("X", <expr>, envir = where)`,
+#   and `X <- NULL` stays at top level, so that the binding exists and code that refers to it passes R CMD check;
+# - any other expression moves as it is, with `env = where` added to S4_register().
+# Top-level expressions that query classes or methods (`querying`) move too, as they need the classes,
+# and are flagged for review.
+# Roxygen sees only top-level blocks, so a moved expression's block stays at top level, on NULL,
+# with the tags roxygen would have derived from the call: @name, @exportClass, @exportMethod, @export <name>,
+# @usage for methods and generics, and @docType class.
+# .onLoad, existing or added, first calls .dbi_define(), which uses DBI::dbiDefineBackend() where DBI has it.
+
+defining <- c(
+  "setClass",
+  "setClassUnion",
+  "setRefClass",
+  "setValidity",
+  "setOldClass",
+  "setGeneric",
+  "setMethod",
+  "setReplaceMethod",
+  "setAs",
+  "new_class",
+  "S4_register",
+  "method<-"
+)
+querying <- c(
+  "getMethod",
+  "selectMethod",
+  "existsMethod",
+  "hasMethod",
+  "getClass",
+  "getClassDef",
+  "new",
+  "validObject",
+  "slotNames",
+  "showMethods",
+  "isVirtualClass",
+  "removeMethod",
+  "getGenerics"
+)
+
+args <- commandArgs(TRUE)
+src <- normalizePath(args[[1]])
+out <- args[[2]]
+pkg <- basename(src)
+
+unlink(out, recursive = TRUE)
+dir.create(dirname(out), recursive = TRUE, showWarnings = FALSE)
+tmp <- tempfile(tmpdir = dirname(out))
+dir.create(tmp)
+stopifnot(file.copy(src, tmp, recursive = TRUE))
+stopifnot(file.rename(file.path(tmp, pkg), out))
+unlink(tmp, recursive = TRUE)
+unlink(file.path(out, "MD5"))
+flags <- character()
+flag <- function(...) flags <<- c(flags, paste0(...))
+
+# Collation order
+desc <- read.dcf(file.path(out, "DESCRIPTION"))
+pkg <- unname(desc[1, "Package"])
+files <- list.files(file.path(out, "R"), pattern = "\\.[RrSsq]$")
+if ("Collate" %in% colnames(desc)) {
+  collate <- scan(text = desc[1, "Collate"], what = "", quiet = TRUE)
+  files <- collate[collate %in% files]
+} else {
+  files <- files[order(files, method = "radix")]
+}
+if (length(list.dirs(file.path(out, "R"), recursive = FALSE)) > 0) {
+  flag("platform R/ subdirectories not converted")
+}
+
+fn_name <- function(x) {
+  if (is.name(x)) {
+    return(as.character(x))
+  }
+  if (
+    is.call(x) &&
+      (identical(x[[1]], as.name("::")) || identical(x[[1]], as.name(":::")))
+  ) {
+    return(as.character(x[[3]]))
+  }
+  NA_character_
+}
+
+# Names of the calls in an expression, outside function literals
+calls_outside_functions <- function(e) {
+  if (!is.call(e)) {
+    return(character())
+  }
+  head <- e[[1]]
+  if (identical(head, as.name("function"))) {
+    return(character())
+  }
+  name <- fn_name(head)
+  res <- if (is.na(name)) character() else name
+  # `method(g, X) <- f`
+  if (
+    name %in%
+      c("<-", "=", "<<-") &&
+      is.call(e[[2]]) &&
+      identical(fn_name(e[[2]][[1]]), "method")
+  ) {
+    res <- c(res, "method<-")
+  }
+  for (k in seq_along(e)[-1]) {
+    x <- e[[k]]
+    if (!missing(x) && is.call(x)) {
+      res <- c(res, calls_outside_functions(x))
+    }
+  }
+  res
+}
+# Names of the calls inside function literals
+calls_inside_functions <- function(e, inside = FALSE) {
+  if (!is.call(e)) {
+    return(character())
+  }
+  head <- e[[1]]
+  if (identical(head, as.name("function"))) {
+    inside <- TRUE
+  }
+  name <- fn_name(head)
+  res <- if (inside && !is.na(name)) name else character()
+  for (k in seq_along(e)[-1]) {
+    x <- e[[k]]
+    if (!missing(x) && is.call(x)) {
+      res <- c(res, calls_inside_functions(x, inside))
+    }
+  }
+  res
+}
+
+# Top-level function definitions, for the formals of methods given by name
+top_functions <- list()
+parsed <- list()
+for (f in files) {
+  path <- file.path(out, "R", f)
+  lines <- readLines(path, warn = FALSE)
+  exprs <- tryCatch(parse(path, keep.source = TRUE), error = function(e) e)
+  if (inherits(exprs, "error")) {
+    flag("parse error in ", f)
+    next
+  }
+  parsed[[f]] <- list(lines = lines, exprs = exprs)
+  for (e in exprs) {
+    if (
+      is.call(e) &&
+        fn_name(e[[1]]) %in% c("<-", "=") &&
+        is.name(e[[2]]) &&
+        is.call(e[[3]]) &&
+        identical(e[[3]][[1]], as.name("function"))
+    ) {
+      top_functions[[as.character(e[[2]])]] <- e[[3]][[2]]
+    }
+  }
+}
+
+# Usage as roxygen writes it: on one line if the call with the bare name fits into 80 columns,
+# otherwise one argument per line. Backslashes are escaped for Rd.
+usage_lines <- function(head, fmls, name = head) {
+  parts <- gsub("\\", "\\\\", formals_parts(fmls), fixed = TRUE)
+  one <- paste0(head, "(", paste(parts, collapse = ", "), ")")
+  if (
+    nchar(paste0(name, "(", paste(parts, collapse = ", "), ")")) <= 80 ||
+      length(parts) == 0
+  ) {
+    return(paste0("#' @usage ", one))
+  }
+  c(
+    paste0("#' @usage ", head, "("),
+    paste0("#'   ", parts, c(rep(",", length(parts) - 1), "")),
+    "#' )"
+  )
+}
+formals_parts <- function(fmls) {
+  if (is.null(fmls)) {
+    return(character())
+  }
+  vapply(
+    names(fmls),
+    function(n) {
+      if (identical(fmls[[n]], quote(expr = ))) {
+        n
+      } else {
+        paste0(n, " = ", paste(deparse(fmls[[n]]), collapse = " "))
+      }
+    },
+    ""
+  )
+}
+literal_strings <- function(e) {
+  if (is.character(e)) {
+    return(e)
+  }
+  if (is.call(e) && fn_name(e[[1]]) %in% c("c", "signature")) {
+    parts <- lapply(as.list(e)[-1], literal_strings)
+    if (any(vapply(parts, is.null, NA))) {
+      return(NULL)
+    }
+    return(unlist(parts))
+  }
+  NULL
+}
+call_arg <- function(call, name, pos) {
+  a <- as.list(call)[-1]
+  nms <- names(a)
+  if (!is.null(nms) && name %in% nms) {
+    return(a[[name]])
+  }
+  unnamed <- if (is.null(nms)) seq_along(a) else which(nms == "")
+  if (length(unnamed) >= pos) a[[unnamed[[pos]]]] else NULL
+}
+fun_formals <- function(def) {
+  if (is.call(def) && identical(def[[1]], as.name("function"))) {
+    return(def[[2]])
+  }
+  if (is.name(def)) {
+    return(top_functions[[as.character(def)]])
+  }
+  NULL
+}
+
+# Tags roxygen derives from a call it sees at top level, written out for a block on NULL
+roxygen_tags <- function(call, block) {
+  has <- function(tag) any(grepl(paste0("^#'\\s*@", tag, "\\b"), block))
+  name <- fn_name(call[[1]])
+  bare_export <- grepl("^#'\\s*@export\\s*$", block)
+  tags <- character()
+  export <- character()
+  if (name %in% c("setClass", "setClassUnion", "setRefClass")) {
+    cl <- literal_strings(call_arg(call, "Class", 1))
+    if (is.null(cl)) {
+      return(NULL)
+    }
+    if (!has("name")) {
+      tags <- c(tags, paste0("#' @name ", cl, "-class"))
+    }
+    if (!has("docType")) {
+      tags <- c(tags, "#' @docType class")
+    }
+    export <- paste0("#' @exportClass ", cl)
+  } else if (name %in% c("setMethod", "setReplaceMethod")) {
+    g <- literal_strings(call_arg(call, "f", 1))
+    sig <- literal_strings(call_arg(call, "signature", 2))
+    if (is.null(g) || is.null(sig)) {
+      return(NULL)
+    }
+    if (name == "setReplaceMethod") {
+      g <- paste0(g, "<-")
+    }
+    if (!has("name")) {
+      tags <- c(
+        tags,
+        paste0("#' @name ", g, ",", paste(sig, collapse = ","), "-method")
+      )
+    }
+    if (!has("usage")) {
+      fmls <- fun_formals(call_arg(call, "definition", 3))
+      if (is.null(fmls)) {
+        flag("no usage for ", g, " method: definition not found")
+      } else {
+        tags <- c(
+          tags,
+          usage_lines(
+            paste0("\\S4method{", g, "}{", paste(sig, collapse = ","), "}"),
+            fmls,
+            g
+          )
+        )
+      }
+    }
+    export <- paste0("#' @exportMethod ", g)
+  } else if (name == "setGeneric") {
+    g <- literal_strings(call_arg(call, "name", 1))
+    if (is.null(g)) {
+      return(NULL)
+    }
+    if (!has("name")) {
+      tags <- c(tags, paste0("#' @name ", g))
+    }
+    if (!has("usage")) {
+      fmls <- fun_formals(call_arg(call, "def", 2))
+      if (is.null(fmls)) {
+        fmls <- top_functions[[g]]
+      }
+      if (!is.null(fmls)) {
+        tags <- c(tags, usage_lines(g, fmls))
+      }
+    }
+    export <- paste0("#' @export ", g)
+  } else {
+    return(NULL)
+  }
+  block[bare_export] <- export
+  c(block, tags)
+}
+
+assign_target <- function(e) {
+  if (is.call(e) && fn_name(e[[1]]) %in% c("<-", "=") && is.name(e[[2]])) {
+    return(list(name = as.character(e[[2]]), value = e[[3]]))
+  }
+  NULL
+}
+
+moved <- character()
+n_moved <- 0
+n_block <- 0
+runtime <- character()
+for (f in names(parsed)) {
+  lines <- parsed[[f]]$lines
+  exprs <- parsed[[f]]$exprs
+  srcrefs <- attr(exprs, "srcref")
+  keep <- rep(TRUE, length(lines))
+  replacement <- list()
+  for (i in seq_along(exprs)) {
+    e <- exprs[[i]]
+    sr <- srcrefs[[i]]
+    calls <- calls_outside_functions(e)
+    runtime <- c(runtime, intersect(calls_inside_functions(e), defining))
+    def <- any(calls %in% defining)
+    query <- any(calls %in% querying)
+    if (!def && !query) {
+      next
+    }
+    if (query && !def) {
+      flag(
+        "query moved in ",
+        f,
+        ":",
+        sr[[1]],
+        " (",
+        paste(intersect(calls, querying), collapse = ","),
+        ")"
+      )
+    }
+    if ("setRefClass" %in% calls) {
+      flag("setRefClass in ", f, ":", sr[[1]])
+    }
+    first <- sr[[1]]
+    last <- sr[[3]]
+    others <- vapply(
+      srcrefs[-i],
+      function(s) s[[3]] >= first && s[[1]] <= last,
+      NA
+    )
+    if (any(others)) {
+      flag("shared line in ", f, ":", first, ", not moved")
+      next
+    }
+    text <- as.character(sr, useSource = TRUE)
+    # S4_register() defines its S4 class in the caller's environment, which is no longer the namespace
+    if ("S4_register" %in% calls && !any(grepl("env\\s*=", text))) {
+      n <- length(text)
+      text[[n]] <- sub("\\)$", ", env = where)", text[[n]])
+    }
+    target <- assign_target(e)
+    top <- character()
+    if (!is.null(target)) {
+      text[[1]] <- sub(
+        "^`?[A-Za-z.][A-Za-z0-9._]*`?\\s*(<-|=)\\s*",
+        "",
+        text[[1]]
+      )
+      text <- c(
+        paste0('assign("', target$name, '", ', text[[1]]),
+        text[-1]
+      )
+      text[[length(text)]] <- paste0(text[[length(text)]], ", envir = where)")
+      top <- paste0(target$name, " <- NULL")
+    }
+    # The roxygen block directly above
+    b <- first - 1
+    while (b >= 1 && grepl("^\\s*#'", lines[[b]])) {
+      b <- b - 1
+    }
+    block <- if (b + 1 <= first - 1) lines[(b + 1):(first - 1)] else character()
+    new_top <- top
+    if (length(block) > 0) {
+      n_block <- n_block + 1
+      call <- if (is.null(target)) e else target$value
+      tagged <- if (is.call(call)) roxygen_tags(call, block) else NULL
+      if (is.null(tagged)) {
+        flag("roxygen block kept unchanged in ", f, ":", first)
+        tagged <- block
+      }
+      new_top <- c(tagged, "NULL", top)
+      keep[(b + 1):(first - 1)] <- FALSE
+    }
+    keep[first:last] <- FALSE
+    replacement[[as.character(first)]] <- new_top
+    moved <- c(moved, paste0("  # ", f, ":", first), paste0("  ", text))
+    n_moved <- n_moved + 1
+  }
+  if (length(replacement) == 0) {
+    next
+  }
+  res <- character()
+  for (l in seq_along(lines)) {
+    r <- replacement[[as.character(l)]]
+    if (!is.null(r)) {
+      res <- c(res, r)
+    }
+    if (keep[[l]]) {
+      res <- c(res, lines[[l]])
+    }
+  }
+  writeLines(res, file.path(out, "R", f))
+}
+if (length(runtime) > 0) {
+  flag("defines at run time: ", paste(sort(unique(runtime)), collapse = ","))
+}
+
+# .onLoad: call .dbi_define() first
+onload_found <- FALSE
+for (f in names(parsed)) {
+  path <- file.path(out, "R", f)
+  lines <- readLines(path, warn = FALSE)
+  i <- grep("^\\.onLoad\\s*(<-|=)\\s*function\\s*\\(", lines)
+  if (length(i) == 0) {
+    next
+  }
+  onload_found <- TRUE
+  for (j in rev(i)) {
+    k <- j
+    while (k <= length(lines) && !grepl("\\{\\s*(#.*)?$", lines[[k]])) {
+      k <- k + 1
+    }
+    if (k > length(lines)) {
+      flag(".onLoad without braces in ", f)
+      next
+    }
+    lines <- append(lines, "  .dbi_define()", after = k)
+  }
+  writeLines(lines, path)
+}
+
+generated <- c(
+  "# Generated by codemod.R of the DBI experiment 2026-11-30-dbi2-release.",
+  "# The classes and methods of this package, defined when it loads instead of when it is installed,",
+  "# so that they extend the classes of the DBI loaded now. .onLoad calls .dbi_define().",
+  ".dbi_define_classes_and_methods <- function(where) {",
+  moved,
+  "  invisible()",
+  "}",
+  "",
+  ".dbi_define <- function(where = topenv(parent.frame())) {",
+  '  if ("dbiDefineBackend" %in% getNamespaceExports("DBI")) {',
+  '    getExportedValue("DBI", "dbiDefineBackend")(.dbi_define_classes_and_methods, where)',
+  "  } else {",
+  "    .dbi_define_classes_and_methods(where)",
+  "  }",
+  "}",
+  if (!onload_found) {
+    c("", ".onLoad <- function(libname, pkgname) {", "  .dbi_define()", "}")
+  }
+)
+if (n_moved > 0) {
+  writeLines(generated, file.path(out, "R", "zzz-dbi-define.R"))
+  # Collate field: append the new file
+  dlines <- readLines(file.path(out, "DESCRIPTION"))
+  ci <- grep("^Collate:", dlines)
+  if (length(ci) == 1) {
+    end <- ci
+    while (end < length(dlines) && grepl("^\\s", dlines[[end + 1]])) {
+      end <- end + 1
+    }
+    dlines <- append(dlines, "    'zzz-dbi-define.R'", after = end)
+    writeLines(dlines, file.path(out, "DESCRIPTION"))
+  }
+} else {
+  flag("nothing to move")
+}
+
+cat(
+  pkg,
+  length(files),
+  n_moved,
+  n_block,
+  if (length(flags)) paste(unique(flags), collapse = "; ") else "-",
+  sep = "\t"
+)
+cat("\n")
