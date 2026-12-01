@@ -7,7 +7,9 @@
 # so a fresh source install of a backend that defines its classes at top level is refused too.
 # For S4, that is a class definition `.__C__<name>` in that database.
 # For S7, it is an S7 class object in the namespace whose parent chain reaches one of DBI's classes
-# through a copy instead of DBI's own class object; only packages that import S7 are scanned for these.
+# through a copy instead of DBI's own class object.
+# Only packages that use S7, by their NAMESPACE or their DESCRIPTION, are scanned for these.
+# A copy of one of DBI's own classes, such as `conn_class <- DBI::DBIConnection`, is an alias, not a subclass, and passes.
 # A package loaded with pkgload::load_all() has no lazy-load database: its code was just sourced,
 # so its classes are current and it passes.
 
@@ -59,7 +61,7 @@ frozen_dbi_classes <- function(pkg) {
       hits <- c(hits, name)
     }
   }
-  if ("S7" %in% names(getNamespaceImports(ns))) {
+  if (uses_s7(pkg, ns, path)) {
     hits <- c(
       hits,
       frozen_s7_classes(ns, all_vars[!startsWith(all_vars, ".__")])
@@ -68,11 +70,29 @@ frozen_dbi_classes <- function(pkg) {
   hits
 }
 
+uses_s7 <- function(pkg, ns, path) {
+  if ("S7" %in% names(getNamespaceImports(ns))) {
+    return(TRUE)
+  }
+  desc <- tryCatch(
+    read.dcf(file.path(path, "DESCRIPTION"), fields = c("Depends", "Imports")),
+    error = function(e) NULL
+  )
+  !is.null(desc) && any(grepl("\\bS7\\b", desc[!is.na(desc)]))
+}
+
 frozen_s7_classes <- function(ns, vars) {
   dbi <- asNamespace("DBI")
   hits <- character()
   for (var in vars) {
     class <- get0(var, envir = ns, inherits = FALSE)
+    if (
+      inherits(class, "S7_class") &&
+        attr(class, "name", exact = TRUE) %in% dbi_base_classes
+    ) {
+      # An alias of one of DBI's own classes
+      next
+    }
     while (inherits(class, "S7_class")) {
       name <- attr(class, "name", exact = TRUE)
       if (name %in% dbi_base_classes) {
@@ -137,7 +157,7 @@ refuse_backend <- function(pkg, classes, action) {
     pkg,
     "' defines classes that extend DBI's classes when it is installed",
     " instead of when it loads: ",
-    paste(classes, collapse = ", "),
+    paste(unique(sub("^.*::", "", classes)), collapse = ", "),
     ".\n",
     "DBI ",
     format(utils::packageVersion("DBI")),

@@ -32,8 +32,15 @@ for p in $pkgs; do
   (cd "$R" && diff -ru "orig-$p/NAMESPACE" "conv-$p/NAMESPACE" > "diff-$p.txt"; diff -ru "orig-$p/man" "conv-$p/man" >> "diff-$p.txt") || true
   ns=$(cd "$R" && diff "orig-$p/NAMESPACE" "conv-$p/NAMESPACE" | grep -c '^[<>]' || true)
   man=$(cd "$R" && diff -rq "orig-$p/man" "conv-$p/man" | sed -E 's|.*/man/([^ ]*).*|\1|' | sort -u | tr '\n' ' ' || true)
+  warn_orig=$(grep -h -c -E 'Warning|✖' "$R/log-orig-$p.txt" || true)
   warn=$(grep -h -c -E 'Warning|✖' "$R/log-conv-$p.txt" || true)
-  echo "$p:$st NAMESPACE lines differing: $ns; man/ files differing: ${man:-none}; warnings of the converted run: $warn" > "$res.part"
+  inherit=$(grep -h -c '@inheritParams failed' "$R/log-conv-$p.txt" || true)
+  # Rd files whose usage has arguments without documentation, as R CMD check reports them
+  docs=
+  for s in orig conv; do
+    docs="$docs $s $(Rscript -e 'r <- tools::checkDocFiles(dir = commandArgs(TRUE)[[1]]); cat(length(r), if (length(r)) paste0("(", paste(names(r), collapse = " "), ")"))' "$R/$s-$p" 2>&1 | tail -n 1);"
+  done
+  echo "$p:$st NAMESPACE lines differing: $ns; man/ files differing: ${man:-none}; roxygen warnings as is $warn_orig, converted $warn, of which @inheritParams failed $inherit; Rd files with undocumented arguments:$docs" > "$res.part"
   mv "$res.part" "$res"
 done
 for p in $pkgs; do

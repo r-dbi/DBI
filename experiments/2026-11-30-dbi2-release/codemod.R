@@ -636,6 +636,18 @@ if (length(runtime) > 0) {
 }
 
 # .onLoad: call .dbi_define() first. Located with the parse data, so that every way of writing it is seen.
+# The parse data counts columns with tabs expanded to multiples of 8; char_index() maps them to characters.
+char_index <- function(line, col) {
+  chars <- strsplit(line, "")[[1]]
+  pos <- 0
+  for (k in seq_along(chars)) {
+    pos <- if (chars[[k]] == "\t") (pos %/% 8 + 1) * 8 else pos + 1
+    if (pos >= col) {
+      return(k)
+    }
+  }
+  length(chars)
+}
 onload_found <- FALSE
 onload_patched <- FALSE
 for (f in names(parsed)) {
@@ -648,6 +660,7 @@ for (f in names(parsed)) {
   pd <- getParseData(exprs)
   srs <- attr(exprs, "srcref")
   edits <- list()
+  handled <- 0
   for (i in seq_along(exprs)) {
     e <- exprs[[i]]
     if (
@@ -658,6 +671,7 @@ for (f in names(parsed)) {
       next
     }
     onload_found <- TRUE
+    handled <- handled + 1
     rhs <- e[[3]]
     if (!is.call(rhs) || !identical(rhs[[1]], as.name("function"))) {
       flag(
@@ -682,17 +696,29 @@ for (f in names(parsed)) {
     body <- body[order(body$line1, body$col1), ][nrow(body), ]
     edits[[length(edits) + 1]] <- body
   }
+  # Any other mention, such as assign(".onLoad", ...) or an .onLoad defined inside if (), is left to a hand edit
+  mentions <- sum(pd$text %in% c(".onLoad", "\".onLoad\"", "'.onLoad'"))
+  if (mentions > handled) {
+    onload_found <- TRUE
+    flag(
+      ".onLoad mentioned in another form in ",
+      f,
+      ": call .dbi_define() from it by hand"
+    )
+  }
+  original <- lines
   # From the end of the file, so that earlier positions stay valid
   for (body in rev(edits)) {
     l1 <- body$line1
-    c1 <- body$col1
+    c1 <- char_index(lines[[l1]], body$col1)
     l2 <- body$line2
-    c2 <- body$col2
+    c2 <- char_index(lines[[l2]], body$col2)
     if (substr(lines[[l1]], c1, c1) == "{") {
+      rest <- substring(lines[[l1]], c1 + 1)
       lines[[l1]] <- paste0(
         substr(lines[[l1]], 1, c1),
         "\n  .dbi_define()",
-        substring(lines[[l1]], c1 + 1)
+        if (grepl("^\\s*(#.*)?$", rest)) rest else paste0("\n  ", rest)
       )
     } else {
       lines[[l2]] <- paste0(
@@ -710,6 +736,14 @@ for (f in names(parsed)) {
   }
   if (length(edits) > 0) {
     writeLines(lines, path)
+    if (is.null(tryCatch(parse(path), error = function(e) NULL))) {
+      writeLines(original, path)
+      flag(
+        ".onLoad in ",
+        f,
+        " could not be patched: call .dbi_define() from it by hand"
+      )
+    }
   }
 }
 

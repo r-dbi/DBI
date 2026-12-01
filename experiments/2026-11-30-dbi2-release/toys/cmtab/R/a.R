@@ -1,0 +1,1 @@
+setClass("TabConnection", contains = "DBIConnection")

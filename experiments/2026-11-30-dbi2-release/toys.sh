@@ -1,7 +1,8 @@
 #!/bin/bash
 # The toy packages of toys/: codemod.R on each, installation as is against main and converted against v2,
 # roxygen on both, and a probe of the converted package under v21add.
-# s7noreg is installed as is against v2s7 and loaded with the S7 candidates, to probe the backend check.
+# s7noreg, s7colon and s7alias are installed as is against v2s7 and loaded with the S7 candidates, to probe the backend check.
+# cmtab has a tab in its .onLoad, and cmassign defines .onLoad with assign(); both are converted and loaded.
 # Writes $WORK/out/toys.txt.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -51,13 +52,34 @@ mkdir -p "$T/orig" "$T/conv"
   done
   echo
 
-  echo "### s7noreg, installed as is against v2s7, loaded with the S7 candidates"
-  inst toy-s7noreg "$here/toys/s7noreg" "$L/v2s7" "$L/S7m"
-  for v in v2s7 v21s7add; do
-    R_LIBS=$(lp "$L/toy-s7noreg" "$L/$v" "$L/S7m") Rscript -e '
-      suppressPackageStartupMessages(loadNamespace("s7noreg"))
-      cat("DBI", format(packageVersion("DBI")), "; properties of NoRegConnection:", names(s7noreg::NoRegConnection@properties), "\n")
-      r <- tryCatch({DBI:::check_backends(); "passes"}, error = function(e) paste("refuses:", sub("\n.*", "", conditionMessage(e))))
-      cat("check:", r, "\n")' 2>&1
+  for x in "s7noreg NoRegConnection" "s7colon ColonConnection" "s7alias conn_class"; do
+    set -- $x
+    echo "### $1, installed as is against v2s7, loaded with the S7 candidates"
+    inst "toy-$1" "$here/toys/$1" "$L/v2s7" "$L/S7m"
+    for v in v2s7 v21s7add; do
+      R_LIBS=$(lp "$L/toy-$1" "$L/$v" "$L/S7m") Rscript -e '
+        p <- commandArgs(TRUE)[[1]]
+        suppressPackageStartupMessages(loadNamespace(p))
+        cl <- get(commandArgs(TRUE)[[2]], asNamespace(p))
+        cat("DBI", format(packageVersion("DBI")), ";", commandArgs(TRUE)[[2]], "has properties:", names(cl@properties), "\n")
+        r <- tryCatch({DBI:::check_backends(); "passes"}, error = function(e) paste("refuses:", sub("\n.*", "", conditionMessage(e))))
+        cat("check:", r, "\n")' "$1" "$2" 2>&1
+    done
+    echo
+  done
+
+  for p in cmtab cmassign; do
+    echo "### $p"
+    Rscript "$here/codemod.R" "$here/toys/$p" "$T/conv/$p"
+    echo "--- .onLoad, converted"
+    cat "$T/conv/$p/R/aaa.R"
+    inst "toy-$p-conv" "$T/conv/$p" "$L/v2" && echo "converted: installs against v2"
+    echo "--- converted, loaded with v21add"
+    R_LIBS=$(lp "$L/toy-$p-conv" "$L/v21add") Rscript -e '
+      p <- commandArgs(TRUE)[[1]]
+      suppressPackageStartupMessages(loadNamespace(p))
+      cat(".onLoad ran:", isTRUE(getOption(paste0(p, ".loaded"))), "\n")
+      cat("classes defined:", methods::getClasses(asNamespace(p)), "\n")' "$p" 2>&1
+    echo
   done
 } > "$O/toys.txt" 2>&1

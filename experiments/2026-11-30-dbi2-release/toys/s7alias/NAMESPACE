@@ -1,0 +1,2 @@
+import(S7)
+export(conn_class, is_conn)
