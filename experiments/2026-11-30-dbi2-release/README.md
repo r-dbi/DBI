@@ -265,8 +265,8 @@ From [`output/e4-s4.txt`](output/e4-s4.txt) and [`output/e4-s7.txt`](output/e4-s
   New drivers and connections have `.dbi_ver` 1 under `v21add`, 2 under `v22default`, and `.dbi_rev` under `v22rename`.
   They have no such slot under `v22remove`, and they are valid and query under all.
   Under `v21super`, `is(con, "DBIClosable")` and `dbIsClosable(con)` are `TRUE`.
-- RSQLite's test suite gives the same counts as in E1 under `v21add`, `v21super`, `v22rename` and `v22remove` (`output/e4-tests-*.txt`).
-  It does so under `v2s7` and `v21s7add` too, which make DBI's classes S7 classes.
+- RSQLite's test suite gives the same counts as in E1 under all five S4 variants after 2.0.0 (`output/e4-tests-*.txt`).
+  It does so under `v2s7`, `v21s7add` and `v21s7super` too, which make DBI's classes S7 classes.
   So DBI could move its classes to S7 in a 2.x release without reinstalling converted S4 backends.
   Under the S7 variants, RSQLite's connections get the S7 property `.dbi` and the S4 slots `_S7_class` and `_S7_version`.
   Under `v21s7add`, they also get `.dbi_ver`.
@@ -274,6 +274,8 @@ From [`output/e4-s4.txt`](output/e4-s4.txt) and [`output/e4-s7.txt`](output/e4-s
   Under `v21add` its objects have no `.dbi_ver`.
   Under `v21super`, `is(con, "DBIClosable")` is `FALSE` and `dbIsClosable()` finds no method.
 - Objects saved with `saveRDS()` keep the layout of their version.
+  A driver and a connection saved under `main` with RSQLite as is stay valid under `v2` with RSQLite converted, and the driver connects.
+  Under `v21add` they are invalid, as below.
   Read under a version that adds or renames a slot, a driver or connection fails `validObject()`.
   The message is "slots in class definition but not in object", and the new slot cannot be read.
   `dbConnect()` with such a driver still works.
@@ -292,8 +294,9 @@ From [`output/e4-s4.txt`](output/e4-s4.txt) and [`output/e4-s7.txt`](output/e4-s
   They stay valid even where it was renamed or removed, and their driver still connects.
   An S7 object carries its class, as saved, in its `S7_class` attribute.
 - Load time ([`output/e4-load-time.txt`](output/e4-load-time.txt)), medians of ten fresh processes:
-  RSQLite converted took 262 ms with `v2`, 258 ms with `v21add` and 274 ms with `v21s7add`;
-  `probes7` took 46 ms as is and 120 ms converted, with `v2s7` and `v21s7add` alike.
+  RSQLite converted took 250 ms with `v2`, 228 ms with `v21add` and 236 ms with `v21s7add`;
+  `probes7` took 42 ms as is, and 109 ms and 107 ms converted with `v2s7` and `v21s7add`.
+  An earlier run of this record gave 46 ms and 120 ms for `probes7`.
 
 ### E5: how fast the affected packages release
 
@@ -456,7 +459,7 @@ Each says whether an experiment showed it or it is analysis.
   Blocks on calls it does not know stay on a placeholder, and an `.onLoad` that is no function literal needs a hand edit (flagged).
   E2-ROXYGEN-SUMMARY
 - **Loading takes longer.**
-  RSQLite converted loads in 15 to 47 ms more than as installed, and the S7 probe in about 75 ms more (E1, E4, shown).
+  RSQLite converted loads in 15 to 47 ms more than as installed, and the S7 probe in 65 to 75 ms more (E1, E4, shown).
   Dispatch is unchanged, and the check costs a few microseconds per connection after a first scan of 12 to 22 ms (E1, E3, shown).
 - **Frozen method tables stay.**
   Converted packages register their methods at load time.
