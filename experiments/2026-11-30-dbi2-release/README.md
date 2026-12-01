@@ -547,7 +547,7 @@ Each says whether an experiment showed it or it is analysis.
 - Backends against a real database server; tests that need one skip in E2.
 - The test suites that do not use testthat, and duckdb's test suite outside CRAN mode.
 - `R CMD check` of the packages of E2, other than RSQLite.
-- Roxygen on the packages of E2, other than RSQLite, and so the effect of the flagged roxygen blocks.
+- Roxygen on the 6 packages of E2 where it fails with the source as is, and `R CMD check` of the Rd files that roxygen writes.
 - A codemod mode that keeps the source as is and defers the definitions to `.onLoad`.
   Local versions of `setClass()` and the like could queue their calls.
   It would leave roxygen untouched, but masks functions of the methods package.
