@@ -15,7 +15,8 @@
 # Roxygen sees only top-level blocks, so a moved expression's block stays at top level, on NULL,
 # with the tags roxygen would have derived from the call: @name, @exportClass, @exportMethod, @export <name>,
 # @usage for methods and generics, and @docType class.
-# .onLoad, existing or added, first calls .dbi_define(), which uses DBI::dbiDefineBackend() where DBI has it.
+# .onLoad, existing or added, first calls .dbi_define(), which uses DBI::dbiDefineBackend() where DBI has it,
+# and does nothing once the namespace is sealed.
 
 defining <- c(
   "setClass",
@@ -452,6 +453,10 @@ generated <- c(
   "}",
   "",
   ".dbi_define <- function(where = topenv(parent.frame())) {",
+  "  # A namespace is sealed after loading: defining again, as a test that calls .onLoad() would, cannot work",
+  "  if (environmentIsLocked(where)) {",
+  "    return(invisible())",
+  "  }",
   '  if ("dbiDefineBackend" %in% getNamespaceExports("DBI")) {',
   '    getExportedValue("DBI", "dbiDefineBackend")(.dbi_define_classes_and_methods, where)',
   "  } else {",
