@@ -1,30 +1,46 @@
-### s7stamph: probeunion probeload
+### s7stamph, probes7 installed against s7m: probeunion probeload
 DBI from s7stamph ; loading in this order: probeunion probeload 
   superclasses of the cached DBIConnection: DBIObject            ProbeDBIConnOrResult
   subclasses of the cached DBIConnection: AnsiConnection      ProbeLoadConnection ProbeUConnection   
-  .dbi_abi in the cached DBIConnection: TRUE
+  .dbi_abi in the cached DBIConnection, its prototype and DBI's own: 1 2 2
   probe_kind(<ProbeUConnection>): method for ProbeUConnOrNULL
   probe_kind(<probeload connection>): method for ProbeDBIConnOrResult
   is(<probeload connection>, 'ProbeDBIConnOrResult'): TRUE
   .dbi_abi of the probeload connection: 2
 
-### s7stamph: probeunion probeloadh
+### s7stamph, probes7 installed against s7m: probeunion probeloadh
 DBI from s7stamph ; loading in this order: probeunion probeloadh 
   superclasses of the cached DBIConnection: DBIObject            ProbeDBIConnOrResult
   subclasses of the cached DBIConnection: AnsiConnection      ProbeLoadConnection ProbeUConnection   
-  .dbi_abi in the cached DBIConnection: TRUE
+  .dbi_abi in the cached DBIConnection, its prototype and DBI's own: 1 2 2
   probe_kind(<ProbeUConnection>): method for ProbeUConnOrNULL
   probe_kind(<probeloadh connection>): method for ProbeDBIConnOrResult
   is(<probeloadh connection>, 'ProbeDBIConnOrResult'): TRUE
   .dbi_abi of the probeloadh connection: 2
 
-### s7stamph: probes7 probeunion probeloadh
+### s7stamph, probes7 installed against s7m: probes7 probeunion probeloadh
 DBI from s7stamph ; loading in this order: probes7 probeunion probeloadh 
   superclasses of the cached DBIConnection: DBIObject            ProbeDBIConnOrResult
   subclasses of the cached DBIConnection: AnsiConnection             ProbeLoadConnection        probes7::ProbeS7Connection ProbeUConnection          
-  .dbi_abi in the cached DBIConnection: TRUE
+  .dbi_abi in the cached DBIConnection, its prototype and DBI's own: 1 2 2
   probe_kind(<ProbeUConnection>): method for ProbeUConnOrNULL
   probe_kind(<probeloadh connection>): method for ProbeDBIConnOrResult
   is(<probeloadh connection>, 'ProbeDBIConnOrResult'): TRUE
   .dbi_abi of the probeloadh connection: 2
 
+### s7stamph, probes7 installed against s7m: probeunion probes7 probeloadh
+DBI from s7stamph ; loading in this order: probeunion probes7 probeloadh 
+  superclasses of the cached DBIConnection: DBIObject
+  subclasses of the cached DBIConnection: AnsiConnection             ProbeLoadConnection        probes7::ProbeS7Connection
+  .dbi_abi in the cached DBIConnection, its prototype and DBI's own: 1 2 2
+  probe_kind(<ProbeUConnection>): method for ProbeUConnOrNULL
+  probe_kind(<probeloadh connection>): error: unable to find an inherited method for function ‘probe_kind’ for signature ‘x = "ProbeLoadConnection
+  is(<probeloadh connection>, 'ProbeDBIConnOrResult'): TRUE
+  .dbi_abi of the probeloadh connection: 2
+
+### s7stamph3, whose stamp is 3, probes7 installed against s7stamp, whose stamp is 2: probes7 probeloadh
+DBI from s7stamph3 ; loading in this order: probes7 probeloadh 
+  superclasses of the cached DBIConnection: DBIObject
+  subclasses of the cached DBIConnection: AnsiConnection             ProbeLoadConnection        probes7::ProbeS7Connection
+  .dbi_abi in the cached DBIConnection, its prototype and DBI's own: 1 3 3
+  .dbi_abi of the probeloadh connection: 3

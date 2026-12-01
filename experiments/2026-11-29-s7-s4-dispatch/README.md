@@ -343,17 +343,21 @@ From [`output/load-time.txt`](output/load-time.txt) unless stated.
   Loaded before `probes7`, `probes7load` works.
   A stale S4 backend at top level, `probebackend`, holds no copy of DBI's classes and changes nothing for `probeload`.
 - `dbiDefineBackend()` puts DBI's own definitions back into the class cache before it runs the backend's definitions.
-  It does so only where the cached definition's slots differ from DBI's own.
-  It keeps the superclasses and subclasses recorded in the cache.
+  It does so only where the cached definition differs from DBI's own in more than the superclasses and subclasses recorded in the cache.
+  It keeps those, so it restores a stale copy's slots and prototype.
   The DBI variant `s7stamph` has it ([`load-more/define-backend.R`](load-more/define-backend.R)).
   With it, `probeloadh` and `probes7loadh`, the two load-time probes calling it from `.onLoad`, pass after `probes7`.
   Putting DBI's definitions back only later, before `dbConnect()`, does not help `probeload`: its classes are already completed.
   After `probeunion`, then `probeloadh`, even after `probes7` first, the cached `DBIConnection` keeps the union `ProbeDBIConnOrResult`
   and the subclass `ProbeUConnection` ([`output/load-more-restore.txt`](output/load-more-restore.txt)).
   The union's method is then found for `probeloadh`'s connection, as for `probeload`'s.
-  A first version of the helper put DBI's own definition back whenever the cached one was not identical to it.
-  As any subclass or union changes the cached definition, it always did, and it dropped that union and subclass.
-  That run is not kept in `output/`.
+  In the order `probeunion`, `probes7`, `probeloadh`, loading the stale `probes7` already drops the union and the subclass from the cache.
+  The helper has nothing to keep then, and the union's method is not found for `probeloadh`'s connection.
+  That is a limit set by the stale backend, which the stamp check is meant to refuse.
+  A stale copy can also differ only in its prototype, as when DBI raises its stamp.
+  With `s7stamph3`, whose stamp is 3, and `probes7` installed against `s7stamp`, the helper restores the prototype, and `probeloadh` gets 3.
+  Where the cache holds definitions of `DBIConnection` from several packages, a restore keeps only DBI's.
+  S4 then notes on each first dispatch that another method "would also be valid", as a review found; no probe here covers it.
 - A package with `importClassesFrom(probeload, ProbeLoadConnection)` and a subclass at top level installs and loads.
   The probe is in [`output/load-more-users.txt`](output/load-more-users.txt).
   `requireNamespace("probeload")` from its `.onLoad`, followed by a subclass defined there, works too.
@@ -369,7 +373,7 @@ From [`output/load-time.txt`](output/load-time.txt) unless stated.
   Under `s7m`, only the load-time version's connection class has `.dbi`.
 - `getMethod()` finds the load-time backends' methods: `existsMethod("dbIsValid", <connection class>)` is `TRUE` for all four.
   `dbIsValid()` took medians of 9.5 µs with `probebackend` and 12.3 µs with `probeload`, about 30 % more.
-  The first run of `load-time.sh` gave 9.4 and 9.0 µs; the minimum times were 7.3 µs for both in both runs.
+  The first run of `load-time.sh` gave 9.4 and 9.0 µs; the minimum times were 7.3 to 7.4 µs for both in both runs.
   It took 11.1 µs with `probes7` and 11.4 µs with `probes7load`.
 - Loading costs more: medians of ten fresh processes, DBI and S7 loaded already, were 16 ms for `probebackend` and 25 ms for `probeload`.
   They were 47 ms for `probes7` and 102 ms for `probes7load`, for three classes and nine methods each.
