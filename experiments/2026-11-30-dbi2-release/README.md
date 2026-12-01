@@ -203,6 +203,20 @@ From [`output/e2-codemod.txt`](output/e2-codemod.txt) and [`output/e2-results.tx
 - No package needed a hand edit to install, load, pass the check and keep its test results.
   The flags affect roxygen output, which E2 did not run, and code review.
 
+### The toys
+
+From [`output/toys.txt`](output/toys.txt).
+
+- `cmlambda` and `cmoneline`: the codemod wraps each `.onLoad` in braces with `.dbi_define()` first.
+  In `cmoneline`, the one-line `.onLoad` is patched, not the function with braces that follows it.
+  Both convert, install, run their `.onLoad`, pass the check, and their classes get `.dbi_ver` under `v21add`.
+- Roxygen gives the same `NAMESPACE` and `man/` for `cmoneline`, and for `cmlambda` with one exception.
+  The generic's page lacks the section "Methods (by class)" that `@describeIn` added, which the codemod flags.
+  The generator's `export(Foo)` and alias and the usage of `setGeneric("summary")` come out as with the source as is.
+- `s7toy`: `new_union()` and `new_property()` of the moved class move with it, flagged, and `make_bar()` works as before.
+- `s7noreg`: the check refuses it under `v2s7` and `v21s7add`, where its class lacks `.dbi_ver`.
+  A first version of the check, which looked at `.__C__` entries only, let it pass, as the review found.
+
 ### E3: the deliberate break
 
 - When to check ([`output/e3-when.txt`](output/e3-when.txt)):
