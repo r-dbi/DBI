@@ -228,10 +228,12 @@ and [`output/e2-roxygen.txt`](output/e2-roxygen.txt).
   - `@inheritParams` fails on a converted block, which documents `NULL` with an explicit `@usage`.
     Roxygen gave 2 such warnings for bigrquery, 8 for RAthena, 2 for RGreenplum, 1 for RODBCDBI and 2 for RPresto.
     It gave 1 for connections, 7 for noctua and 5 for odbc, and none for the sources as is.
-  - Then `tools::checkDocFiles()` finds Rd files with arguments in the usage but no documentation, which `R CMD check` reports as a warning.
+  - `tools::checkDocFiles()` finds Rd files with arguments in the usage but no documentation, which `R CMD check` reports as a warning.
     That happens for 7 converted packages: bigrquery (1 Rd file), RGreenplum (1), RPresto (3, against 1 as is), and RTrino (1).
     Also odbc (3), for example `DBI-tables.Rd` lacking `temporary`, `row.names`, `...`, `con`, `table` and `fields`.
     Also RAthena and noctua (6 each).
+    In six of them this mostly follows from the failed `@inheritParams`.
+    RTrino has no such failure; the review traced its undocumented arguments to a renamed Rd file.
     These need hand edits, such as `@param` copies, before a release; of our backends, bigrquery and odbc do.
     RSQLite, RPostgres, RMariaDB, adbi and duckdb need none.
   - A first run of roxygen showed more differences, which the codemod handles now.
@@ -537,6 +539,11 @@ Each says whether an experiment showed it or it is analysis.
 
 ## Not tested
 
+- A backend that has S7 only in `Suggests`.
+  The check scans S7 classes only of packages with S7 in their `NAMESPACE`, `Depends` or `Imports`, so it would not scan such a backend.
+- The codemod's flag for an `.onLoad` "mentioned in another form" also counts calls of `.onLoad`.
+  So `.onAttach <- function(l, p) .onLoad(l, p)` next to a correctly patched `.onLoad` gets a needless flag to call `.dbi_define()` by hand;
+  the conversion itself is right (found in review, not recorded here).
 - Backends against a real database server; tests that need one skip in E2.
 - The test suites that do not use testthat, and duckdb's test suite outside CRAN mode.
 - `R CMD check` of the packages of E2, other than RSQLite.
