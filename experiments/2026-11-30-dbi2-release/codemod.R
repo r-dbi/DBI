@@ -165,6 +165,7 @@ names_outside_functions <- function(e) {
 
 # Top-level function definitions, for the formals of methods given by name
 top_functions <- list()
+generic_signatures <- list()
 parsed <- list()
 for (f in files) {
   path <- file.path(out, "R", f)
@@ -235,6 +236,19 @@ literal_strings <- function(e) {
   NULL
 }
 call_arg <- function(call, name, pos) {
+  # Match the arguments as R would, partial names such as `sig =` and `def =` included,
+  # against the formals of the methods function; the call itself is not evaluated
+  fun <- get0(
+    fn_name(call[[1]]),
+    envir = asNamespace("methods"),
+    mode = "function"
+  )
+  if (!is.null(fun)) {
+    matched <- tryCatch(match.call(fun, call), error = function(e) NULL)
+    if (!is.null(matched)) {
+      return(as.list(matched)[[name]])
+    }
+  }
   a <- as.list(call)[-1]
   nms <- names(a)
   if (!is.null(nms) && name %in% nms) {
@@ -251,6 +265,62 @@ fun_formals <- function(def) {
     return(top_functions[[as.character(def)]])
   }
   NULL
+}
+
+# The signatures of the generics the package defines
+for (f in names(parsed)) {
+  for (e in parsed[[f]]$exprs) {
+    if (is.call(e) && identical(fn_name(e[[1]]), "setGeneric")) {
+      g <- literal_strings(call_arg(e, "name", 1))
+      sig <- literal_strings(call_arg(e, "signature", 99))
+      if (is.null(sig)) {
+        sig <- setdiff(names(fun_formals(call_arg(e, "def", 2))), "...")
+      }
+      if (length(g) == 1 && length(sig) > 0) {
+        generic_signatures[[g]] <- sig
+      }
+    }
+  }
+}
+
+# A method's signature as methods records it: named elements in the order of the generic's signature,
+# with ANY for the arguments left out before the last one, and without trailing ANY.
+# The generic's signature comes from a setGeneric() in the package's sources or from DBI.
+# methods pads a signature with ANY to the length of the longest signature among the generic's methods,
+# which depends on the other methods registered and is not reproduced here.
+normal_signature <- function(g, sig) {
+  if (is.null(sig) || length(g) != 1) {
+    return(sig)
+  }
+  if (!is.null(names(sig)) && any(nzchar(names(sig)))) {
+    gen <- generic_signatures[[g]]
+    if (is.null(gen) && requireNamespace("DBI", quietly = TRUE)) {
+      gen <- tryCatch(
+        methods::getGeneric(g, where = asNamespace("DBI"))@signature,
+        error = function(e) NULL
+      )
+    }
+    if (is.null(gen) || !all(names(sig)[nzchar(names(sig))] %in% gen)) {
+      flag(
+        "signature of a ",
+        g,
+        " method kept as written: generic's signature unknown"
+      )
+      return(unname(sig))
+    }
+    full <- rep("ANY", length(gen))
+    names(full) <- gen
+    pos <- which(!nzchar(names(sig)))
+    full[pos] <- sig[pos]
+    named <- names(sig)[nzchar(names(sig))]
+    full[named] <- sig[named]
+    sig <- full
+  }
+  sig <- unname(sig)
+  while (length(sig) > 1 && sig[[length(sig)]] == "ANY") {
+    sig <- sig[-length(sig)]
+  }
+  sig
 }
 
 # Tags roxygen derives from a call it sees at top level, written out for a block on NULL
@@ -283,7 +353,11 @@ roxygen_tags <- function(call, block, target = NULL, where = "") {
     if (!has("docType")) {
       tags <- c(tags, "#' @docType class")
     }
-    export <- paste0("#' @exportClass ", cl)
+    export <- if (make.names(cl) == cl) {
+      paste0("#' @exportClass ", cl)
+    } else {
+      paste0("#' @rawNamespace exportClasses(\"", cl, "\")")
+    }
     if (!is.null(target)) {
       # roxygen exports the generator too, and documents it under its name
       export <- c(export, paste0("#' @export ", target))
@@ -291,7 +365,7 @@ roxygen_tags <- function(call, block, target = NULL, where = "") {
     }
   } else if (name %in% c("setMethod", "setReplaceMethod")) {
     g <- literal_strings(call_arg(call, "f", 1))
-    sig <- literal_strings(call_arg(call, "signature", 2))
+    sig <- normal_signature(g, literal_strings(call_arg(call, "signature", 2)))
     if (is.null(g) || is.null(sig)) {
       return(NULL)
     }
@@ -445,12 +519,16 @@ for (f in names(parsed)) {
       text[[length(text)]] <- paste0(text[[length(text)]], ", envir = where)")
       top <- paste0(target$name, " <- NULL")
     }
-    # The roxygen block directly above
-    b <- first - 1
+    # The roxygen block above, which roxygen attaches to this expression across blank lines
+    gap <- first - 1
+    while (gap >= 1 && grepl("^\\s*$", lines[[gap]])) {
+      gap <- gap - 1
+    }
+    b <- gap
     while (b >= 1 && grepl("^\\s*#'", lines[[b]])) {
       b <- b - 1
     }
-    block <- if (b + 1 <= first - 1) lines[(b + 1):(first - 1)] else character()
+    block <- if (b + 1 <= gap) lines[(b + 1):gap] else character()
     new_top <- top
     if (length(block) > 0) {
       n_block <- n_block + 1
