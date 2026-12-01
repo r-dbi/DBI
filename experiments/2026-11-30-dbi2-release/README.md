@@ -422,10 +422,27 @@ Each says whether an experiment showed it or it is analysis.
   Objects read with `readRDS()` or made with `new()` before any connection are not checked (analysis).
   Neither are packages loaded after the last connection, until the next call.
   Relevance: low; a connection is what a backend is used for.
-- **Roxygen needs a hand edit where a generic supplies defaults.**
+- **Packages outside CRAN, and packages that only suggest a backend.**
+  Backends on Bioconductor or only on GitHub are not in the survey, and no reverse-dependency check of CRAN's reaches them (analysis).
+  They learn of the break from their users, unless the outreach of phase 2 finds them.
+  A package that only suggests a backend and connects in its tests or examples fails its CRAN checks under DBI 2.0.0
+  until that backend converts (analysis).
+  Converting our backends first, in phase 1, limits this to the other backends.
+- **Worker processes and project libraries can hold stale copies.**
+  A callr worker whose library path has an unconverted RSQLite first is refused, while its parent, with RSQLite converted, connects
+  ([`output/e3-sessions.txt`](output/e3-sessions.txt), shown).
+  The same holds by analysis for parallel workers and for renv libraries that pin an unconverted backend; neither was run.
+- **Objects saved under DBI 1.x with an unconverted backend.**
+  A driver and a connection saved under `main` with RSQLite as is stay valid when read under the 2.0.0 candidate with RSQLite converted.
+  The driver connects (E4, shown).
+  Read under a 2.1.0 that adds a slot, they are invalid, as for any object saved before such a change.
+- **The codemod needs review, and roxygen sometimes a hand edit.**
   The codemod writes `@usage` from the method's own formals.
   Two of RSQLite's methods lose the defaults that their generics add (E1, shown).
-  It writes no `@usage` where the method is no function literal or top-level function, and leaves some blocks unchanged (E2, shown).
+  It writes no `@usage` where the method is no function literal or top-level function (E2, shown).
+  `@describeIn` turns into `@rdname`, and the generic's page loses the method's item (toys, shown).
+  Blocks on calls it does not know stay on a placeholder, and an `.onLoad` that is no function literal needs a hand edit (flagged).
+  E2-ROXYGEN-SUMMARY
 - **Loading takes longer.**
   RSQLite converted loads in about 45 ms more than as installed, and the S7 probe in about 75 ms more (E1, E4, shown).
   Dispatch is unchanged, and the check costs a few microseconds per connection after a first scan of about 22 ms (E1, E3, shown).
@@ -446,6 +463,11 @@ Each says whether an experiment showed it or it is analysis.
   Local versions of `setClass()` and the like could queue their calls.
   It would leave roxygen untouched, but masks functions of the methods package.
 - A check of DBItest that a backend freezes nothing, so that backends see the requirement in their own tests before DBI 2.0.0.
+  Under `pkgload::load_all()`, as `devtools::test()` runs, the check of DBI passes a backend that defines its classes at top level (E3).
+  The code was just sourced, so nothing is frozen, and the classes follow DBI's current ones.
+  Only an installed copy shows the break, as in `R CMD check`; a DBItest check would have to parse the sources instead.
+- Backends on Bioconductor or only on GitHub, and packages that only suggest a backend.
+- parallel's workers and renv libraries.
 - Windows and macOS binaries built by CRAN, and other platforms and older R versions.
 - An S7 backend that registers its classes with S4 without copying DBI's classes into its namespace.
   The S7 superclass case would need it.
