@@ -1,0 +1,75 @@
+### What extsqlite and probebackend froze
+extsqlite 0.0.1 from ext-conv : .__C__ 3 , .__T__ 0 , extending or copying DBI's classes: DBIConnection DBIObject ExtConnection 
+probebackend 0.0.1 from pb-top : .__C__ 3 , .__T__ 8 , extending or copying DBI's classes: ProbeConnection ProbeDriver ProbeResult 
+probebackend 0.0.1 from pb-conv : .__C__ 0 , .__T__ 0 , extending or copying DBI's classes: none 
+
+### DBI v2: extsqlite (stale, at top level) with RSQLite converted, then probebackend converted
+DBI 2.0.0 
+after loading extsqlite: cached DBIConnection has DBI's slots: TRUE; slots of DBIConnection in the cache: 
+after loading probebackend: cached DBIConnection has DBI's slots: TRUE; slots of DBIConnection in the cache: 
+SQLiteConnection from RSQLite has slots: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+ExtConnection from extsqlite has slots: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+ProbeConnection from probebackend has slots: state 
+dbConnect(RSQLite::SQLite()): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+dbConnect(probebackend::Probe()): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+extsqlite::ext_connect(): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+
+### DBI v2: probebackend converted first, then extsqlite
+DBI 2.0.0 
+after loading probebackend: cached DBIConnection has DBI's slots: TRUE; slots of DBIConnection in the cache: 
+after loading extsqlite: cached DBIConnection has DBI's slots: TRUE; slots of DBIConnection in the cache: 
+SQLiteConnection from RSQLite has slots: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+ExtConnection from extsqlite has slots: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+ProbeConnection from probebackend has slots: state 
+dbConnect(RSQLite::SQLite()): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+dbConnect(probebackend::Probe()): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+extsqlite::ext_connect(): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+
+### DBI v21add: extsqlite (stale, at top level) with RSQLite converted, then probebackend converted
+DBI 2.1.0 
+after loading extsqlite: cached DBIConnection has DBI's slots: FALSE; slots of DBIConnection in the cache: 
+after loading probebackend: cached DBIConnection has DBI's slots: TRUE; slots of DBIConnection in the cache: .dbi_ver
+SQLiteConnection from RSQLite has slots: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 .dbi_ver 
+ExtConnection from extsqlite has slots: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+ProbeConnection from probebackend has slots: state .dbi_ver 
+dbConnect(RSQLite::SQLite()): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+dbConnect(probebackend::Probe()): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+extsqlite::ext_connect(): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+
+### DBI v21add: probebackend converted first, then extsqlite
+DBI 2.1.0 
+after loading probebackend: cached DBIConnection has DBI's slots: TRUE; slots of DBIConnection in the cache: .dbi_ver
+after loading extsqlite: cached DBIConnection has DBI's slots: FALSE; slots of DBIConnection in the cache: 
+SQLiteConnection from RSQLite has slots: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 .dbi_ver 
+ExtConnection from extsqlite has slots: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+ProbeConnection from probebackend has slots: state .dbi_ver 
+dbConnect(RSQLite::SQLite()): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+dbConnect(probebackend::Probe()): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+extsqlite::ext_connect(): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+
+### DBI v21add, R_DBI_BACKEND_CHECK=warn: extsqlite with RSQLite converted, then probebackend converted
+DBI 2.1.0 
+after loading extsqlite: cached DBIConnection has DBI's slots: FALSE; slots of DBIConnection in the cache: 
+after loading probebackend: cached DBIConnection has DBI's slots: TRUE; slots of DBIConnection in the cache: .dbi_ver
+SQLiteConnection from RSQLite has slots: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 .dbi_ver 
+ExtConnection from extsqlite has slots: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+ProbeConnection from probebackend has slots: state .dbi_ver 
+dbConnect(RSQLite::SQLite()): warning: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+dbConnect(RSQLite::SQLite()): connects; class SQLiteConnection ; slots ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 .dbi_ver
+dbConnect(probebackend::Probe()): connects; class ProbeConnection ; slots state .dbi_ver
+extsqlite::ext_connect(): connects; class ExtConnection ; slots ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8
+
+### DBI v21add: probebackend as is, installed against main
+DBI 2.1.0 
+after loading probebackend: cached DBIConnection has DBI's slots: TRUE; slots of DBIConnection in the cache: .dbi_ver
+ProbeConnection from probebackend has slots: state 
+dbConnect(RSQLite::SQLite()): error: there is no package called ‘RSQLite’
+dbConnect(probebackend::Probe()): refused: Package 'probebackend' defines classes that extend DBI's classes when it is installed instead of when it loads: ProbeConnection, ProbeDriver, ProbeResult.
+
+### DBI v21add: extsqlite and RSQLite, both as is, installed against main
+DBI 2.1.0 
+after loading extsqlite: cached DBIConnection has DBI's slots: FALSE; slots of DBIConnection in the cache: 
+SQLiteConnection from RSQLite has slots: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+ExtConnection from extsqlite has slots: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+dbConnect(RSQLite::SQLite()): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.
+extsqlite::ext_connect(): refused: Package 'extsqlite' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIObject, ExtConnection.

@@ -1,0 +1,36 @@
+package	files	moved	with roxygen block	flags
+RSQLite	72	51	51	-
+RPostgres	54	47	47	-
+bigrquery	29	57	55	-
+duckdb	82	55	55	-
+DatabaseConnector	16	49	39	-
+Andromeda	5	10	10	-
+AzureKusto	18	23	19	-
+ClickHouseHTTP	5	33	14	-
+RAthena	18	53	52	query moved in Connection.R:285 (getMethod); no usage for dbQuoteIdentifier method: definition not found
+RClickhouse	8	38	35	no usage for dbGetInfo method: definition not found
+RGreenplum	4	9	8	-
+RJDBC	3	36	0	-
+RMariaDB	58	45	44	-
+RMySQL	11	67	63	no usage for dbListResults method: definition not found; no usage for dbGetException method: definition not found; no usage for SQLKeywords method: definition not found; roxygen block kept unchanged in extension.R:36; roxygen block kept unchanged in extension.R:44
+RODBCDBI	4	24	23	-
+ROracle	3	46	0	-
+RPostgreSQL	5	62	0	-
+RPresto	53	69	64	setRefClass in PrestoSession.R:23; setRefClass in PrestoQuery.R:95
+RTrino	35	51	51	-
+adbi	63	62	62	-
+basedosdados	10	1	0	-
+bcdata	22	5	4	-
+brickster	36	49	48	no usage for dbSendQuery method: definition not found; no usage for dbGetQuery method: definition not found; no usage for dbSendStatement method: definition not found; no usage for dbExecute method: definition not found; no usage for dbExistsTable method: definition not found; no usage for dbRemoveTable method: definition not found; no usage for dbReadTable method: definition not found; no usage for dbCreateTable method: definition not found; no usage for dbListFields method: definition not found; no usage for dbWriteTable method: definition not found; no usage for dbAppendTable method: definition not found
+ckanr	72	38	0	-
+connections	13	3	3	-
+dittodb	20	37	37	defines at run time: setClass
+frostlake	7	37	5	-
+lazysf	11	21	21	-
+mdbr	10	25	0	-
+noctua	17	53	52	query moved in Connection.R:301 (getMethod); no usage for dbQuoteIdentifier method: definition not found
+odbc	37	136	115	no usage for dbQuoteIdentifier method: definition not found; defines at run time: setClass
+rangeMapper	9	30	24	-
+sergeant	14	18	17	-
+sparklyr	114	38	2	roxygen block kept unchanged in connection.R:86
+FeatureExtraction	16	3	3	-

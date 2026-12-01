@@ -1,0 +1,114 @@
+* using log directory ‘$WORK/e1/check/top-v2/RSQLite.Rcheck’
+* using R version 4.5.3 (2026-03-11)
+* using platform: x86_64-pc-linux-gnu
+* R was compiled by
+    gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+    GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+* running under: Ubuntu 24.04.5 LTS
+* using session charset: UTF-8
+* using options ‘--no-manual --ignore-vignettes’
+* checking for file ‘RSQLite/DESCRIPTION’ ... OK
+* this is package ‘RSQLite’ version ‘3.54.1’
+* package encoding: UTF-8
+* checking package namespace information ... OK
+* checking package dependencies ... OK
+* checking if this is a source package ... OK
+* checking if there is a namespace ... OK
+* checking for executable files ... OK
+* checking for hidden files and directories ... OK
+* checking for portable file names ... OK
+* checking for sufficient/correct file permissions ... OK
+* checking whether package ‘RSQLite’ can be installed ... OK
+* used C compiler: ‘gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0’
+* used C++ compiler: ‘g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0’
+* checking installed package size ... INFO
+  installed size is 12.2Mb
+  sub-directories of 1Mb or more:
+    libs  11.4Mb
+* checking package directory ... OK
+* checking DESCRIPTION meta-information ... OK
+* checking top-level files ... OK
+* checking for left-over files ... OK
+* checking index information ... OK
+* checking package subdirectories ... OK
+* checking code files for non-ASCII characters ... OK
+* checking R files for syntax errors ... OK
+* checking whether the package can be loaded ... OK
+* checking whether the package can be loaded with stated dependencies ... OK
+* checking whether the package can be unloaded cleanly ... OK
+* checking whether the namespace can be loaded with stated dependencies ... OK
+* checking whether the namespace can be unloaded cleanly ... OK
+* checking loading without being on the library search path ... OK
+* checking whether startup messages can be suppressed ... OK
+* checking dependencies in R code ... OK
+* checking S3 generic/method consistency ... OK
+* checking replacement functions ... OK
+* checking foreign function calls ... OK
+* checking R code for possible problems ... OK
+* checking Rd files ... OK
+* checking Rd metadata ... OK
+* checking Rd cross-references ... OK
+* checking for missing documentation entries ... OK
+* checking for code/documentation mismatches ... OK
+* checking Rd \usage sections ... OK
+* checking Rd contents ... OK
+* checking for unstated dependencies in examples ... OK
+* checking line endings in shell scripts ... OK
+* checking line endings in C/C++/Fortran sources/headers ... OK
+* checking line endings in Makefiles ... OK
+* checking compilation flags in Makevars ... OK
+* checking for GNU extensions in Makefiles ... OK
+* checking for portable use of $(BLAS_LIBS) and $(LAPACK_LIBS) ... OK
+* checking use of PKG_*FLAGS in Makefiles ... OK
+* checking compiled code ... OK
+* checking installed files from ‘inst/doc’ ... OK
+* checking files in ‘vignettes’ ... SKIPPED
+* checking examples ... ERROR
+Running examples in ‘RSQLite-Ex.R’ failed
+The error most likely occurred in:
+
+> ### Name: SQLite
+> ### Title: Connect to an SQLite database
+> ### Aliases: SQLite RSQLite RSQLite-package dbConnect_SQLiteConnection
+> ###   dbConnect,SQLiteConnection-method dbConnect_SQLiteDriver SQLITE_RWC
+> ###   SQLITE_RW SQLITE_RO dbConnect,SQLiteDriver-method
+> ###   dbDisconnect_SQLiteConnection dbDisconnect,SQLiteConnection-method
+> 
+> ### ** Examples
+> 
+> library(DBI)
+> # Initialize a temporary in memory database and copy a data.frame into it
+> con <- dbConnect(RSQLite::SQLite(), ":memory:")
+Error: Package 'RSQLite' defines classes that extend DBI's classes when it is installed instead of when it loads: SQLiteConnection, SQLiteDriver, SQLiteResult.
+DBI 2.0.0 requires these classes to be defined when the package loads, so that they follow DBI's current classes.
+Update 'RSQLite', or see the migration guide for backends: https://dbi.r-dbi.org/articles/backend-load-time.html
+Set options(DBI.backend_check = "warn") or "none", or the environment variable R_DBI_BACKEND_CHECK, to continue at your own risk.
+Execution halted
+* checking for unstated dependencies in ‘tests’ ... OK
+* checking tests ...
+  Running ‘testthat.R’
+ ERROR
+Running the tests in ‘tests/testthat.R’ failed.
+Last 13 lines of output:
+  <DBI_frozen_backend/error/condition>
+  Error: Package 'RSQLite' defines classes that extend DBI's classes when it is installed instead of when it loads: SQLiteConnection, SQLiteDriver, SQLiteResult.
+  DBI 2.0.0 requires these classes to be defined when the package loads, so that they follow DBI's current classes.
+  Update 'RSQLite', or see the migration guide for backends: https://dbi.r-dbi.org/articles/backend-load-time.html
+  Set options(DBI.backend_check = "warn") or "none", or the environment variable R_DBI_BACKEND_CHECK, to continue at your own risk.
+  Backtrace:
+      ▆
+   1. └─DBI::dbConnect(SQLite()) at test-uuid.R:2:3
+   2.   └─DBI:::check_backends()
+   3.     └─DBI:::refuse_backend(pkg, status, action)
+  
+  [ FAIL 186 | WARN 3 | SKIP 5 | PASS 89 ]
+  Error:
+  ! Test failures.
+  Execution halted
+* DONE
+
+Status: 2 ERRORs
+See
+  ‘$WORK/e1/check/top-v2/RSQLite.Rcheck/00check.log’
+for details.
+

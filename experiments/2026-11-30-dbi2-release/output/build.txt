@@ -1,0 +1,18 @@
+S7v: * DONE (S7)
+S7m: * DONE (S7) with S7-s4-dispatch.diff
+S7f: * DONE (S7) with S7-fast-dispatch.diff
+S7mf: * DONE (S7) with S7-s4-dispatch.diff S7-fast-dispatch.diff
+DBI 1.3.0.9018 from main 
+DBI 2.0.0 from v2 
+DBI 2.1.0 from v21add 
+DBI 2.1.0 from v21super 
+DBI 2.2.0 from v22default 
+DBI 2.2.0 from v22rename 
+DBI 2.2.0 from v22remove 
+DBI 1.3.0.9018 from s7m ; S7 1.0.0.9000 from S7m 
+DBI 2.0.0 from v2s7 ; S7 1.0.0.9000 from S7m 
+DBI 2.1.0 from v21s7add ; S7 1.0.0.9000 from S7m 
+DBI 2.1.0 from v21s7super ; S7 1.0.0.9000 from S7m 
+DBI 2.2.0 from v22s7default ; S7 1.0.0.9000 from S7m 
+DBI 2.2.0 from v22s7rename ; S7 1.0.0.9000 from S7m 
+DBI 2.2.0 from v22s7remove ; S7 1.0.0.9000 from S7m 

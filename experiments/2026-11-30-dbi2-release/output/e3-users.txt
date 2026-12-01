@@ -1,0 +1,53 @@
+### What sf, pool and dbplyr froze
+sf 1.1.3 from e2deps : .__C__ 15 , .__T__ 3 , extending or copying DBI's classes: none 
+pool 1.0.5 from e2deps : .__C__ 1 , .__T__ 44 , extending or copying DBI's classes: none 
+dbplyr 2.6.0 from 4.5 : .__C__ 6 , .__T__ 0 , extending or copying DBI's classes: none 
+
+### DBI main, RSQLite converted
+DBI 1.3.0.9018 ; RSQLite from rsq-conv-v2 
+slots of the connection: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+sf: method selected for dbWriteTable(<SQLiteConnection>, <character>, <sf>): DBIObject,character,sf
+Note: method with signature ‘DBIObject#sf’ chosen for function ‘dbDataType’,
+ target signature ‘SQLiteConnection#sf’.
+ "SQLiteConnection#ANY" would also be valid
+sf: st_write() and st_read() through the connection: 2
+Warning message:
+Column `geometry`: mixed type, first seen values of type real, coercing other values of type string 
+pool: dbGetQuery() through a pool: 1
+dbplyr: collect() of a lazy table: 2
+DBI's backend check: none
+<pool> Checked-out object deleted before being returned.
+<pool> Make sure to `poolReturn()` all objects retrieved with `poolCheckout().`
+
+### DBI v2, RSQLite converted
+DBI 2.0.0 ; RSQLite from rsq-conv-v2 
+slots of the connection: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+sf: method selected for dbWriteTable(<SQLiteConnection>, <character>, <sf>): DBIObject,character,sf
+Note: method with signature ‘DBIObject#sf’ chosen for function ‘dbDataType’,
+ target signature ‘SQLiteConnection#sf’.
+ "SQLiteConnection#ANY" would also be valid
+sf: st_write() and st_read() through the connection: 2
+Warning message:
+Column `geometry`: mixed type, first seen values of type real, coercing other values of type string 
+pool: dbGetQuery() through a pool: 1
+dbplyr: collect() of a lazy table: 2
+DBI's backend check: passes
+<pool> Checked-out object deleted before being returned.
+<pool> Make sure to `poolReturn()` all objects retrieved with `poolCheckout().`
+
+### DBI v21add, RSQLite converted
+DBI 2.1.0 ; RSQLite from rsq-conv-v2 
+slots of the connection: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 .dbi_ver 
+sf: method selected for dbWriteTable(<SQLiteConnection>, <character>, <sf>): DBIObject,character,sf
+Note: method with signature ‘DBIObject#sf’ chosen for function ‘dbDataType’,
+ target signature ‘SQLiteConnection#sf’.
+ "SQLiteConnection#ANY" would also be valid
+sf: st_write() and st_read() through the connection: 2
+Warning message:
+Column `geometry`: mixed type, first seen values of type real, coercing other values of type string 
+pool: dbGetQuery() through a pool: 1
+dbplyr: collect() of a lazy table: 2
+DBI's backend check: passes
+<pool> Checked-out object deleted before being returned.
+<pool> Make sure to `poolReturn()` all objects retrieved with `poolCheckout().`
+

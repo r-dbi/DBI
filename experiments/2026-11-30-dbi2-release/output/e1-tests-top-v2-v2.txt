@@ -1,0 +1,377 @@
+RSQLite 3.54.1 from $WORK/lib/rsq-top-v2/RSQLite 
+DBI from $WORK/lib/v2/DBI ; DBItest 1.9.0 
+files: 36 tests: 218 failed: 0 errors: 186 skipped: 5 passed expectations: 89 
+                             file
+                  test-affinity.R
+                  test-affinity.R
+                  test-affinity.R
+               test-basic-types.R
+               test-basic-types.R
+               test-basic-types.R
+               test-basic-types.R
+               test-basic-types.R
+               test-basic-types.R
+               test-basic-types.R
+               test-basic-types.R
+               test-basic-types.R
+                      test-blob.R
+                      test-blob.R
+                      test-blob.R
+                      test-blob.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+                test-check-utf8.R
+               test-column-info.R
+                    test-dbBind.R
+                    test-dbBind.R
+                    test-dbBind.R
+                    test-dbBind.R
+                    test-dbBind.R
+                    test-dbBind.R
+                    test-dbBind.R
+                    test-dbBind.R
+             test-dbClearResult.R
+             test-dbClearResult.R
+                 test-dbConnect.R
+                 test-dbConnect.R
+                 test-dbConnect.R
+                 test-dbConnect.R
+                 test-dbConnect.R
+                 test-dbConnect.R
+                 test-dbConnect.R
+                 test-dbConnect.R
+                 test-dbConnect.R
+                 test-dbConnect.R
+                 test-dbConnect.R
+                   test-DBItest.R
+             test-dbListObjects.R
+             test-dbListObjects.R
+             test-dbListObjects.R
+             test-dbListObjects.R
+             test-dbListObjects.R
+             test-dbListObjects.R
+               test-dbSendQuery.R
+               test-dbSendQuery.R
+               test-dbSendQuery.R
+               test-dbSendQuery.R
+               test-dbSendQuery.R
+               test-dbSendQuery.R
+               test-dbSendQuery.R
+               test-dbSendQuery.R
+               test-dbSendQuery.R
+               test-dbSendQuery.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+              test-dbWriteTable.R
+ test-dbWriteTableAutoincrement.R
+ test-dbWriteTableAutoincrement.R
+ test-dbWriteTableAutoincrement.R
+ test-dbWriteTableAutoincrement.R
+ test-dbWriteTableAutoincrement.R
+ test-dbWriteTableAutoincrement.R
+ test-dbWriteTableAutoincrement.R
+                  test-encoding.R
+                  test-encoding.R
+                  test-encoding.R
+                     test-error.R
+                     test-error.R
+                 test-exception.R
+                 test-exception.R
+                 test-exception.R
+                 test-exception.R
+                 test-exception.R
+                 test-exception.R
+             test-extendedTypes.R
+             test-extendedTypes.R
+             test-extendedTypes.R
+             test-extendedTypes.R
+             test-extendedTypes.R
+             test-extendedTypes.R
+             test-extendedTypes.R
+             test-extendedTypes.R
+             test-extendedTypes.R
+             test-extendedTypes.R
+             test-extendedTypes.R
+               test-field-types.R
+               test-field-types.R
+               test-field-types.R
+               test-field-types.R
+               test-field-types.R
+               test-field-types.R
+               test-field-types.R
+            test-format-strings.R
+            test-format-strings.R
+            test-format-strings.R
+           test-httpvfs-helpers.R
+           test-httpvfs-helpers.R
+                   test-httpvfs.R
+                   test-httpvfs.R
+                   test-httpvfs.R
+                      test-json.R
+             test-out-of-memory.R
+             test-out-of-memory.R
+             test-out-of-memory.R
+             test-out-of-memory.R
+             test-out-of-memory.R
+                test-percentile.R
+                  test-readonly.R
+        test-regularExpressions.R
+        test-regularExpressions.R
+                 test-row-count.R
+                 test-row-count.R
+         test-row-names-default.R
+         test-row-names-default.R
+         test-row-names-default.R
+         test-row-names-default.R
+         test-row-names-default.R
+                        test-sd.R
+        test-sqliteCopyDatabase.R
+        test-sqliteCopyDatabase.R
+        test-sqliteCopyDatabase.R
+        test-sqliteCopyDatabase.R
+         test-sqliteQuickColumn.R
+              test-transactions.R
+              test-transactions.R
+              test-transactions.R
+              test-transactions.R
+              test-transactions.R
+              test-transactions.R
+              test-transactions.R
+              test-transactions.R
+              test-transactions.R
+              test-transactions.R
+              test-transactions.R
+              test-transactions.R
+              test-transactions.R
+              test-transactions.R
+              test-transactions.R
+                      test-uuid.R
+                                                                              test
+                                                  affinity checks for dbGetQuery()
+                                                     affinity checks for dbFetch()
+                                      affinity of untyped NULL with repeated fetch
+                                            round-trip leaves data.frame unchanged
+                                                             NAs work in first row
+                                                    row-by-row fetch is equivalent
+                                     column types as expected in presence of NULLs
+                                         correct number of columns, even if 0 rows
+                                                    BLOBs retrieve as blob objects
+                                                    integers are upscaled to reals
+                                               warnings on mixed data types (#161)
+     a full integer column that meets a real or 64-bit value keeps all rows (#879)
+                         adding large blob to table survives valgrind check (#192)
+                                          can read more than standard limit (#314)
+                                                                        blob class
+                                                                       empty blobs
+                                                    check_utf8 is FALSE by default
+                          check_utf8 = FALSE reads a blob in a text column as text
+                                        check_utf8 = FALSE cuts text at a NUL byte
+                           check_utf8 = FALSE returns text that is not valid UTF-8
+                                                  check_utf8 must be TRUE or FALSE
+                      check_utf8 = TRUE turns invalid text into NA, with a warning
+                              check_utf8 = TRUE turns text with a NUL byte into NA
+                    check_utf8 = TRUE turns invalid blobs in a text column into NA
+                      check_utf8 = TRUE reads valid blobs in a text column in full
+                                      check_utf8 = TRUE reads a blob by its length
+                     check_utf8 = TRUE reads empty text and blobs as empty strings
+                           check_utf8 = TRUE leaves numbers in a text column alone
+                                      check_utf8 = TRUE leaves a blob column alone
+                check_utf8 = TRUE warns in the chunk that holds the invalid values
+                        check_utf8 = TRUE is not affected by a peek between chunks
+                       check_utf8 = TRUE reads blobs as bytes in a UTF-16 database
+                               check_utf8 = TRUE prints a column name with % as is
+                     check_utf8 = TRUE agrees with base R on random blobs and text
+                                                           can extract column info
+                                       dbBind() refuses text over the length limit
+                                     dbBind() refuses a blob over the length limit
+                            dbBind() names the parameter and the row it can't bind
+                             a failed dbBind() leaves a result that can be cleared
+                                 dbExecute() refuses a value over the length limit
+                                 a failed dbBind() leaves a fetched result unbound
+                                      a failed dbBind() leaves a statement unbound
+                  an unsupported parameter type leaves a completed, unbound result
+                                             warning on dbFetch if result set open
+                                             accessing cleared result throws error
+                                             can connect to memory database (#140)
+                                                        can get and set vfs values
+            a failed open keeps SQLite's message and later connections work (#826)
+                                                 forbidden operations throw errors
+                                           querying closed connection throws error
+                                  can connect to same db from multiple connections
+                                             temporary tables are connection local
+                                                                      busy_handler
+                                                             error in busy handler
+                                                         interrupt in busy handler
+                                                              busy_handler timeout
+                                                                              <NA>
+                     dbListObjects returns schemas as prefixes and tables directly
+                                          dbListObjects snapshot - empty memory db
+                                              dbListObjects snapshot - with prefix
+                     dbListObjects with schema prefix lists objects in that schema
+                           dbListObjects with main schema prefix lists main tables
+                           dbListObjects returns empty data frame for empty schema
+                   attempting to change schema with pending rows generates warning
+                                                     simple position binding works
+                                                        simple named binding works
+                                              named binding errors if missing name
+                                             one row per bound select, with factor
+                                                          one row per bound select
+                                               failed matches are silently dropped
+                                                                   NA matches NULL
+                                         mark UTF-8 encoding on non-ASCII colnames
+                  dbFetch with statement other than SELECT warns reasonably (#523)
+                                               throws error if constraint violated
+                                can't override existing table with default options
+                                             throws error if constrainted violated
+                                              can't add table when result set open
+                                                 rownames not preserved by default
+                                          rownames preserved with row.names = TRUE
+                                                    commas in fields are preserved
+                                                          NAs preserved in factors
+                                                          logical converted to int
+                                                 can roundtrip special field names
+                                                            comments are preserved
+                                                 colclasses overridden by argument
+                                                                      options work
+                                                                   temporary works
+                                                          works within transaction
+                          appending to table ignores column order and column names
+                                   appending to table gives error if fewer columns
+                                    appending to table gives error if more columns
+                                                       dbWriteTable(row.names = 0)
+                                                       dbWriteTable(row.names = 1)
+                                                   dbWriteTable(row.names = FALSE)
+                                                    dbWriteTable(row.names = TRUE)
+                                                dbWriteTable(iris, row.names = NA)
+                                              dbWriteTable(mtcars, row.names = NA)
+                                              dbWriteTable(iris, row.names = 'rn')
+                                            dbWriteTable(mtcars, row.names = 'rn')
+                                           dbWriteTable with AsIs character fields
+                                             dbWriteTable with AsIs numeric fields
+                                                dbWriteTable with AsIs list fields
+                                                 dbWriteTable with AsIs raw fields
+                       autoincrement column not present before sending to database
+                             autoincrement populated before database with integers
+                              autoincrement populated before database with all NAs
+         autoincrement populated before database with some NAs in sequential order
+            autoincrement populated before database with some NAs in reverse order
+ autoincrement partially populated before database with some all negative integers
+              autoincrement partially populated with duplicate IDs throws an error
+                 write tables whose colnames and contents are UTF-8 encoded (#277)
+                  list the field of tables whose colnames are UTF-8 encoded (#277)
+                             append tables whose colnames are UTF-8 encoded (#277)
+                                                 parameters with length != 1 (#89)
+                                                          multipart queries (#313)
+                                                           no exception upon start
+                                                     no exception after good query
+                                                         exception after bad query
+                                            no exception after good statement sent
+                    no exception after good statement sent and partially collected
+                                                exception after bad statement sent
+                                                                    Can read dates
+                                                                 Can read datetime
+                                                                     Can read time
+                                                                  Columninfo dates
+                                                               Columninfo datetime
+                                                                   Columninfo time
+                                                                     Blob as dates
+                                                                  Blob as datetime
+                                                                      Blob as time
+                                        roundtrip extended_types with dbWriteTable
+         an error from a warning handler on a new column storage propagates (#879)
+                                                               passing field.types
+                                         passing field.types for some columns only
+                                               passing field.types with wrong name
+                                  passing field.types with primary key information
+            passing field.types with primary key information and non-unique values
+                                combining numeric types and NA to integer64 (#291)
+                                  combining numeric types and NA to numeric (#291)
+                          remaining query text in a warning is not a format string
+                                      SQLite error messages are not format strings
+                                         table and column names with % in messages
+                                    initExtension supports http extension selector
+                                  sqliteRemote exercises URI construction branches
+                                http VFS can read a small db via local HTTP server
+                                  http VFS uses HTTP Range requests when available
+                          http VFS fails open without Range when fallback disabled
+                                                               JSON types function
+                 dbFetch() raises out of memory for a text value it cannot convert
+                       dbFetch() raises out of memory for a date it cannot convert
+                          a fetch after out of memory does not blame an empty blob
+                           the large text value reads in full without a heap limit
+                    empty text and blobs read as empty strings in UTF-16 databases
+                                                              percentile extension
+                                                 read-only databases forbid writes
+                                     adding support for regular expressions (#296)
+                         regular expressions can be initialized twice without harm
+                                dbGetRowCount() goes on beyond INT_MAX as a double
+                            dbGetRowsAffected() goes on beyond INT_MAX as a double
+                                                       row.names defaults to FALSE
+             row.names default for queries via pkgconfig is deprecated but honored
+              row.names default for tables via pkgconfig is deprecated but honored
+           row.names default via pkgconfig applies only to the package that set it
+                      internal queries ignore the row.names default from pkgconfig
+                                                 sd for multiple and single values
+                                                          fails with bad arguments
+                                                can backup memory db to connection
+                                                      can backup memory db to file
+                                                          can backup to connection
+                                             sqliteQuickColumn round trips cleanly
+                                                                        autocommit
+                                                       commit unnamed transactions
+                                                     rollback unnamed transactions
+                               no nested unnamed transactions (commit after error)
+                             no nested unnamed transactions (rollback after error)
+                                                         commit named transactions
+                                                       rollback named transactions
+                                       nested named transactions (commit - commit)
+                                     nested named transactions (commit - rollback)
+                                     nested named transactions (rollback - commit)
+                                   nested named transactions (rollback - rollback)
+                                                  named transactions with keywords
+                                     transactions managed without dbBegin+dbCommit
+                                   transactions managed without dbBegin+dbRollback
+                                                  mixed management of transactions
+                                                 adding support for uuid functions

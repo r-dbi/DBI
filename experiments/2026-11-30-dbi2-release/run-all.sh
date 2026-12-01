@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs every experiment of this record and copies the recorded output into output/.
 # Usage: run-all.sh <DBI checkout>
-# Takes about three hours, most of it compiling and testing the packages of e2-packages.txt.
+# Takes about two hours, most of it compiling duckdb and running test suites.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 export WORK=${WORK:-${TMPDIR:-/tmp}/dbi2-release}
@@ -12,9 +12,10 @@ mkdir -p "$O" "$WORK/dl"
 cd "$WORK"
 
 {
-  Rscript -e 'cat(R.version.string, "\n"); for (p in c("methods", "testthat", "roxygen2", "bench")) cat(p, format(packageVersion(p)), "\n")'
-  R_LIBS=$DEPS Rscript -e 'for (p in c("DBItest", "cpp11")) cat(p, format(packageVersion(p)), "\n")'
+  Rscript -e 'cat(R.version.string, "\n"); for (p in c("methods", "testthat", "roxygen2")) cat(p, format(packageVersion(p)), "\n")'
+  R_LIBS=$DEPS Rscript -e 'for (p in c("DBItest", "cpp11", "bench")) cat(p, format(packageVersion(p)), "\n")'
   git -C "$1" log -1 --format='DBI checkout at %h'
+  echo "Files outside experiments/ that differ from 225cff5: $(git -C "$1" diff --name-only 225cff5 HEAD -- . ':!experiments' | tr '\n' ' ')"
 } > "$O/versions.txt"
 
 # Dependencies that the default library lacks, and the dependencies of the packages of E2

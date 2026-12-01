@@ -1,0 +1,79 @@
+### Load time of RSQLite in seconds, DBI loaded already, ten fresh processes each
+RSQLite top-main with DBI main: 0.215  0.216  0.222  0.223  0.227  0.227  0.234  0.237  0.249  0.253  
+RSQLite conv-main with DBI main: 0.251  0.251  0.261  0.263  0.27  0.272  0.279  0.282  0.312  0.323  
+RSQLite conv-v2 with DBI v2: 0.251  0.259  0.261  0.262  0.263  0.285  0.293  0.297  0.305  0.334  
+RSQLite conv-v2 with DBI main: 0.243  0.254  0.26  0.266  0.267  0.269  0.27  0.277  0.303  0.368  
+
+### Dispatch, three interleaved rounds
+## Round 1: RSQLite top-main with DBI main
+DBI 1.3.0.9018 ; RSQLite from rsq-top-main 
+# A tibble: 3 × 3
+  expression                    min   median
+  <bch:expr>               <bch:tm> <bch:tm>
+1 dbIsValid                  7.76µs   9.87µs
+2 dbGetQuery               177.97µs 237.62µs
+3 dbConnect + dbDisconnect 703.43µs 971.92µs
+## Round 1: RSQLite conv-v2 with DBI v2
+DBI 2.0.0 ; RSQLite from rsq-conv-v2 
+# A tibble: 3 × 3
+  expression                    min   median
+  <bch:expr>               <bch:tm> <bch:tm>
+1 dbIsValid                  7.83µs     14µs
+2 dbGetQuery               173.46µs    213µs
+3 dbConnect + dbDisconnect 697.28µs    988µs
+## Round 1: RSQLite conv-v2 with DBI main
+DBI 1.3.0.9018 ; RSQLite from rsq-conv-v2 
+# A tibble: 3 × 3
+  expression                    min   median
+  <bch:expr>               <bch:tm> <bch:tm>
+1 dbIsValid                  7.74µs   9.58µs
+2 dbGetQuery               170.14µs 216.52µs
+3 dbConnect + dbDisconnect 647.04µs 993.11µs
+## Round 2: RSQLite top-main with DBI main
+DBI 1.3.0.9018 ; RSQLite from rsq-top-main 
+# A tibble: 3 × 3
+  expression                    min   median
+  <bch:expr>               <bch:tm> <bch:tm>
+1 dbIsValid                  7.79µs   9.78µs
+2 dbGetQuery               173.98µs 213.41µs
+3 dbConnect + dbDisconnect 676.95µs 965.53µs
+## Round 2: RSQLite conv-v2 with DBI v2
+DBI 2.0.0 ; RSQLite from rsq-conv-v2 
+# A tibble: 3 × 3
+  expression                    min   median
+  <bch:expr>               <bch:tm> <bch:tm>
+1 dbIsValid                  7.74µs   9.64µs
+2 dbGetQuery               170.15µs  212.6µs
+3 dbConnect + dbDisconnect  708.3µs   1.04ms
+## Round 2: RSQLite conv-v2 with DBI main
+DBI 1.3.0.9018 ; RSQLite from rsq-conv-v2 
+# A tibble: 3 × 3
+  expression                    min   median
+  <bch:expr>               <bch:tm> <bch:tm>
+1 dbIsValid                  7.72µs   9.51µs
+2 dbGetQuery               170.95µs 211.22µs
+3 dbConnect + dbDisconnect  685.5µs 962.62µs
+## Round 3: RSQLite top-main with DBI main
+DBI 1.3.0.9018 ; RSQLite from rsq-top-main 
+# A tibble: 3 × 3
+  expression                    min   median
+  <bch:expr>               <bch:tm> <bch:tm>
+1 dbIsValid                  7.79µs    9.8µs
+2 dbGetQuery               174.03µs 222.44µs
+3 dbConnect + dbDisconnect 694.79µs   1.02ms
+## Round 3: RSQLite conv-v2 with DBI v2
+DBI 2.0.0 ; RSQLite from rsq-conv-v2 
+# A tibble: 3 × 3
+  expression                    min   median
+  <bch:expr>               <bch:tm> <bch:tm>
+1 dbIsValid                   7.9µs   15.6µs
+2 dbGetQuery                169.9µs  212.2µs
+3 dbConnect + dbDisconnect  695.6µs  993.5µs
+## Round 3: RSQLite conv-v2 with DBI main
+DBI 1.3.0.9018 ; RSQLite from rsq-conv-v2 
+# A tibble: 3 × 3
+  expression                    min   median
+  <bch:expr>               <bch:tm> <bch:tm>
+1 dbIsValid                   7.8µs   9.68µs
+2 dbGetQuery                171.1µs 199.56µs
+3 dbConnect + dbDisconnect  656.3µs 986.05µs
