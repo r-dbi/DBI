@@ -191,9 +191,10 @@ for (f in files) {
 }
 
 # Usage as roxygen writes it: on one line if the call with the bare name fits into 80 columns,
-# otherwise one argument per line. Backslashes are escaped for Rd.
+# otherwise one argument per line. Backslashes and percent signs are escaped for Rd.
 usage_lines <- function(head, fmls, name = head, tail = "") {
   parts <- gsub("\\", "\\\\", formals_parts(fmls), fixed = TRUE)
+  parts <- gsub("%", "\\%", parts, fixed = TRUE)
   one <- paste0(head, "(", paste(parts, collapse = ", "), ")", tail)
   if (
     nchar(paste0(name, "(", paste(parts, collapse = ", "), ")")) <= 80 ||
