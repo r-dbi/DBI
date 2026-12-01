@@ -112,7 +112,8 @@ into a function `.dbi_define_classes_and_methods(where)` in a new file `R/zzz-db
 ### E1: RSQLite converted
 
 - The codemod moves 51 expressions from 72 files, each with a roxygen block, and flags nothing ([`output/e1-codemod.txt`](output/e1-codemod.txt)).
-  The diff adds 259 lines and removes 185 ([`output/e1-rsqlite.diff`](output/e1-rsqlite.diff)).
+  The diff touches 54 files, adds 402 lines and removes 132 ([`output/e1-rsqlite.diff`](output/e1-rsqlite.diff)).
+  150 of the added lines are the new `R/zzz-dbi-define.R`; most of the rest replace a `setMethod()` call by its roxygen tags on `NULL`.
 - The installation as is freezes 3 class definitions and 38 method tables; the converted one freezes none
   ([`output/e1-probe.txt`](output/e1-probe.txt)).
 - The converted RSQLite, installed against `main` or `v2`, connects and queries when loaded with either.
@@ -126,8 +127,12 @@ into a function `.dbi_define_classes_and_methods(where)` in a new file `R/zzz-db
   The source as is against `v2` gives 2 errors, in the examples and in the tests, both from the backend check
   (`output/e1-check-*.txt`).
 - Loading takes longer, medians of ten fresh processes with DBI loaded already ([`output/e1-timing.txt`](output/e1-timing.txt)):
-  TIMING-E1
-- Dispatch does not change: TIMING-E1-DISPATCH
+  227 ms for RSQLite as is with `main`, 271 ms converted with `main`, 274 ms converted with `v2`,
+  and 268 ms converted and installed against `v2`, loaded with `main`.
+  So defining the classes and the 51 methods at load time adds about 45 ms, a fifth of RSQLite's load time.
+- Dispatch does not change, medians in three interleaved rounds of RSQLite as is with `main`, converted with `v2` and converted with `main`:
+  `dbIsValid()` took 9.5 to 9.9 µs, apart from two rounds of 14 and 15.6 µs for converted with `v2`;
+  `dbGetQuery()` on a ten-row table 200 to 238 µs, and `dbConnect()` with `dbDisconnect()` 0.96 to 1.04 ms, with no consistent order.
 - Roxygen ([`output/e1-roxygen.txt`](output/e1-roxygen.txt)): on the source as is and on the converted source, `NAMESPACE` comes out the same.
   `man/` differs in one file: the usage of two methods lacks the defaults that the generics, `isSQLKeyword()` and `make.db.names()`, supply.
   `setMethod()` adds them to the method; the codemod sees only the formals of the function it is given.
@@ -142,7 +147,8 @@ E2-FINDINGS
   - DBI's `.onLoad` runs while the backend that imports it is still loading.
     At that moment `loadedNamespaces()` lists RSQLite, but its code and classes are not there yet, so a check at DBI's load sees nothing to check.
   - R calls a hook on a package's load only for a package named in advance, with `setHook(packageEvent(<name>, "onLoad"))`.
-    Finding the names among the installed packages, with `installed.packages()` over 299 packages, took 0.06 s; 6 of them import DBI.
+    Finding the names among the installed packages, with `installed.packages()` over 299 packages, took 0.43 s in a fresh process
+    and 0.06 s in a second one, once the file cache was warm; 6 of them import DBI.
     The backends that convert call `dbiDefineBackend()` from their `.onLoad`, which is such a hook for them, but not for those that do not convert.
   - So `v2` checks in `dbConnect()` and `dbDriver()`.
     A first version checked in `dbConnect()` before evaluating `drv`.
@@ -150,8 +156,8 @@ E2-FINDINGS
     `v2` forces `drv` first.
     `library(RSQLite)` followed by `dbDriver("SQLite")` is refused too.
   - A check in `new()`, through an `initialize()` method for `DBIObject`, raised `new()` from 4.7 µs to 69 µs in #804; it was not tried again.
-- The check's cost: its first call, with 43 namespaces loaded, took 14 ms, as it reads the index of every lazy-load database once.
-  Afterwards, while no namespace is loaded, it takes 5.2 µs, and 1.7 µs with `DBI.backend_check = "none"`, against 0.2 µs for an empty function.
+- The check's cost: its first call, with 43 namespaces loaded, took 22 ms, as it reads the index of every lazy-load database once.
+  Afterwards, while no namespace is loaded, it takes 4.8 µs, and 1.7 µs with `DBI.backend_check = "none"`, against 0.2 µs for an empty function.
 - Unlike the version stamp of #804, which a source install against the new DBI passes, the check refuses the CRAN source of RSQLite
   installed against `v2`, and `R CMD check` of that source fails (E1).
   CRAN's reverse-dependency checks install from source, so they would see every package that does not convert.
@@ -205,7 +211,8 @@ From [`output/e4-s4.txt`](output/e4-s4.txt) and [`output/e4-s7.txt`](output/e4-s
   and their driver still connects:
   an S7 object carries its class, as saved, in its `S7_class` attribute.
 - Load time ([`output/e4-load-time.txt`](output/e4-load-time.txt)), medians of ten fresh processes:
-  TIMING-E4
+  RSQLite converted took 262 ms with `v2`, 258 ms with `v21add` and 274 ms with `v21s7add`;
+  `probes7` took 46 ms as is and 120 ms converted, with `v2s7` and `v21s7add` alike.
 
 ### E5: how fast the affected packages release
 
@@ -310,8 +317,8 @@ Each says whether an experiment showed it or it is analysis.
   The codemod writes `@usage` from the method's own formals; two of RSQLite's methods lose the defaults that their generics add (E1, shown).
   It cannot write `@usage` where the method is not a function literal or a top-level function, and leaves some blocks unchanged (E2, shown).
 - **Loading takes longer.**
-  RSQLite converted loads in about LOADDELTA more than as installed, and the S7 probe in about 70 ms more (E1, E4, shown).
-  Dispatch is unchanged, and the check costs a few microseconds per connection after a first scan of about 14 ms (E1, E3, shown).
+  RSQLite converted loads in about 45 ms more than as installed, and the S7 probe in about 75 ms more (E1, E4, shown).
+  Dispatch is unchanged, and the check costs a few microseconds per connection after a first scan of about 22 ms (E1, E3, shown).
 - **Frozen method tables stay.**
   Converted packages register their methods at load time, but packages that only add methods for DBI's classes, such as sf and pool,
   keep frozen method tables (E3, shown).
