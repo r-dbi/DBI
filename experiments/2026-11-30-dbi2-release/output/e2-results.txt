@@ -286,8 +286,8 @@ tests, converted with v2: files: 8 tests: 59 failed: 0 errors: 0 skipped: 13 pas
 
 ## noctua
 converted source: parses
-as is, against main: installs (5 s)
-converted, against v2: installs (5 s)
+as is, against main: installs (4 s)
+converted, against v2: installs (4 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: noctua	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	

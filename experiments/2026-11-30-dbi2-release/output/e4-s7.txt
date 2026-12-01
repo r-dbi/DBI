@@ -92,13 +92,13 @@ DBI 2.1.0
 
 ### probes7 as is, installed against v2s7, under v2s7 and v21s7add
 DBI 2.0.0 ; probes7 from ps7-top 
-Error: Package 'probes7' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIDriver, DBIObject, DBIResult, probes7::ProbeS7Connection, probes7::ProbeS7Driver, probes7::ProbeS7Result, ProbeS7Connection, ProbeS7Driver, ProbeS7Result.
+Error: Package 'probes7' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIDriver, DBIObject, DBIResult, ProbeS7Connection, ProbeS7Driver, ProbeS7Result.
 DBI 2.0.0 requires these classes to be defined when the package loads, so that they follow DBI's current classes.
 Update 'probes7', or see the migration guide for backends: https://dbi.r-dbi.org/articles/backend-load-time.html
 Set options(DBI.backend_check = "warn") or "none", or the environment variable R_DBI_BACKEND_CHECK, to continue at your own risk.
 Execution halted
 DBI 2.1.0 ; probes7 from ps7-top 
-Error: Package 'probes7' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIDriver, DBIObject, DBIResult, probes7::ProbeS7Connection, probes7::ProbeS7Driver, probes7::ProbeS7Result, ProbeS7Connection, ProbeS7Driver, ProbeS7Result.
+Error: Package 'probes7' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIDriver, DBIObject, DBIResult, ProbeS7Connection, ProbeS7Driver, ProbeS7Result.
 DBI 2.1.0 requires these classes to be defined when the package loads, so that they follow DBI's current classes.
 Update 'probes7', or see the migration guide for backends: https://dbi.r-dbi.org/articles/backend-load-time.html
 Set options(DBI.backend_check = "warn") or "none", or the environment variable R_DBI_BACKEND_CHECK, to continue at your own risk.

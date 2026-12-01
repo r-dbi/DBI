@@ -225,9 +225,18 @@ and [`output/e2-roxygen.txt`](output/e2-roxygen.txt).
     methods pads a method's signature with `ANY` to the length of the longest signature among the generic's methods.
     That depends on the methods registered, and the codemod, which only parses, writes the signature without padding.
     Most other differences are parameter entries that follow from a different or missing usage, and the order of entries.
+  - `@inheritParams` fails on a converted block, which documents `NULL` with an explicit `@usage`.
+    Roxygen gave 2 such warnings for bigrquery, 8 for RAthena, 2 for RGreenplum, 1 for RODBCDBI and 2 for RPresto.
+    It gave 1 for connections, 7 for noctua and 5 for odbc, and none for the sources as is.
+  - Then `tools::checkDocFiles()` finds Rd files with arguments in the usage but no documentation, which `R CMD check` reports as a warning.
+    That happens for 7 converted packages: bigrquery (1 Rd file), RGreenplum (1), RPresto (3, against 1 as is), and RTrino (1).
+    Also odbc (3), for example `DBI-tables.Rd` lacking `temporary`, `row.names`, `...`, `con`, `table` and `fields`.
+    Also RAthena and noctua (6 each).
+    These need hand edits, such as `@param` copies, before a release; of our backends, bigrquery and odbc do.
+    RSQLite, RPostgres, RMariaDB, adbi and duckdb need none.
   - A first run of roxygen showed more differences, which the codemod handles now.
     They came from blocks across blank lines, arguments given as `sig =` and `def =`, and class names with spaces.
-    Also from named signatures, defaults that a generic supplies, and replacement methods.
+    Also from named signatures, defaults that a generic supplies, replacement methods, and `%` in a default, which broke Rd files.
 
 ### The toys
 
@@ -259,8 +268,8 @@ From [`output/toys.txt`](output/toys.txt).
     At that moment `loadedNamespaces()` lists RSQLite, but its code and classes are not there yet.
     So a check at DBI's load sees nothing to check.
   - R calls a hook on a package's load only for a package named in advance, with `setHook(packageEvent(<name>, "onLoad"))`.
-    Finding the names with `installed.packages()` over 299 installed packages took 0.05 s in this run, with a warm file cache.
-    Two earlier runs, not kept, took 0.43 s and 2.1 s in a fresh process; 6 of the packages import DBI.
+    Finding the names with `installed.packages()` over 299 installed packages took 0.22 s in this run.
+    Earlier runs, not kept, took 0.05 s to 2.1 s, depending on the file cache; 6 of the packages import DBI.
     The backends that convert call `dbiDefineBackend()` from their `.onLoad`, which is such a hook, but only for them.
   - So `v2` checks in `dbConnect()` and `dbDriver()`.
     A first version checked in `dbConnect()` before evaluating `drv`.
@@ -269,10 +278,10 @@ From [`output/toys.txt`](output/toys.txt).
     `library(RSQLite)` followed by `dbDriver("SQLite")` is refused too.
   - A check in `new()`, through an `initialize()` method for `DBIObject`, raised `new()` from 4.7 µs to 69 µs in #804.
     It was not tried again.
-- The check's cost: its first call, with 43 namespaces loaded, took 12 ms, as it reads the index of every lazy-load database once.
-  Afterwards, while no namespace is loaded or unloaded, it takes 3.3 µs, and 1.4 µs with `DBI.backend_check = "none"`.
+- The check's cost: its first call, with 43 namespaces loaded, took 34 ms, as it reads the index of every lazy-load database once.
+  Afterwards, while no namespace is loaded or unloaded, it takes 4.3 µs, and 1.8 µs with `DBI.backend_check = "none"`.
   An empty function takes 0.2 µs.
-  The timings vary: an earlier run of this record and a reviewer's rerun, not kept, had 13 to 22 ms and 4.8 to 5.4 µs.
+  The timings vary: earlier runs of this record and a reviewer's rerun, not kept, had 12 to 22 ms and 3.3 to 5.4 µs.
 - The check notices namespaces that change between connections ([`output/e3-sessions.txt`](output/e3-sessions.txt)).
   Unloading withr and loading RSQLite as is keeps 21 namespaces loaded; the next `dbConnect()` is refused, naming RSQLite.
   So is the next one after RSQLite converted was unloaded and RSQLite as is loaded under the same name.
@@ -345,9 +354,9 @@ From [`output/e4-s4.txt`](output/e4-s4.txt) and [`output/e4-s7.txt`](output/e4-s
   They stay valid even where it was renamed or removed, and their driver still connects.
   An S7 object carries its class, as saved, in its `S7_class` attribute.
 - Load time ([`output/e4-load-time.txt`](output/e4-load-time.txt)), medians of ten fresh processes:
-  RSQLite converted took 250 ms with `v2`, 228 ms with `v21add` and 236 ms with `v21s7add`;
-  `probes7` took 42 ms as is, and 109 ms and 107 ms converted with `v2s7` and `v21s7add`.
-  An earlier run of this record gave 46 ms and 120 ms for `probes7`.
+  RSQLite converted took 189 ms with `v2`, 217 ms with `v21add` and 231 ms with `v21s7add`;
+  `probes7` took 40 ms as is, and 102 ms and 100 ms converted with `v2s7` and `v21s7add`.
+  Earlier runs of this record, not kept, gave 42 to 46 ms and 107 to 120 ms for `probes7`.
 
 ### E5: how fast the affected packages release
 
@@ -384,13 +393,14 @@ Backends can define their classes and methods when they load, with a mechanical 
 The codemod converted RSQLite and the other 34 CRAN packages whose classes extend DBI's without a hand edit to their code.
 They install, load, freeze nothing of DBI's classes, and keep their test results, DBItest included for RSQLite.
 Roxygen writes the same `NAMESPACE` for all of them that use it, but 18 of 25 need a review of their Rd files.
+Seven, bigrquery and odbc among our backends, need hand edits to their documentation before `R CMD check` passes without a warning.
 Their classes then follow DBI's current classes, and a converted package also works with DBI 1.x.
 The cost is 15 to 47 ms more to load RSQLite across runs, and roxygen tags that the codemod writes out where it can.
 
 A DBI 2.0.0 that refuses packages whose installation froze such classes catches fresh source installs too.
 So `R CMD check` of an unconverted backend fails, and CRAN's reverse-dependency checks would see every package that did not convert;
 the latter is analysis.
-The check runs in `dbConnect()` and `dbDriver()` for 3 to 5 µs once a first scan is done, and has an escape hatch.
+The check runs in `dbConnect()` and `dbDriver()` for 3 to 6 µs once a first scan is done, and has an escape hatch.
 Together with `dbiDefineBackend()`, it avoids the load-order trap of #804.
 It also refuses every connection while any stale package is loaded, which is the price of catching packages that extend a backend's class.
 
@@ -422,6 +432,7 @@ The weeks are a proposal, sized by E5; they are not measured.
   duckdb is the seventh (E5).
   - Entry: the codemod and the guide exist.
   - Work: run the codemod, review its flags and the roxygen output, and release each package.
+    bigrquery and odbc need `@param` entries by hand where `@inheritParams` no longer reaches (E2).
   - Exit: all seven on CRAN, each freezing no class that extends DBI's, as `frozen.R` checks, and with unchanged test results.
   - Evidence: RSQLite converted passes its tests, DBItest included, and `R CMD check` against DBI 1.x and the candidate (E1).
     E2 has the outcome for each of the seven.
@@ -512,9 +523,11 @@ Each says whether an experiment showed it or it is analysis.
   `@describeIn` turns into `@rdname`, and the generic's page loses the method's item (toys, shown).
   Blocks on calls it does not know stay on a placeholder, and an `.onLoad` that is no function literal needs a hand edit (flagged).
   Roxygen writes a different `man/` for 18 of the 25 packages where it runs, mostly by a trailing `ANY` in method signatures (E2, shown).
+  `@inheritParams` fails on converted blocks, which leaves undocumented arguments in 7 packages, a warning in `R CMD check` (E2, shown).
+  Copying the inherited `@param` entries, or keeping a function object that roxygen can inherit from, was not tried.
 - **Loading takes longer.**
-  RSQLite converted loads in 15 to 47 ms more than as installed, and the S7 probe in 65 to 75 ms more (E1, E4, shown).
-  Dispatch is unchanged, and the check costs a few microseconds per connection after a first scan of 12 to 22 ms (E1, E3, shown).
+  RSQLite converted loads in 15 to 47 ms more than as installed, and the S7 probe in 60 to 75 ms more (E1, E4, shown).
+  Dispatch is unchanged, and the check costs a few microseconds per connection after a first scan of 12 to 34 ms (E1, E3, shown).
 - **Frozen method tables stay.**
   Converted packages register their methods at load time.
   Packages that only add methods for DBI's classes, such as sf and pool, keep frozen method tables (E3, shown).

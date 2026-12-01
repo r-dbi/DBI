@@ -1,7 +1,7 @@
 ### Load time in seconds, DBI (and S7 where present) loaded already, ten fresh processes each
-RSQLite (rsq-conv-v2) with DBI v2: 0.232  0.234  0.24  0.243  0.247  0.253  0.258  0.262  0.266  0.331  
-RSQLite (rsq-conv-v2) with DBI v21add: 0.187  0.198  0.213  0.218  0.227  0.228  0.233  0.235  0.244  0.251  
-RSQLite (rsq-conv-v2) with DBI v21s7add: 0.197  0.219  0.225  0.228  0.232  0.239  0.249  0.251  0.259  0.274  
-probes7 (ps7-top) with DBI v2s7: 0.039  0.039  0.039  0.04  0.04  0.044  0.047  0.048  0.064  0.085  
-probes7 (ps7-conv) with DBI v2s7: 0.09  0.099  0.102  0.108  0.109  0.109  0.115  0.139  0.17  0.172  
-probes7 (ps7-conv) with DBI v21s7add: 0.088  0.091  0.094  0.103  0.106  0.108  0.109  0.111  0.131  0.141  
+RSQLite (rsq-conv-v2) with DBI v2: 0.169  0.175  0.182  0.184  0.187  0.19  0.205  0.206  0.217  0.227  
+RSQLite (rsq-conv-v2) with DBI v21add: 0.174  0.19  0.21  0.211  0.217  0.217  0.22  0.221  0.226  0.266  
+RSQLite (rsq-conv-v2) with DBI v21s7add: 0.19  0.191  0.209  0.225  0.23  0.232  0.233  0.245  0.252  0.273  
+probes7 (ps7-top) with DBI v2s7: 0.031  0.034  0.037  0.037  0.039  0.041  0.041  0.043  0.044  0.056  
+probes7 (ps7-conv) with DBI v2s7: 0.084  0.087  0.098  0.101  0.101  0.102  0.104  0.105  0.119  0.123  
+probes7 (ps7-conv) with DBI v21s7add: 0.085  0.088  0.09  0.096  0.099  0.101  0.103  0.103  0.108  0.129  

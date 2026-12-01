@@ -5,5 +5,5 @@ roxygen2 8.1.1
 DBItest 1.9.0 
 cpp11 0.5.5 
 bench 1.1.4 
-DBI checkout at fa5daa7
+DBI checkout at b488030
 Files outside experiments/ that differ from 225cff5: .Rbuildignore 
