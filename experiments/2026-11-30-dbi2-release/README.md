@@ -70,6 +70,8 @@ DBI has no handbook, so no leaf cites this record yet.
   Test suites that use testthat run as on CRAN, with `NOT_CRAN=false`, so that tests that need a server or credentials skip.
   The source as is runs with `main`, the converted source with `v2`.
   [`e2-deps.R`](e2-deps.R) installs the dependencies, hard and suggested, as binaries.
+  [`e2-roxygen.sh`](e2-roxygen.sh) runs roxygen on each package that uses it, as is and converted, and compares the outputs.
+  Each run loads its installed copy.
 - E3, [`e3-break.sh`](e3-break.sh):
   [`e3-when.R`](e3-when.R) shows what a session has loaded when DBI's `.onLoad` runs for a backend's import.
   It also times finding DBI's reverse dependencies among the installed packages, and the check itself.
@@ -77,6 +79,10 @@ DBI has no handbook, so no leaf cites this record yet.
   `extsqlite` extends RSQLite's connection class at top level, as several packages on CRAN extend a backend's class.
   It loads with RSQLite converted, and with `probebackend` of the first record converted by the codemod, in both orders.
   [`e3-users.R`](e3-users.R) runs sf, pool and dbplyr with RSQLite under `main`, `v2` and `v21add`.
+  [`e3-reload.R`](e3-reload.R) unloads and loads namespaces between two connections.
+  [`e3-loadall.R`](e3-loadall.R) loads `probebackend` as is with `pkgload::load_all()`, as `devtools::test()` does.
+  [`e3-callr.R`](e3-callr.R) connects from a callr worker whose library path has RSQLite as is first.
+  The worker's parent has RSQLite converted.
 - E4, [`e4-change.sh`](e4-change.sh): RSQLite converted and installed against `v2`, under each S4 variant and each S7 variant.
   The S7 backend `probes7` of [`2026-11-29-s7-vendored/`](../2026-11-29-s7-vendored/README.md) runs under each S7 variant.
   It runs as is and converted by the codemod, both installed against `v2s7`.
@@ -84,6 +90,13 @@ DBI has no handbook, so no leaf cites this record yet.
   It also reads objects saved with `saveRDS()` under one version back under the next.
   [`e4-cache.R`](e4-cache.R) lists the definitions of DBI's classes in the class cache.
   RSQLite's test suite runs under four S4 variants and two S7 variants, and load time is measured as in E1.
+- Toys, [`toys.sh`](toys.sh): the packages in [`toys/`](toys/), which a clean review of #807 found the codemod and the check mishandled.
+  [`toys/cmlambda/`](toys/cmlambda/) has `.onLoad` written as `\(libname, pkgname)` without braces, and a generator `Foo <- setClass()`.
+  It also has a method documented with `@describeIn`, and `setGeneric("summary")`.
+  [`toys/cmoneline/`](toys/cmoneline/) has a one-line `.onLoad` followed by a function with braces.
+  [`toys/s7toy/`](toys/s7toy/) uses an S7 class in `new_union()` and `new_property()` at top level.
+  [`toys/s7noreg/`](toys/s7noreg/) extends DBI's S7 `DBIConnection` at top level without `S4_register()`, for the check.
+  Each is converted, installed, run through roxygen as is and converted, and probed.
 - E5, [`e5-cran.R`](e5-cran.R): `tools::CRAN_package_db()` for the current releases of the 35 packages.
   The CRAN archive gives the earlier ones.
   It prints the `URL` and `BugReports` fields of the seven packages "we" maintain, and no maintainer fields.
@@ -103,9 +116,18 @@ and `setAs()`, and S7's `new_class()`, `S4_register()` and `method<-`.
 - An assignment `X <- setClass(...)` becomes `assign("X", setClass(...), envir = where)`, and `X <- NULL` stays at top level.
 - `S4_register()` gets `env = where`, as it defines its S4 class in its caller's environment.
 - Top-level expressions that query classes or methods, such as `getMethod()` or `new()`, move too and are flagged.
+- So do top-level expressions that refer to an object a moved assignment defines, such as `new_union()` or `new_property()` of an S7 class.
+  At top level, they would see the placeholder `NULL`.
 - A moved expression's roxygen block stays at top level, on `NULL`, with the tags roxygen would have derived from the call.
   These are `@name`, `@docType class`, `@exportClass`, `@exportMethod`, `@export <name>`, and `@usage` built from the method's formals.
+  A generator `X <- setClass(...)` keeps `@export X` and `@aliases X`.
+  A generic made from an existing function, such as `setGeneric("summary")`, gets the function's formals as usage.
+  `@describeIn` becomes `@rdname`, which loses the item that `@describeIn` would add to the generic's page, and is flagged.
+  A block on any other moved call stays on the placeholder of its assignment, or on `NULL`, and is flagged.
 - `.onLoad`, existing or added, first calls `.dbi_define()`.
+  The codemod finds it in the parse data, assigned with `<-`, `=` or `<<-` to a function literal, also written `\()`.
+  It wraps a body without braces in braces.
+  An `.onLoad` assigned anything else is flagged for a hand edit, and no second `.onLoad` is added.
   It calls `DBI::dbiDefineBackend()` where the installed DBI exports it, and the define function directly otherwise.
   So the converted package works with DBI 1.x as well.
   It does nothing once the namespace is sealed.
