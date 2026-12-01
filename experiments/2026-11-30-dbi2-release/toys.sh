@@ -68,11 +68,16 @@ mkdir -p "$T/orig" "$T/conv"
     echo
   done
 
+  # cmtab's .onLoad is written here, as air would replace its tab in a file of the repository
+  cp -r "$here/toys/cmtab" "$here/toys/cmassign" "$T/orig/"
+  printf '.onLoad <- function(libname,\tpkgname) { options(cmtab.loaded = TRUE); invisible() }\n' > "$T/orig/cmtab/R/aaa.R"
   for p in cmtab cmassign; do
     echo "### $p"
-    Rscript "$here/codemod.R" "$here/toys/$p" "$T/conv/$p"
+    echo "--- .onLoad as is"
+    cat -A "$T/orig/$p/R/aaa.R"
+    Rscript "$here/codemod.R" "$T/orig/$p" "$T/conv/$p"
     echo "--- .onLoad, converted"
-    cat "$T/conv/$p/R/aaa.R"
+    cat -A "$T/conv/$p/R/aaa.R"
     inst "toy-$p-conv" "$T/conv/$p" "$L/v2" && echo "converted: installs against v2"
     echo "--- converted, loaded with v21add"
     R_LIBS=$(lp "$L/toy-$p-conv" "$L/v21add") Rscript -e '

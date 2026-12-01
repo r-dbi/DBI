@@ -96,6 +96,11 @@ DBI has no handbook, so no leaf cites this record yet.
   [`toys/cmoneline/`](toys/cmoneline/) has a one-line `.onLoad` followed by a function with braces.
   [`toys/s7toy/`](toys/s7toy/) uses an S7 class in `new_union()` and `new_property()` at top level.
   [`toys/s7noreg/`](toys/s7noreg/) extends DBI's S7 `DBIConnection` at top level without `S4_register()`, for the check.
+  A second review added [`toys/s7colon/`](toys/s7colon/), which does the same with `S7::new_class()` and no S7 in its `NAMESPACE`,
+  and [`toys/s7alias/`](toys/s7alias/), which keeps `DBI::DBIConnection` under another name.
+  It also added [`toys/cmassign/`](toys/cmassign/), whose `.onLoad` is made with `assign()`, and [`toys/cmtab/`](toys/cmtab/).
+  `toys.sh` writes the latter's `.onLoad` with a tab between its arguments and its body in braces on the same line;
+  air would replace the tab in a file of the repository.
   Each is converted, installed, run through roxygen as is and converted, and probed.
 - E5, [`e5-cran.R`](e5-cran.R): `tools::CRAN_package_db()` for the current releases of the 35 packages.
   The CRAN archive gives the earlier ones.
