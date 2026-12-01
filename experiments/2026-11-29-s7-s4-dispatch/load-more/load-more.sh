@@ -133,3 +133,15 @@ inst pls7h-s7stamph "$T/probes7loadh" "$L/s7stamph" "$L/S7m"
   run "s7stamph: stale S7 backend, then load-time S4 backend with dbiDefineBackend()" "$L/probes7-s7m $L/plh-s7stamph $L/s7stamph $L/S7m" "probes7 probeloadh"
   run "s7stamph: stale S7 backend, then load-time S7 backend with dbiDefineBackend()" "$L/probes7-s7m $L/pls7h-s7stamph $L/s7stamph $L/S7m" "probes7 probes7loadh"
 } > "$O/load-more-break.txt"
+R_LIBS=$(lp "$L/S7m") Rscript "$here/load-more-build-dbi.R" s7stamph3 > "$O/build-dbi-s7stamph3.txt" 2>&1
+{
+  for order in "probeunion probeload" "probeunion probeloadh" "probes7 probeunion probeloadh" "probeunion probes7 probeloadh"; do
+    echo "### s7stamph, probes7 installed against s7m: $order"
+    R_LIBS=$(lp "$L/pu-main" "$L/pl-main" "$L/plh-s7stamph" "$L/probes7-s7m" "$L/s7stamph" "$L/S7m") \
+      Rscript "$here/load-restore.R" $order 2>&1 | filter
+    echo
+  done
+  echo "### s7stamph3, whose stamp is 3, probes7 installed against s7stamp, whose stamp is 2: probes7 probeloadh"
+  R_LIBS=$(lp "$L/plh-s7stamph" "$L/probes7-s7stamp" "$L/s7stamph3" "$L/S7m") \
+    Rscript "$here/load-restore.R" probes7 probeloadh 2>&1 | filter
+} > "$O/load-more-restore.txt"

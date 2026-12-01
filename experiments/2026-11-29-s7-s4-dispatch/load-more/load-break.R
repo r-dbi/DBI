@@ -12,6 +12,7 @@ cat(
   "\n"
 )
 table <- get(".classTable", envir = asNamespace("methods"))
+own <- get(".__C__DBIConnection", asNamespace("DBI"))
 state <- function() {
   x <- table[["DBIConnection"]]
   defs <- if (is.list(x)) x else list(x)
@@ -22,10 +23,12 @@ state <- function() {
         paste0(
           "from ",
           d@package,
-          if (identical(d, get(".__C__DBIConnection", asNamespace("DBI")))) {
+          if (identical(d, own)) {
             " (DBI's own)"
+          } else if (identical(d@slots, own@slots)) {
+            " (DBI's slots, with subclasses or unions added)"
           } else {
-            " (another copy)"
+            " (a stale copy, other slots)"
           },
           ", .dbi_abi ",
           if (".dbi_abi" %in% names(d@slots)) "present" else "absent"

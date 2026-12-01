@@ -2,64 +2,64 @@
 DBI from s7stamp ; loading in this order: probebackend probeload 
   cached DBIConnection before: from DBI (DBI's own), .dbi_abi present 
   cached DBIConnection after loading probebackend: from DBI (DBI's own), .dbi_abi present
-  cached DBIConnection after loading probeload: from DBI (another copy), .dbi_abi present
+  cached DBIConnection after loading probeload: from DBI (DBI's slots, with subclasses or unions added), .dbi_abi present
   probebackend: DBI_stale_backend Package 'probebackend' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its cla
   probeload: dbGetQuery() gives 1, .dbi_abi 2
 
 ### s7stamp: stale S7 backend at top level, then load-time S4 backend
 DBI from s7stamp ; loading in this order: probes7 probeload 
   cached DBIConnection before: from DBI (DBI's own), .dbi_abi present 
-  cached DBIConnection after loading probes7: from DBI (another copy), .dbi_abi absent
-  cached DBIConnection after loading probeload: from DBI (another copy), .dbi_abi absent
+  cached DBIConnection after loading probes7: from DBI (a stale copy, other slots), .dbi_abi absent
+  cached DBIConnection after loading probeload: from DBI (a stale copy, other slots), .dbi_abi absent
   probes7: DBI_stale_backend Package 'probes7' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'p
   probeload: DBI_stale_backend Package 'probeload' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 
 
 ### s7stamp: stale S7 backend at top level, then load-time S7 backend
 DBI from s7stamp ; loading in this order: probes7 probes7load 
   cached DBIConnection before: from DBI (DBI's own), .dbi_abi present 
-  cached DBIConnection after loading probes7: from DBI (another copy), .dbi_abi absent
-  cached DBIConnection after loading probes7load: from DBI (another copy), .dbi_abi absent; from probes7load (another copy), .dbi_abi present
+  cached DBIConnection after loading probes7: from DBI (a stale copy, other slots), .dbi_abi absent
+  cached DBIConnection after loading probes7load: from DBI (a stale copy, other slots), .dbi_abi absent; from probes7load (DBI's slots, with subclasses or unions added), .dbi_abi present
   probes7: DBI_stale_backend Package 'probes7' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'p
   probes7load: simpleError 'length = 2' in coercion to 'logical(1)'
 
 ### s7stamp: load-time S4 backend, then stale S7 backend
 DBI from s7stamp ; loading in this order: probeload probes7 
   cached DBIConnection before: from DBI (DBI's own), .dbi_abi present 
-  cached DBIConnection after loading probeload: from DBI (another copy), .dbi_abi present
-  cached DBIConnection after loading probes7: from DBI (another copy), .dbi_abi absent
+  cached DBIConnection after loading probeload: from DBI (DBI's slots, with subclasses or unions added), .dbi_abi present
+  cached DBIConnection after loading probes7: from DBI (a stale copy, other slots), .dbi_abi absent
   probeload: dbGetQuery() gives 1, .dbi_abi 2
   probes7: DBI_stale_backend Package 'probes7' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'p
 
 ### s7stamp: load-time S7 backend, then stale S7 backend
 DBI from s7stamp ; loading in this order: probes7load probes7 
   cached DBIConnection before: from DBI (DBI's own), .dbi_abi present 
-  cached DBIConnection after loading probes7load: from DBI (another copy), .dbi_abi present
-  cached DBIConnection after loading probes7: from DBI (another copy), .dbi_abi absent
+  cached DBIConnection after loading probes7load: from DBI (DBI's slots, with subclasses or unions added), .dbi_abi present
+  cached DBIConnection after loading probes7: from DBI (a stale copy, other slots), .dbi_abi absent
   probes7load: dbGetQuery() gives 1, .dbi_abi 2
   probes7: DBI_stale_backend Package 'probes7' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'p
 
 ### s7stamph: stale S7 backend, then load-time S4 backend without the helper, then DBI's classes restored before connecting
 DBI from s7stamph ; loading in this order: probes7 probeload 
   cached DBIConnection before: from DBI (DBI's own), .dbi_abi present 
-  cached DBIConnection after loading probes7: from DBI (another copy), .dbi_abi absent
-  cached DBIConnection after loading probeload: from DBI (another copy), .dbi_abi absent
-  cached DBIConnection after DBI:::restore_dbi_classes(): from DBI (DBI's own), .dbi_abi present 
+  cached DBIConnection after loading probes7: from DBI (a stale copy, other slots), .dbi_abi absent
+  cached DBIConnection after loading probeload: from DBI (a stale copy, other slots), .dbi_abi absent
+  cached DBIConnection after DBI:::restore_dbi_classes(): from DBI (DBI's slots, with subclasses or unions added), .dbi_abi present 
   probes7: DBI_stale_backend Package 'probes7' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'p
   probeload: DBI_stale_backend Package 'probeload' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 
 
 ### s7stamph: stale S7 backend, then load-time S4 backend with dbiDefineBackend()
 DBI from s7stamph ; loading in this order: probes7 probeloadh 
   cached DBIConnection before: from DBI (DBI's own), .dbi_abi present 
-  cached DBIConnection after loading probes7: from DBI (another copy), .dbi_abi absent
-  cached DBIConnection after loading probeloadh: from DBI (another copy), .dbi_abi present
+  cached DBIConnection after loading probes7: from DBI (a stale copy, other slots), .dbi_abi absent
+  cached DBIConnection after loading probeloadh: from DBI (DBI's slots, with subclasses or unions added), .dbi_abi present
   probes7: DBI_stale_backend Package 'probes7' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'p
   probeloadh: dbGetQuery() gives 1, .dbi_abi 2
 
 ### s7stamph: stale S7 backend, then load-time S7 backend with dbiDefineBackend()
 DBI from s7stamph ; loading in this order: probes7 probes7loadh 
   cached DBIConnection before: from DBI (DBI's own), .dbi_abi present 
-  cached DBIConnection after loading probes7: from DBI (another copy), .dbi_abi absent
-  cached DBIConnection after loading probes7loadh: from DBI (another copy), .dbi_abi present
+  cached DBIConnection after loading probes7: from DBI (a stale copy, other slots), .dbi_abi absent
+  cached DBIConnection after loading probes7loadh: from DBI (DBI's slots, with subclasses or unions added), .dbi_abi present
   probes7: DBI_stale_backend Package 'probes7' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'p
   probes7loadh: dbGetQuery() gives 1, .dbi_abi 2
 
