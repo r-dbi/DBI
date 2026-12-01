@@ -279,7 +279,44 @@ The weeks are a proposal, sized by E5; they are not measured.
 
 ## Remaining limitations
 
-LIMITATIONS
+Most severe first.
+Each says whether an experiment showed it or it is analysis.
+
+- **A stale package anywhere in the session stops every connection.**
+  The check refuses all `dbConnect()` calls while any loaded package froze DBI's classes,
+  including connections to converted backends that the stale package has nothing to do with (E3, shown).
+  This makes the break visible and gives CRAN's checks something to fail on, but a user with one unmaintained package loses DBI altogether
+  until they set the escape hatch.
+  Relevance: high, for users of the six packages that have not released for three years (E5).
+  Refusing only the stale package's own classes would be milder, but then its copies of DBI's classes would still poison the class cache (E3).
+- **An S7 backend breaks when DBI adds an S7 superclass.**
+  `S4_register()` in the backend copies DBI's parent chain into the backend's namespace, and with a new parent the class cache ends up
+  with two definitions of `DBIConnection`, and S4 dispatch fails (E4, shown with the probe backend).
+  Relevance: high once DBI moves to S7, low before: no S7 backend is on CRAN, and S4 backends are not affected.
+  It needs a change to S7's registration with S4, or no new S7 superclasses in DBI.
+- **Saved objects keep their layout.**
+  S4 objects saved under one version fail `validObject()` and lack the new slot after a slot is added or renamed (E4, shown).
+  Drivers read back still connect, and connections cannot be reused after `readRDS()` anyway.
+  S7 objects carry their class and stay valid, but keep the old properties (E4, shown).
+  Relevance: medium; DBI would need `updateObject()` methods, or slots that code reads with a default when they are missing.
+- **Packages that extend a backend's class must convert too, and until they do, a converted backend gains nothing for their objects.**
+  Their classes keep the layout of their installation (E3, E2, shown).
+  Relevance: medium; five such packages are on CRAN (E2).
+- **The check sees only packages that are loaded when `dbConnect()` or `dbDriver()` runs.**
+  Objects read with `readRDS()` or made with `new()` before any connection, and packages loaded after the last connection, are not checked
+  until the next call (analysis).
+  Relevance: low; a connection is what a backend is used for.
+- **Roxygen needs a hand edit where a generic supplies defaults.**
+  The codemod writes `@usage` from the method's own formals; two of RSQLite's methods lose the defaults that their generics add (E1, shown).
+  It cannot write `@usage` where the method is not a function literal or a top-level function, and leaves some blocks unchanged (E2, shown).
+- **Loading takes longer.**
+  RSQLite converted loads in about LOADDELTA more than as installed, and the S7 probe in about 70 ms more (E1, E4, shown).
+  Dispatch is unchanged, and the check costs a few microseconds per connection after a first scan of about 14 ms (E1, E3, shown).
+- **Frozen method tables stay.**
+  Converted packages register their methods at load time, but packages that only add methods for DBI's classes, such as sf and pool,
+  keep frozen method tables (E3, shown).
+  They refer to DBI's classes by name, so changes to slots and superclasses do not matter (E4), but renaming a class or moving a generic to S7 would (analysis).
+- **Tests that need a database server did not run** (E2), and CRAN's binaries for Windows and macOS were not tried.
 
 ## Not tested
 
