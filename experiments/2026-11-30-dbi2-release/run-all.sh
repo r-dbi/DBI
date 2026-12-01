@@ -11,13 +11,6 @@ rm -rf "$O"
 mkdir -p "$O" "$WORK/dl"
 cd "$WORK"
 
-{
-  Rscript -e 'cat(R.version.string, "\n"); for (p in c("methods", "testthat", "roxygen2")) cat(p, format(packageVersion(p)), "\n")'
-  R_LIBS=$DEPS Rscript -e 'for (p in c("DBItest", "cpp11", "bench")) cat(p, format(packageVersion(p)), "\n")'
-  git -C "$1" log -1 --format='DBI checkout at %h'
-  echo "Files outside experiments/ that differ from 225cff5: $(git -C "$1" diff --name-only 225cff5 HEAD -- . ':!experiments' | tr '\n' ' ')"
-} > "$O/versions.txt"
-
 # Dependencies that the default library lacks, and the dependencies of the packages of E2
 for t in S7_1.0.0.tar.gz RSQLite_3.54.1.tar.gz; do
   [ -f "dl/$t" ] || curl -sSfL -o "dl/$t" "https://cran.r-project.org/src/contrib/$t"
@@ -28,6 +21,13 @@ grep -v '^#' "$here/e2-packages.txt" | while read -r p v; do
     curl -sSfL -o "dl/${p}_$v.tar.gz" "https://cran.r-project.org/src/contrib/Archive/$p/${p}_$v.tar.gz"
 done
 Rscript "$here/e2-deps.R" "$L/e2deps" "$WORK/dl" > "$O/e2-deps.txt" 2>&1
+
+{
+  Rscript -e 'cat(R.version.string, "\n"); for (p in c("methods", "testthat", "roxygen2")) cat(p, format(packageVersion(p)), "\n")'
+  R_LIBS=$DEPS Rscript -e 'for (p in c("DBItest", "cpp11", "bench")) cat(p, format(packageVersion(p)), "\n")'
+  git -C "$1" log -1 --format='DBI checkout at %h'
+  echo "Files outside experiments/ that differ from 225cff5: $(git -C "$1" diff --name-only 225cff5 HEAD -- . ':!experiments' | tr '\n' ' ')"
+} > "$O/versions.txt"
 
 "$here/build.sh" "$1" > "$O/build.txt" 2>&1
 "$here/e1-rsqlite.sh"
