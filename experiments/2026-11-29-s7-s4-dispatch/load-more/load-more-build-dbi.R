@@ -1,5 +1,6 @@
-# Builds the DBI variant s7stamph: s7stamp of stale-build-dbi.R plus dbiDefineBackend() from define-backend.R.
-# Usage: R_LIBS=$WORK/lib/S7m Rscript load-more-build-dbi.R
+# Builds the DBI variant s7stamph: s7stamp of stale-build-dbi.R plus dbiDefineBackend() from define-backend.R,
+# or s7stamph3: the same with the stamp raised to 3.
+# Usage: R_LIBS=$WORK/lib/S7m Rscript load-more-build-dbi.R [s7stamph|s7stamph3]
 here <- dirname(normalizePath(sub(
   "^--file=",
   "",
@@ -12,7 +13,8 @@ work <- Sys.getenv(
     "s7-s4-dispatch"
   )
 )
-dir <- file.path(work, "src", "s7stamph")
+variant <- c(commandArgs(TRUE), "s7stamph")[[1]]
+dir <- file.path(work, "src", variant)
 unlink(dir, recursive = TRUE)
 dir.create(dir, recursive = TRUE)
 file.copy(
@@ -34,7 +36,17 @@ cat(
   file = file.path(dir, "NAMESPACE"),
   append = TRUE
 )
-lib <- file.path(work, "lib", "s7stamph")
+if (variant == "s7stamph3") {
+  for (file in c("R/01-DBIObject.R", "R/stale-check.R")) {
+    path <- file.path(dir, file)
+    text <- readLines(path)
+    hits <- grepl("default = 2L|^dbi_abi <- 2L", text)
+    stopifnot(sum(hits) == 1)
+    text[hits] <- sub("2L", "3L", text[hits])
+    writeLines(text, path)
+  }
+}
+lib <- file.path(work, "lib", variant)
 unlink(lib, recursive = TRUE)
 dir.create(lib, recursive = TRUE)
 status <- system2(

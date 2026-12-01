@@ -9,9 +9,9 @@ dbiDefineBackend <- function(define, where = topenv(parent.frame())) {
   invisible()
 }
 
-# Restores a cached definition only if its slots differ from DBI's own, as a stale copy's do,
-# and keeps the superclasses and subclasses that the cache has recorded since,
-# such as other packages' class unions and subclasses.
+# Restores a cached definition only if it differs from DBI's own in anything but the
+# superclasses and subclasses that the cache has recorded since, such as other packages'
+# class unions and subclasses, which it keeps. A stale copy differs in its slots or prototype.
 restore_dbi_classes <- function() {
   table <- get(".classTable", envir = asNamespace("methods"))
   ns <- asNamespace("DBI")
@@ -27,12 +27,14 @@ restore_dbi_classes <- function() {
     if (is.list(cached)) {
       cached <- cached[["DBI"]]
     }
-    if (is.null(own) || is.null(cached) || identical(cached@slots, own@slots)) {
+    if (is.null(own) || is.null(cached)) {
       next
     }
     restored <- own
     restored@contains <- cached@contains
     restored@subclasses <- cached@subclasses
-    assign(name, restored, envir = table)
+    if (!identical(cached, restored)) {
+      assign(name, restored, envir = table)
+    }
   }
 }
