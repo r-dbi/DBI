@@ -19,12 +19,14 @@ dbi_base_classes <- c(
   "DBIResultArrow"
 )
 
-# Status of each namespace checked so far: the namespace and the names of its frozen classes,
-# character(0) when it conforms
+# Status of each namespace checked so far: the names of its frozen classes, character(0) when it conforms.
+# A hook on each checked namespace's unloading drops its status, so that a namespace reloaded under the same name,
+# perhaps from another library, is checked again.
 backend_status <- new.env(parent = emptyenv())
-# The loaded namespaces at the last scan, to skip the scan when none was loaded, unloaded or reloaded since
+backend_watched <- new.env(parent = emptyenv())
+# The names of the loaded namespaces at the last scan, to skip the scan when none was loaded or unloaded since
 backend_scan <- new.env(parent = emptyenv())
-backend_scan$envs <- list()
+backend_scan$loaded <- character()
 
 # dbiDefineBackend() and restore_dbi_classes() come from load-more/define-backend.R
 # of the record 2026-11-29-s7-s4-dispatch, which build-dbi2.R copies next to this file.
@@ -94,23 +96,35 @@ check_backends <- function() {
     return(invisible())
   }
   loaded <- loadedNamespaces()
-  envs <- lapply(loaded, getNamespace)
-  if (identical(envs, backend_scan$envs)) {
+  if (identical(loaded, backend_scan$loaded)) {
     return(invisible())
   }
-  for (i in seq_along(loaded)) {
-    pkg <- loaded[[i]]
+  for (pkg in loaded) {
     status <- backend_status[[pkg]]
-    if (is.null(status) || !identical(status$ns, envs[[i]])) {
-      status <- list(ns = envs[[i]], classes = frozen_dbi_classes(pkg))
+    if (is.null(status)) {
+      status <- frozen_dbi_classes(pkg)
       backend_status[[pkg]] <- status
-      if (length(status$classes) > 0) {
-        refuse_backend(pkg, status$classes, action)
+      watch_unload(pkg)
+      if (length(status) > 0) {
+        refuse_backend(pkg, status, action)
       }
     }
   }
-  backend_scan$envs <- envs
+  backend_scan$loaded <- loaded
   invisible()
+}
+
+watch_unload <- function(pkg) {
+  if (!is.null(backend_watched[[pkg]])) {
+    return()
+  }
+  backend_watched[[pkg]] <- TRUE
+  setHook(packageEvent(pkg, "onUnload"), function(...) {
+    if (exists(pkg, envir = backend_status, inherits = FALSE)) {
+      rm(list = pkg, envir = backend_status)
+    }
+    backend_scan$loaded <- character()
+  })
 }
 
 backend_check_action <- function() {
@@ -143,7 +157,7 @@ refuse_backend <- function(pkg, classes, action) {
   } else {
     # Check again next time, so the error repeats until the package is updated
     rm(list = pkg, envir = backend_status)
-    backend_scan$envs <- list()
+    backend_scan$loaded <- character()
     stop(errorCondition(
       paste0(
         msg,

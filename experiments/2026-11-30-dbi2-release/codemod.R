@@ -285,8 +285,9 @@ roxygen_tags <- function(call, block, target = NULL, where = "") {
     }
     export <- paste0("#' @exportClass ", cl)
     if (!is.null(target)) {
-      # roxygen exports the generator too
+      # roxygen exports the generator too, and documents it under its name
       export <- c(export, paste0("#' @export ", target))
+      tags <- c(tags, paste0("#' @aliases ", target))
     }
   } else if (name %in% c("setMethod", "setReplaceMethod")) {
     g <- literal_strings(call_arg(call, "f", 1))
