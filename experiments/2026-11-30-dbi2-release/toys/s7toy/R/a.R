@@ -1,0 +1,5 @@
+Foo <- new_class("Foo", properties = list(x = class_numeric))
+FooOrChar <- new_union(Foo, class_character)
+foo_prop <- new_property(Foo)
+Bar <- new_class("Bar", properties = list(foo = foo_prop))
+make_bar <- function() Bar(foo = Foo(x = 1))

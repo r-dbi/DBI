@@ -5,6 +5,11 @@
 # and they follow DBI's current classes without reinstalling.
 # Frozen means stored in the package's lazy-load database, which R CMD INSTALL writes,
 # so a fresh source install of a backend that defines its classes at top level is refused too.
+# For S4, that is a class definition `.__C__<name>` in that database.
+# For S7, it is an S7 class object in the namespace whose parent chain reaches one of DBI's classes
+# through a copy instead of DBI's own class object; only packages that import S7 are scanned for these.
+# A package loaded with pkgload::load_all() has no lazy-load database: its code was just sourced,
+# so its classes are current and it passes.
 
 dbi_base_classes <- c(
   "DBIObject",
@@ -14,12 +19,12 @@ dbi_base_classes <- c(
   "DBIResultArrow"
 )
 
-# Status of each namespace checked so far: the names of its frozen classes,
+# Status of each namespace checked so far: the namespace and the names of its frozen classes,
 # character(0) when it conforms
 backend_status <- new.env(parent = emptyenv())
-# Number of loaded namespaces at the last scan, to skip the scan when nothing was loaded since
+# The loaded namespaces at the last scan, to skip the scan when none was loaded, unloaded or reloaded since
 backend_scan <- new.env(parent = emptyenv())
-backend_scan$n <- 0L
+backend_scan$envs <- list()
 
 # dbiDefineBackend() and restore_dbi_classes() come from load-more/define-backend.R
 # of the record 2026-11-29-s7-s4-dispatch, which build-dbi2.R copies next to this file.
@@ -37,11 +42,8 @@ frozen_dbi_classes <- function(pkg) {
     # No lazy-load database, as with pkgload::load_all(): nothing frozen
     return(character())
   }
-  vars <- names(readRDS(rdx)$variables)
-  vars <- vars[startsWith(vars, ".__C__")]
-  if (length(vars) == 0) {
-    return(character())
-  }
+  all_vars <- names(readRDS(rdx)$variables)
+  vars <- all_vars[startsWith(all_vars, ".__C__")]
   ns <- asNamespace(pkg)
   hits <- character()
   for (var in vars) {
@@ -53,6 +55,31 @@ frozen_dbi_classes <- function(pkg) {
     copy <- name %in% dbi_base_classes && identical(def@package, "DBI")
     if (copy || any(names(def@contains) %in% dbi_base_classes)) {
       hits <- c(hits, name)
+    }
+  }
+  if ("S7" %in% names(getNamespaceImports(ns))) {
+    hits <- c(
+      hits,
+      frozen_s7_classes(ns, all_vars[!startsWith(all_vars, ".__")])
+    )
+  }
+  hits
+}
+
+frozen_s7_classes <- function(ns, vars) {
+  dbi <- asNamespace("DBI")
+  hits <- character()
+  for (var in vars) {
+    class <- get0(var, envir = ns, inherits = FALSE)
+    while (inherits(class, "S7_class")) {
+      name <- attr(class, "name", exact = TRUE)
+      if (name %in% dbi_base_classes) {
+        if (!identical(class, get0(name, envir = dbi, inherits = FALSE))) {
+          hits <- c(hits, var)
+        }
+        break
+      }
+      class <- attr(class, "parent", exact = TRUE)
     }
   }
   hits
@@ -67,20 +94,22 @@ check_backends <- function() {
     return(invisible())
   }
   loaded <- loadedNamespaces()
-  if (length(loaded) == backend_scan$n) {
+  envs <- lapply(loaded, getNamespace)
+  if (identical(envs, backend_scan$envs)) {
     return(invisible())
   }
-  for (pkg in loaded) {
+  for (i in seq_along(loaded)) {
+    pkg <- loaded[[i]]
     status <- backend_status[[pkg]]
-    if (is.null(status)) {
-      status <- frozen_dbi_classes(pkg)
+    if (is.null(status) || !identical(status$ns, envs[[i]])) {
+      status <- list(ns = envs[[i]], classes = frozen_dbi_classes(pkg))
       backend_status[[pkg]] <- status
-      if (length(status) > 0) {
-        refuse_backend(pkg, status, action)
+      if (length(status$classes) > 0) {
+        refuse_backend(pkg, status$classes, action)
       }
     }
   }
-  backend_scan$n <- length(loaded)
+  backend_scan$envs <- envs
   invisible()
 }
 
@@ -114,7 +143,7 @@ refuse_backend <- function(pkg, classes, action) {
   } else {
     # Check again next time, so the error repeats until the package is updated
     rm(list = pkg, envir = backend_status)
-    backend_scan$n <- 0L
+    backend_scan$envs <- list()
     stop(errorCondition(
       paste0(
         msg,

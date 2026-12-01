@@ -31,6 +31,12 @@ s7() { R_LIBS=$(lp "$L/$1" "$L/$2" "$L/S7m") Rscript "$here/e4-probe.R" "${@:3}"
   s4 rsq-conv-v2 v2 save "$T/rds/s4-v2.rds"
   s4 rsq-conv-v2 v21add read "$T/rds/s4-v2.rds"
   echo
+  echo "### Saved under main with RSQLite as is, read under v2 and v21add with RSQLite converted"
+  s4 rsq-top-main main save "$T/rds/s4-main-top.rds"
+  for v in v2 v21add; do
+    s4 rsq-conv-v2 "$v" read "$T/rds/s4-main-top.rds"
+  done
+  echo
   echo "### Saved under v21add, read under the 2.2.0 variants"
   s4 rsq-conv-v2 v21add save "$T/rds/s4-v21add.rds"
   for v in v22default v22rename v22remove; do
@@ -77,10 +83,10 @@ s7() { R_LIBS=$(lp "$L/$1" "$L/$2" "$L/S7m") Rscript "$here/e4-probe.R" "${@:3}"
 } > "$O/e4-s7.txt"
 
 # RSQLite's test suite, which includes DBItest, against the converted RSQLite installed against v2
-for v in v21add v21super v22rename v22remove; do
+for v in v21add v21super v22default v22rename v22remove; do
   NOT_CRAN=true R_LIBS=$(lp "$L/rsq-conv-v2" "$L/$v") Rscript "$prev/run-tests.R" RSQLite "$WORK/e1/conv" > "$O/e4-tests-$v.txt" 2>&1 || true
 done
-for v in v2s7 v21s7add; do
+for v in v2s7 v21s7add v21s7super; do
   NOT_CRAN=true R_LIBS=$(lp "$L/rsq-conv-v2" "$L/$v" "$L/S7m") Rscript "$prev/run-tests.R" RSQLite "$WORK/e1/conv" > "$O/e4-tests-$v.txt" 2>&1 || true
 done
 

@@ -58,6 +58,21 @@ inst pb-top "$here/../2026-11-29-s7/probebackend" "$L/main"
 } > "$O/e3-trap.txt"
 
 {
+  for v in v2 v21add; do
+    echo "### DBI $v: namespaces unloaded and loaded between connections"
+    R_LIBS=$(lp "$L/pb-conv" "$L/$v") Rscript "$here/e3-reload.R" "$L/rsq-conv-main" "$L/rsq-top-main" 2>&1
+    echo
+  done
+  for v in v2 v21add; do
+    echo "### DBI $v: probebackend as is, loaded with pkgload::load_all()"
+    R_LIBS=$(lp "$L/$v") Rscript "$here/e3-loadall.R" "$here/../2026-11-29-s7/probebackend" 2>&1
+    echo
+  done
+  echo "### DBI v2: a callr worker with RSQLite as is first on its library path"
+  R_LIBS=$(lp "$L/rsq-conv-v2" "$L/v2") Rscript "$here/e3-callr.R" "$L/rsq-top-v2:$L/v2:$DEPS:$(Rscript -e 'cat(.libPaths(), sep = ":")')" 2>&1
+} > "$O/e3-sessions.txt"
+
+{
   echo "### What sf, pool and dbplyr froze"
   R_LIBS=$(lp "$L/rsq-conv-v2" "$L/v2" "$E2DEPS") Rscript "$here/frozen.R" sf pool dbplyr 2>&1
   echo

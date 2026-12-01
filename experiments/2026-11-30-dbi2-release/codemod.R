@@ -12,11 +12,17 @@
 # - any other expression moves as it is, with `env = where` added to S4_register().
 # Top-level expressions that query classes or methods (`querying`) move too, as they need the classes,
 # and are flagged for review.
+# So do top-level expressions that refer to an object assigned by a moved expression, such as new_union() or new_property()
+# of a moved S7 class, as they would otherwise see the NULL placeholder; they are flagged too.
 # Roxygen sees only top-level blocks, so a moved expression's block stays at top level, on NULL,
 # with the tags roxygen would have derived from the call: @name, @exportClass, @exportMethod, @export <name>,
 # @usage for methods and generics, and @docType class.
+# @describeIn becomes @rdname, which loses its description, and is flagged.
+# A block on another assignment stays on the placeholder `X <- NULL`, and is flagged.
 # .onLoad, existing or added, first calls .dbi_define(), which uses DBI::dbiDefineBackend() where DBI has it,
 # and does nothing once the namespace is sealed.
+# An .onLoad assigned with <-, = or <<- to a function literal, also written \(), is patched, its body wrapped in braces if needed.
+# An .onLoad assigned anything else is flagged and left to a hand edit; no second .onLoad is added then.
 
 defining <- c(
   "setClass",
@@ -139,6 +145,24 @@ calls_inside_functions <- function(e, inside = FALSE) {
   res
 }
 
+# Symbols an expression refers to, outside function literals
+names_outside_functions <- function(e) {
+  if (is.name(e)) {
+    return(as.character(e))
+  }
+  if (!is.call(e) || identical(e[[1]], as.name("function"))) {
+    return(character())
+  }
+  res <- character()
+  for (k in seq_along(e)) {
+    x <- e[[k]]
+    if (!missing(x)) {
+      res <- c(res, names_outside_functions(x))
+    }
+  }
+  res
+}
+
 # Top-level function definitions, for the formals of methods given by name
 top_functions <- list()
 parsed <- list()
@@ -230,8 +254,20 @@ fun_formals <- function(def) {
 }
 
 # Tags roxygen derives from a call it sees at top level, written out for a block on NULL
-roxygen_tags <- function(call, block) {
+roxygen_tags <- function(call, block, target = NULL, where = "") {
   has <- function(tag) any(grepl(paste0("^#'\\s*@", tag, "\\b"), block))
+  describe <- grepl("^#'\\s*@describeIn\\s", block)
+  if (any(describe)) {
+    flag(
+      "@describeIn rewritten as @rdname, without its description, in ",
+      where
+    )
+    block[describe] <- sub(
+      "^(#'\\s*)@describeIn\\s+(\\S+).*$",
+      "\\1@rdname \\2",
+      block[describe]
+    )
+  }
   name <- fn_name(call[[1]])
   bare_export <- grepl("^#'\\s*@export\\s*$", block)
   tags <- character()
@@ -248,6 +284,10 @@ roxygen_tags <- function(call, block) {
       tags <- c(tags, "#' @docType class")
     }
     export <- paste0("#' @exportClass ", cl)
+    if (!is.null(target)) {
+      # roxygen exports the generator too
+      export <- c(export, paste0("#' @export ", target))
+    }
   } else if (name %in% c("setMethod", "setReplaceMethod")) {
     g <- literal_strings(call_arg(call, "f", 1))
     sig <- literal_strings(call_arg(call, "signature", 2))
@@ -292,7 +332,17 @@ roxygen_tags <- function(call, block) {
       if (is.null(fmls)) {
         fmls <- top_functions[[g]]
       }
-      if (!is.null(fmls)) {
+      if (is.null(fmls)) {
+        # A generic made from an existing function, such as setGeneric("summary"):
+        # the function's formals, from the packages a session attaches by default
+        fun <- get0(g, envir = globalenv(), mode = "function")
+        if (!is.null(fun)) {
+          fmls <- formals(args(fun))
+        }
+      }
+      if (is.null(fmls)) {
+        flag("no usage for generic ", g, ": function not found")
+      } else {
         tags <- c(tags, usage_lines(g, fmls))
       }
     }
@@ -300,7 +350,10 @@ roxygen_tags <- function(call, block) {
   } else {
     return(NULL)
   }
-  block[bare_export] <- export
+  block <- unlist(
+    Map(function(line, bare) if (bare) export else line, block, bare_export),
+    use.names = FALSE
+  )
   c(block, tags)
 }
 
@@ -312,6 +365,7 @@ assign_target <- function(e) {
 }
 
 moved <- character()
+moved_names <- character()
 n_moved <- 0
 n_block <- 0
 runtime <- character()
@@ -328,8 +382,21 @@ for (f in names(parsed)) {
     runtime <- c(runtime, intersect(calls_inside_functions(e), defining))
     def <- any(calls %in% defining)
     query <- any(calls %in% querying)
-    if (!def && !query) {
+    target0 <- assign_target(e)
+    refs <- names_outside_functions(if (is.null(target0)) e else target0$value)
+    dep <- intersect(refs, moved_names)
+    if (!def && !query && length(dep) == 0) {
       next
+    }
+    if (!def && !query) {
+      flag(
+        "moved for its reference to ",
+        paste(dep, collapse = ","),
+        " in ",
+        f,
+        ":",
+        sr[[1]]
+      )
     }
     if (query && !def) {
       flag(
@@ -387,17 +454,24 @@ for (f in names(parsed)) {
     if (length(block) > 0) {
       n_block <- n_block + 1
       call <- if (is.null(target)) e else target$value
-      tagged <- if (is.call(call)) roxygen_tags(call, block) else NULL
+      tagged <- if (is.call(call)) {
+        roxygen_tags(call, block, target$name, paste0(f, ":", first))
+      }
       if (is.null(tagged)) {
         flag("roxygen block kept unchanged in ", f, ":", first)
-        tagged <- block
+        # On the placeholder of an assignment, so that @export still exports it
+        new_top <- c(block, if (length(top)) top else "NULL")
+      } else {
+        new_top <- c(tagged, "NULL", top)
       }
-      new_top <- c(tagged, "NULL", top)
       keep[(b + 1):(first - 1)] <- FALSE
     }
     keep[first:last] <- FALSE
     replacement[[as.character(first)]] <- new_top
     moved <- c(moved, paste0("  # ", f, ":", first), paste0("  ", text))
+    if (!is.null(target)) {
+      moved_names <- c(moved_names, target$name)
+    }
     n_moved <- n_moved + 1
   }
   if (length(replacement) == 0) {
@@ -419,28 +493,82 @@ if (length(runtime) > 0) {
   flag("defines at run time: ", paste(sort(unique(runtime)), collapse = ","))
 }
 
-# .onLoad: call .dbi_define() first
+# .onLoad: call .dbi_define() first. Located with the parse data, so that every way of writing it is seen.
 onload_found <- FALSE
+onload_patched <- FALSE
 for (f in names(parsed)) {
   path <- file.path(out, "R", f)
-  lines <- readLines(path, warn = FALSE)
-  i <- grep("^\\.onLoad\\s*(<-|=)\\s*function\\s*\\(", lines)
-  if (length(i) == 0) {
+  exprs <- tryCatch(parse(path, keep.source = TRUE), error = function(e) NULL)
+  if (is.null(exprs)) {
     next
   }
-  onload_found <- TRUE
-  for (j in rev(i)) {
-    k <- j
-    while (k <= length(lines) && !grepl("\\{\\s*(#.*)?$", lines[[k]])) {
-      k <- k + 1
-    }
-    if (k > length(lines)) {
-      flag(".onLoad without braces in ", f)
+  lines <- readLines(path, warn = FALSE)
+  pd <- getParseData(exprs)
+  srs <- attr(exprs, "srcref")
+  edits <- list()
+  for (i in seq_along(exprs)) {
+    e <- exprs[[i]]
+    if (
+      !is.call(e) ||
+        !fn_name(e[[1]]) %in% c("<-", "=", "<<-") ||
+        !identical(e[[2]], as.name(".onLoad"))
+    ) {
       next
     }
-    lines <- append(lines, "  .dbi_define()", after = k)
+    onload_found <- TRUE
+    rhs <- e[[3]]
+    if (!is.call(rhs) || !identical(rhs[[1]], as.name("function"))) {
+      flag(
+        ".onLoad in ",
+        f,
+        ":",
+        srs[[i]][[1]],
+        " is no function literal: call .dbi_define() from it by hand"
+      )
+      next
+    }
+    sr <- srs[[i]]
+    top <- pd[
+      pd$parent == 0 &
+        pd$line1 == sr[[1]] &
+        pd$col1 == sr[[5]] &
+        pd$terminal == FALSE,
+    ]
+    kids <- pd[pd$parent == top$id[[1]] & pd$token == "expr", ]
+    fun_id <- kids$id[order(kids$line1, kids$col1)][[nrow(kids)]]
+    body <- pd[pd$parent == fun_id & pd$token == "expr", ]
+    body <- body[order(body$line1, body$col1), ][nrow(body), ]
+    edits[[length(edits) + 1]] <- body
   }
-  writeLines(lines, path)
+  # From the end of the file, so that earlier positions stay valid
+  for (body in rev(edits)) {
+    l1 <- body$line1
+    c1 <- body$col1
+    l2 <- body$line2
+    c2 <- body$col2
+    if (substr(lines[[l1]], c1, c1) == "{") {
+      lines[[l1]] <- paste0(
+        substr(lines[[l1]], 1, c1),
+        "\n  .dbi_define()",
+        substring(lines[[l1]], c1 + 1)
+      )
+    } else {
+      lines[[l2]] <- paste0(
+        substr(lines[[l2]], 1, c2),
+        "\n}",
+        substring(lines[[l2]], c2 + 1)
+      )
+      lines[[l1]] <- paste0(
+        substr(lines[[l1]], 1, c1 - 1),
+        "{\n  .dbi_define()\n  ",
+        substring(lines[[l1]], c1)
+      )
+    }
+    onload_patched <- TRUE
+  }
+  if (length(edits) > 0) {
+    writeLines(lines, path)
+  }
 }
 
 generated <- c(

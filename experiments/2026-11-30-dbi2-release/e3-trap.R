@@ -71,10 +71,12 @@ try_connect <- function(label, expr) {
   )
   cat(label, ": ", res, "\n", sep = "")
 }
-try_connect(
-  "dbConnect(RSQLite::SQLite())",
-  dbConnect(RSQLite::SQLite(), ":memory:")
-)
+if (requireNamespace("RSQLite", quietly = TRUE)) {
+  try_connect(
+    "dbConnect(RSQLite::SQLite())",
+    dbConnect(RSQLite::SQLite(), ":memory:")
+  )
+}
 if ("probebackend" %in% loadedNamespaces()) {
   try_connect(
     "dbConnect(probebackend::Probe())",
