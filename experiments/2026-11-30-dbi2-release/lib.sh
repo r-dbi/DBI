@@ -8,7 +8,7 @@ O=$WORK/out
 # Compile in parallel; ccache, where configured, makes repeated builds cheap
 export MAKEFLAGS=${MAKEFLAGS:--j4}
 export CCACHE_NOHASHDIR=${CCACHE_NOHASHDIR:-true}
-mkdir -p "$L" "$O"
+mkdir -p "$L" "$O" "$DEPS"
 # Library path: the given libraries, then DEPS
 lp() {
   local IFS=:
