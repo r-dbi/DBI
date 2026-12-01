@@ -14,7 +14,7 @@ mkdir -p "$T"
 inst ext-conv "$here/extsqlite" "$L/rsq-conv-main" "$L/main"
 inst ext-top "$here/extsqlite" "$L/rsq-top-main" "$L/main"
 Rscript "$here/codemod.R" "$here/../2026-11-29-s7/probebackend" "$T/probebackend" > "$O/e3-codemod-probebackend.txt"
-(cd "$T" && diff -ru "$here/../2026-11-29-s7/probebackend" probebackend | grep -v '^diff -ru' |
+(cd "$T" && diff -ruN "$here/../2026-11-29-s7/probebackend" probebackend | grep -v '^diff -ru' |
   sed -E -e 's/^((\+\+\+|---) [^\t]*)\t.*/\1/' -e "s|$here/../||") >> "$O/e3-codemod-probebackend.txt" || true
 inst pb-conv "$T/probebackend" "$L/main"
 inst pb-top "$here/../2026-11-29-s7/probebackend" "$L/main"

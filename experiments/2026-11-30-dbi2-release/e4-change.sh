@@ -14,7 +14,7 @@ T=$WORK/e4
 rm -rf "$T"
 mkdir -p "$T/rds"
 Rscript "$here/codemod.R" "$here/../2026-11-29-s7-vendored/probes7" "$T/probes7" > "$O/e4-codemod-probes7.txt"
-(cd "$T" && diff -ru "$here/../2026-11-29-s7-vendored/probes7" probes7 | grep -v '^diff -ru' |
+(cd "$T" && diff -ruN "$here/../2026-11-29-s7-vendored/probes7" probes7 | grep -v '^diff -ru' |
   sed -E -e 's/^((\+\+\+|---) [^\t]*)\t.*/\1/' -e "s|$here/../||") >> "$O/e4-codemod-probes7.txt" || true
 inst ps7-conv "$T/probes7" "$L/v2s7" "$L/S7m"
 inst ps7-top "$here/../2026-11-29-s7-vendored/probes7" "$L/v2s7" "$L/S7m"

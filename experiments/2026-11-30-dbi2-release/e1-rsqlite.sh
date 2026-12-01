@@ -16,7 +16,7 @@ cd "$T"
 tar -xzf "$WORK/dl/RSQLite_3.54.1.tar.gz"
 mv RSQLite top
 Rscript "$here/codemod.R" "$T/top" "$T/conv" > "$O/e1-codemod.txt"
-(cd "$T" && diff -ru top conv | grep -v '^diff -ru' | sed -E 's/^((\+\+\+|---) [^\t]*)\t.*/\1/') > "$O/e1-rsqlite.diff" || true
+(cd "$T" && diff -ruN -x MD5 top conv | grep -v '^diff -ru' | sed -E 's/^((\+\+\+|---) [^\t]*)\t.*/\1/') > "$O/e1-rsqlite.diff" || true
 
 for x in "top main" "top v2" "conv main" "conv v2"; do
   set -- $x

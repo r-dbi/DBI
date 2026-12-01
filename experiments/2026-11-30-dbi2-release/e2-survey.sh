@@ -38,7 +38,7 @@ for pv in $pkgs; do
   fi
   tar -xzf "$tarball" -C "$T/orig"
   Rscript "$here/codemod.R" "$T/orig/$p" "$T/conv/$p" > "$R.codemod" 2> "$T/logs/codemod-$p.txt"
-  (cd "$T" && diff -ru "orig/$p" "conv/$p" > "$T/logs/diff-$p.txt") || true
+  (cd "$T" && diff -ruN -x MD5 "orig/$p" "conv/$p" > "$T/logs/diff-$p.txt") || true
   parse=$(Rscript -e 'for (f in list.files(commandArgs(TRUE), pattern = "[.][RrSsq]$", full.names = TRUE)) parse(f); cat("parses")' "$T/conv/$p/R" 2>&1 | tail -n 1)
   s=$(date +%s)
   if R_LIBS=$(orig_lp main) R CMD INSTALL --no-docs --library="$L/e2orig" "$T/orig/$p" > "$T/logs/install-orig-$p.txt" 2>&1; then
