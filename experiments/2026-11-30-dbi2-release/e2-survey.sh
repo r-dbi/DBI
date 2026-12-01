@@ -6,31 +6,38 @@
 # run as on CRAN (NOT_CRAN=false), so that tests needing a server or credentials skip.
 # Sources come from $WORK/dl/<package>_<version>.tar.gz, downloaded from CRAN or its archive if missing.
 # The dependencies must be installed in E2DEPS, by default $WORK/lib/e2deps (e2-deps.R).
-# Writes $WORK/out/e2-*.txt.
+# Writes one result file per package to $WORK/e2/results as it goes, then $WORK/out/e2-*.txt.
+# With E2_RESUME=true, it keeps earlier work and skips the packages that have a result file,
+# so that a run cut short, for example by a restart, can continue.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/lib.sh"
 prev=$here/../2026-11-29-s7
 E2DEPS=${E2DEPS:-$L/e2deps}
 T=$WORK/e2
-rm -rf "$T" "$L/e2orig" "$L/e2conv"
-mkdir -p "$T/orig" "$T/conv" "$T/logs" "$L/e2orig" "$L/e2conv"
+if [ "${E2_RESUME:-false}" != true ]; then
+  rm -rf "$T" "$L/e2orig" "$L/e2conv"
+fi
+mkdir -p "$T/orig" "$T/conv" "$T/logs" "$T/results" "$L/e2orig" "$L/e2conv"
 # Library paths: installed copies, then DBI, then the dependencies
 orig_lp() { echo "$L/e2orig:$L/$1:$E2DEPS:$DEPS"; }
 conv_lp() { echo "$L/e2conv:$L/$1:$E2DEPS:$DEPS"; }
 
 pkgs=$(grep -v '^#' "$here/e2-packages.txt" | tr ' ' '_')
-printf 'package\tfiles\tmoved\twith roxygen block\tflags\n' > "$O/e2-codemod.txt"
-: > "$O/e2-results.txt"
 for pv in $pkgs; do
   p=${pv%%_*}
+  R=$T/results/$p
+  if [ -f "$R.txt" ]; then
+    continue
+  fi
+  rm -rf "$T/orig/$p" "$T/conv/$p"
   tarball=$WORK/dl/$pv.tar.gz
   if [ ! -f "$tarball" ]; then
     curl -sSfL -o "$tarball" "https://cran.r-project.org/src/contrib/$pv.tar.gz" ||
       curl -sSfL -o "$tarball" "https://cran.r-project.org/src/contrib/Archive/$p/$pv.tar.gz"
   fi
   tar -xzf "$tarball" -C "$T/orig"
-  Rscript "$here/codemod.R" "$T/orig/$p" "$T/conv/$p" >> "$O/e2-codemod.txt" 2> "$T/logs/codemod-$p.txt"
+  Rscript "$here/codemod.R" "$T/orig/$p" "$T/conv/$p" > "$R.codemod" 2> "$T/logs/codemod-$p.txt"
   (cd "$T" && diff -ru "orig/$p" "conv/$p" > "$T/logs/diff-$p.txt") || true
   parse=$(Rscript -e 'for (f in list.files(commandArgs(TRUE), pattern = "[.][RrSsq]$", full.names = TRUE)) parse(f); cat("parses")' "$T/conv/$p/R" 2>&1 | tail -n 1)
   s=$(date +%s)
@@ -70,5 +77,14 @@ for pv in $pkgs; do
       echo "tests: no tests/testthat"
     fi
     echo
-  } >> "$O/e2-results.txt"
+  } > "$R.part"
+  mv "$R.part" "$R.txt"
+done
+
+printf 'package\tfiles\tmoved\twith roxygen block\tflags\n' > "$O/e2-codemod.txt"
+: > "$O/e2-results.txt"
+for pv in $pkgs; do
+  p=${pv%%_*}
+  cat "$T/results/$p.codemod" >> "$O/e2-codemod.txt"
+  cat "$T/results/$p.txt" >> "$O/e2-results.txt"
 done
