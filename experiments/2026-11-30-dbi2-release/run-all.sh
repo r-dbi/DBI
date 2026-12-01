@@ -30,10 +30,12 @@ Rscript "$here/e2-deps.R" "$L/e2deps" "$WORK/dl" > "$O/e2-deps.txt" 2>&1
 } > "$O/versions.txt"
 
 "$here/build.sh" "$1" > "$O/build.txt" 2>&1
+"$here/toys.sh"
 "$here/e1-rsqlite.sh"
 "$here/e3-break.sh"
 "$here/e4-change.sh"
 "$here/e2-survey.sh"
+"$here/e2-roxygen.sh"
 Rscript "$here/e5-cran.R" 2026-11-30 > "$O/e5-cran.txt" 2>&1
 
 mkdir -p "$here/output"

@@ -659,7 +659,7 @@
 +NULL
 --- top/R/isSQLKeyword_SQLiteConnection_character.R
 +++ conv/R/isSQLKeyword_SQLiteConnection_character.R
-@@ -5,5 +5,7 @@
+@@ -5,5 +5,13 @@
    isSQLKeyword.default(name, keywords = .SQL92Keywords, case)
  }
  #' @rdname keywords-dep
@@ -667,11 +667,17 @@
 -setMethod("isSQLKeyword", signature(dbObj = "SQLiteConnection", name = "character"), isSQLKeyword_SQLiteConnection_character)
 +#' @exportMethod isSQLKeyword
 +#' @name isSQLKeyword,SQLiteConnection,character-method
-+#' @usage \S4method{isSQLKeyword}{SQLiteConnection,character}(dbObj, name, keywords, case, ...)
++#' @usage \S4method{isSQLKeyword}{SQLiteConnection,character}(
++#'   dbObj,
++#'   name,
++#'   keywords = .SQL92Keywords,
++#'   case = c("lower", "upper", "any")[3],
++#'   ...
++#' )
 +NULL
 --- top/R/make.db.names_SQLiteConnection_character.R
 +++ conv/R/make.db.names_SQLiteConnection_character.R
-@@ -13,5 +13,7 @@
+@@ -13,5 +13,14 @@
    make.db.names.default(snames, keywords, unique, allow.keywords)
  }
  #' @rdname keywords-dep
@@ -679,7 +685,14 @@
 -setMethod("make.db.names", signature(dbObj = "SQLiteConnection", snames = "character"), make.db.names_SQLiteConnection_character)
 +#' @exportMethod make.db.names
 +#' @name make.db.names,SQLiteConnection,character-method
-+#' @usage \S4method{make.db.names}{SQLiteConnection,character}(dbObj, snames, keywords, unique, allow.keywords, ...)
++#' @usage \S4method{make.db.names}{SQLiteConnection,character}(
++#'   dbObj,
++#'   snames,
++#'   keywords = .SQL92Keywords,
++#'   unique = TRUE,
++#'   allow.keywords = TRUE,
++#'   ...
++#' )
 +NULL
 --- top/R/show_SQLiteConnection.R
 +++ conv/R/show_SQLiteConnection.R

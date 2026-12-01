@@ -1,25 +1,25 @@
 ### When DBI loads, and the cost of the check, DBI v2 and RSQLite converted
 loaded when DBI's .onLoad has run: DBI otel RSQLite 
 loaded after loadNamespace("RSQLite"): DBI RSQLite 
-installed.packages() over 299 installed packages: 0.431 s; 6 of them import or depend on DBI
-first check_backends() with 43 namespaces loaded: 0.022 s
+installed.packages() over 299 installed packages: 0.046 s; 6 of them import or depend on DBI
+first check_backends() with 43 namespaces loaded: 0.012 s
 # A tibble: 1 × 3
   expression                                  min   median
   <bch:expr>                             <bch:tm> <bch:tm>
-1 check_backends(), nothing loaded since    3.9µs    4.8µs
+1 check_backends(), nothing loaded since   2.75µs   3.33µs
 # A tibble: 1 × 3
   expression                                            min   median
   <bch:expr>                                       <bch:tm> <bch:tm>
-1 "check_backends(), DBI.backend_check = \"none\""    1.3µs   1.67µs
+1 "check_backends(), DBI.backend_check = \"none\""    830ns   1.35µs
 # A tibble: 1 × 3
   expression          min   median
   <bch:expr>     <bch:tm> <bch:tm>
-1 empty function    179ns    195ns
+1 empty function    128ns    201ns
 
 ### The same with DBI main
 loaded when DBI's .onLoad has run: DBI otel RSQLite 
 loaded after loadNamespace("RSQLite"): DBI RSQLite 
-installed.packages() over 299 installed packages: 0.056 s; 6 of them import or depend on DBI
+installed.packages() over 299 installed packages: 0.038 s; 6 of them import or depend on DBI
 
 ### library(RSQLite), then dbDriver("SQLite"), with DBI v2, RSQLite as is, installed against v2, in a fresh session
 DBI_frozen_backend error condition 

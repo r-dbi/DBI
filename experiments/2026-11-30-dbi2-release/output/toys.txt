@@ -1,0 +1,62 @@
+### cmlambda
+cmlambda	3	4	4	@describeIn rewritten as @rdname, without its description, in a.R:15
+--- .onLoad and moved definitions, converted
+.onLoad <- \(libname, pkgname) {
+  .dbi_define()
+  options(cmlambda.loaded = TRUE)
+}
+as is: installs against main
+converted: installs against v2
+--- converted, loaded with v21add
+<environment: namespace:cmlambda>
+.onLoad ran: TRUE 
+slots of Foo : x .dbi_ver 
+check passes
+--- roxygen, as is against converted: warnings, then differences in NAMESPACE and man/
+diff -ru rox-orig-cmlambda/man/cmGeneric.Rd rox-conv-cmlambda/man/cmGeneric.Rd
+--- rox-orig-cmlambda/man/cmGeneric.Rd	2026-12-01 05:01:09.534542560 +0000
++++ rox-conv-cmlambda/man/cmGeneric.Rd	2026-12-01 05:01:10.099553136 +0000
+@@ -17,8 +17,3 @@
+ \description{
+ A generic
+ }
+-\section{Methods (by class)}{
+-\itemize{
+-\item \code{cmGeneric(Foo)}: The method for Foo.
+-
+-}}
+
+### cmoneline
+cmoneline	2	1	1	-
+--- .onLoad and moved definitions, converted
+.onLoad <- function(libname, pkgname) {
+  .dbi_define()
+  options(cmoneline.loaded = TRUE)
+}
+
+helper <- function(x) {
+  x + 1
+}
+as is: installs against main
+converted: installs against v2
+--- converted, loaded with v21add
+<environment: namespace:cmoneline>
+.onLoad ran: TRUE 
+slots of Bar : x .dbi_ver 
+check passes
+--- roxygen, as is against converted: warnings, then differences in NAMESPACE and man/
+
+### s7toy
+s7toy	1	4	0	moved for its reference to Foo in a.R:2; moved for its reference to Foo in a.R:3
+orig: installs
+orig: make_bar(): s7toy::Bar with property foo of class s7toy::Foo
+conv: installs
+conv: make_bar(): s7toy::Bar with property foo of class s7toy::Foo
+
+### s7noreg, installed as is against v2s7, loaded with the S7 candidates
+<environment: namespace:s7noreg>
+DBI 2.0.0 ; properties of NoRegConnection: .dbi 
+check: refuses: Package 's7noreg' defines classes that extend DBI's classes when it is installed instead of when it loads: NoRegConnection. 
+<environment: namespace:s7noreg>
+DBI 2.1.0 ; properties of NoRegConnection: .dbi 
+check: refuses: Package 's7noreg' defines classes that extend DBI's classes when it is installed instead of when it loads: NoRegConnection. 

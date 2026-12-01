@@ -60,6 +60,41 @@ Objects read from s4-v2.rds
   validity of the connection: slots in class definition but not in object: ".dbi_ver"
   dbIsValid() on the connection read back: FALSE
 
+### Saved under main with RSQLite as is, read under v2 and v21add with RSQLite converted
+DBI 1.3.0.9018 ; RSQLite from rsq-top-main 
+New objects
+  driver fields: =
+  connection fields: ptr=externalptr dbname=:memory: loadable.extensions=TRUE flags=70 vfs= ref=environment bigint=integer64 extended_types=FALSE check_utf8=FALSE
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+Saved to s4-main-top.rds 
+DBI 2.0.0 ; RSQLite from rsq-conv-v2 
+New objects
+  driver fields: =
+  connection fields: ptr=externalptr dbname=:memory: loadable.extensions=TRUE flags=70 vfs= ref=environment bigint=integer64 extended_types=FALSE check_utf8=FALSE
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+Objects read from s4-main-top.rds 
+  driver fields: =
+  validity of the driver: TRUE
+  dbConnect() with the driver read back, then dbGetQuery(): 1
+  connection fields: ptr=externalptr dbname=:memory: loadable.extensions=TRUE flags=70 vfs= ref=environment bigint=integer64 extended_types=FALSE check_utf8=FALSE
+  validity of the connection: TRUE
+  dbIsValid() on the connection read back: FALSE
+DBI 2.1.0 ; RSQLite from rsq-conv-v2 
+New objects
+  driver fields: .dbi_ver=1
+  connection fields: ptr=externalptr dbname=:memory: loadable.extensions=TRUE flags=70 vfs= ref=environment bigint=integer64 extended_types=FALSE check_utf8=FALSE .dbi_ver=1
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+Objects read from s4-main-top.rds 
+  driver fields: error: no slot of name ".dbi_ver" for this object of class "SQLiteDriver"
+  validity of the driver: slots in class definition but not in object: ".dbi_ver"
+  dbConnect() with the driver read back, then dbGetQuery(): 1
+  connection fields: error: no slot of name ".dbi_ver" for this object of class "SQLiteConnection"
+  validity of the connection: slots in class definition but not in object: ".dbi_ver"
+  dbIsValid() on the connection read back: FALSE
+
 ### Saved under v21add, read under the 2.2.0 variants
 DBI 2.1.0 ; RSQLite from rsq-conv-v2 
 New objects

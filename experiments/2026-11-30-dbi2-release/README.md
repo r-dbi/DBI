@@ -141,7 +141,7 @@ and `setAs()`, and S7's `new_class()`, `S4_register()` and `method<-`.
 
 - The codemod moves 51 expressions from 72 files, each with a roxygen block, and flags nothing.
   The counts are in [`output/e1-codemod.txt`](output/e1-codemod.txt).
-  The diff touches 54 files, adds 402 lines and removes 132 ([`output/e1-rsqlite.diff`](output/e1-rsqlite.diff)).
+  The diff touches 54 files, adds 415 lines and removes 132 ([`output/e1-rsqlite.diff`](output/e1-rsqlite.diff)).
   150 of the added lines are the new `R/zzz-dbi-define.R`.
   Most of the rest replace a `setMethod()` call by its roxygen tags on `NULL`.
 - The installation as is freezes 3 class definitions and 38 method tables; the converted one freezes none.
@@ -174,12 +174,13 @@ and `setAs()`, and S7's `new_class()`, `S4_register()` and `method<-`.
 
 ### E2: the codemod on CRAN's backends
 
-From [`output/e2-codemod.txt`](output/e2-codemod.txt) and [`output/e2-results.txt`](output/e2-results.txt).
+From [`output/e2-codemod.txt`](output/e2-codemod.txt), [`output/e2-results.txt`](output/e2-results.txt)
+and [`output/e2-roxygen.txt`](output/e2-roxygen.txt).
 
 - The codemod moved 1381 top-level expressions in the 35 packages, between 1 (basedosdados) and 136 (odbc).
   All 35 converted sources parse and install against `v2`, as do the sources as is against `main`.
   ROracle's `configure` downloads Oracle's Instant Client itself, so it installed too.
-  duckdb took 57 s as is and 25 s converted with a warm compiler cache; a first build with a cold cache took 18 minutes.
+  With a warm compiler cache, duckdb installed in under a minute; a first build with a cold cache took 18 minutes.
 - All 35 converted installations freeze no class definition, and the check passes for them under `v2` and `v21add`.
   Under `v21add`, all 139 of their classes that extend `DBIObject` have DBI's new slot `.dbi_ver`, odbc's 24 among them.
 - All 35 installations as is are refused under `v21add`, each naming itself.
@@ -197,11 +198,24 @@ From [`output/e2-codemod.txt`](output/e2-codemod.txt) and [`output/e2-results.tx
   - RAthena and noctua: a top-level `getMethod()`, as the survey found, moved with the definitions; their test results stay the same.
   - RPresto: two `setRefClass()` calls, moved, with their generators assigned at load time.
   - dittodb and odbc: `setClass()` inside functions, which runs at run time and needs nothing.
-  - RAthena, RClickhouse, RMySQL, brickster, noctua and odbc: methods whose definition is no function literal or top-level function.
-    The codemod wrote no `@usage` for them.
-  - RMySQL and sparklyr: three roxygen blocks on calls the codemod does not know, kept unchanged.
+  - RAthena, noctua and odbc: a `dbQuoteIdentifier()` method whose definition is no function literal or top-level function.
+    The codemod wrote no `@usage` for it.
+  - sparklyr: a roxygen block on a call the codemod does not know, kept on a placeholder.
 - No package needed a hand edit to install, load, pass the check and keep its test results.
-  The flags affect roxygen output, which E2 did not run, and code review.
+- Roxygen, run on the source as is and on the converted source, each loading its installed copy:
+  - 4 packages do not use roxygen: RJDBC, ROracle, RPostgreSQL and frostlake.
+  - 6 fail with the source as is and converted alike: AzureKusto, DatabaseConnector, FeatureExtraction, brickster, ckanr and sparklyr.
+    Their CRAN sources lack templates that roxygen needs, or roxygen cannot read R6 classes from the installed copy.
+  - All 25 others write the same `NAMESPACE` from both sources.
+  - 7 write the same `man/` too: RSQLite, RPostgres, adbi, basedosdados, bcdata, mdbr and sergeant.
+  - The other 18 differ in some Rd files: odbc, RAthena and noctua in 9, the others in 1 to 7.
+    In 11 of them, method aliases and usages differ by a trailing `ANY`, as in `dbExistsTable,duckdb_connection,ANY-method`.
+    methods pads a method's signature with `ANY` to the length of the longest signature among the generic's methods.
+    That depends on the methods registered, and the codemod, which only parses, writes the signature without padding.
+    Most other differences are parameter entries that follow from a different or missing usage, and the order of entries.
+  - A first run of roxygen showed more differences, which the codemod handles now.
+    They came from blocks across blank lines, arguments given as `sig =` and `def =`, and class names with spaces.
+    Also from named signatures, defaults that a generic supplies, and replacement methods.
 
 ### The toys
 
@@ -344,8 +358,9 @@ From [`output/e5-cran.txt`](output/e5-cran.txt), as of 2026-11-30.
 ## Conclusion
 
 Backends can define their classes and methods when they load, with a mechanical change.
-The codemod converted RSQLite and the other 34 CRAN packages whose classes extend DBI's without a hand edit.
+The codemod converted RSQLite and the other 34 CRAN packages whose classes extend DBI's without a hand edit to their code.
 They install, load, freeze nothing of DBI's classes, and keep their test results, DBItest included for RSQLite.
+Roxygen writes the same `NAMESPACE` for all of them that use it, but 18 of 25 need a review of their Rd files.
 Their classes then follow DBI's current classes, and a converted package also works with DBI 1.x.
 The cost is 15 to 47 ms more to load RSQLite across runs, and roxygen tags that the codemod writes out where it can.
 
@@ -471,7 +486,7 @@ Each says whether an experiment showed it or it is analysis.
   It writes no `@usage` where the method is no function literal or top-level function (E2, shown).
   `@describeIn` turns into `@rdname`, and the generic's page loses the method's item (toys, shown).
   Blocks on calls it does not know stay on a placeholder, and an `.onLoad` that is no function literal needs a hand edit (flagged).
-  E2-ROXYGEN-SUMMARY
+  Roxygen writes a different `man/` for 18 of the 25 packages where it runs, mostly by a trailing `ANY` in method signatures (E2, shown).
 - **Loading takes longer.**
   RSQLite converted loads in 15 to 47 ms more than as installed, and the S7 probe in 65 to 75 ms more (E1, E4, shown).
   Dispatch is unchanged, and the check costs a few microseconds per connection after a first scan of 12 to 22 ms (E1, E3, shown).
@@ -516,5 +531,6 @@ They come from CRAN or its archive.
 E2 needs the Ubuntu packages listed above; packages whose system libraries are missing fail to install and are recorded so.
 It takes about two hours, most of it compiling duckdb and running test suites.
 If E2 is cut short, `E2_RESUME=true experiments/2026-11-30-dbi2-release/e2-survey.sh` continues it.
+`e2-roxygen.sh` skips the packages it has done already.
 The recorded output replaces the work directory by `$WORK`, the default R library by `<R library>`, and the home directory by `~`.
 It also drops the lines that start with `ℹ` or `This persists`, and those with `duckdb is storing`.

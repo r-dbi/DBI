@@ -63,7 +63,6 @@ extsqlite::ext_connect(): connects; class ExtConnection ; slots ptr dbname loada
 DBI 2.1.0 
 after loading probebackend: cached DBIConnection has DBI's slots: TRUE; slots of DBIConnection in the cache: .dbi_ver
 ProbeConnection from probebackend has slots: state 
-dbConnect(RSQLite::SQLite()): error: there is no package called ‘RSQLite’
 dbConnect(probebackend::Probe()): refused: Package 'probebackend' defines classes that extend DBI's classes when it is installed instead of when it loads: ProbeConnection, ProbeDriver, ProbeResult.
 
 ### DBI v21add: extsqlite and RSQLite, both as is, installed against main

@@ -1,6 +1,6 @@
 ## RSQLite
 converted source: parses
-as is, against main: installs (5 s)
+as is, against main: installs (4 s)
 converted, against v2: installs (3 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: RSQLite	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -11,7 +11,7 @@ tests, converted with v2: files: 35 tests: 217 failed: 0 errors: 0 skipped: 23 p
 ## RPostgres
 converted source: parses
 as is, against main: installs (4 s)
-converted, against v2: installs (4 s)
+converted, against v2: installs (3 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 5, extending DBI's 5	classes extending DBIObject 5, with DBI's slots 0	refuses: RPostgres	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 5, with DBI's slots 5	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 5, with DBI's slots 5	passes	
@@ -20,8 +20,8 @@ tests, converted with v2: files: 15 tests: 72 failed: 0 errors: 0 skipped: 68 pa
 
 ## bigrquery
 converted source: parses
-as is, against main: installs (5 s)
-converted, against v2: installs (5 s)
+as is, against main: installs (4 s)
+converted, against v2: installs (3 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 5, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: bigrquery	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -30,8 +30,8 @@ tests, converted with v2: files: 22 tests: 146 failed: 0 errors: 0 skipped: 105 
 
 ## duckdb
 converted source: parses
-as is, against main: installs (57 s)
-converted, against v2: installs (25 s)
+as is, against main: installs (21 s)
+converted, against v2: installs (21 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 5, extending DBI's 4	classes extending DBIObject 4, with DBI's slots 0	refuses: duckdb	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 4, with DBI's slots 4	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 4, with DBI's slots 4	passes	
@@ -40,8 +40,8 @@ tests, converted with v2: files: 73 tests: 871 failed: 0 errors: 0 skipped: 84 p
 
 ## DatabaseConnector
 converted source: parses
-as is, against main: installs (7 s)
-converted, against v2: installs (7 s)
+as is, against main: installs (6 s)
+converted, against v2: installs (4 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 6, extending DBI's 6	classes extending DBIObject 6, with DBI's slots 0	refuses: DatabaseConnector	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 6, with DBI's slots 6	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 6, with DBI's slots 6	passes	
@@ -50,8 +50,8 @@ tests, converted with v2: files: 14 tests: 34 failed: 0 errors: 4 skipped: 4 pas
 
 ## Andromeda
 converted source: parses
-as is, against main: installs (4 s)
-converted, against v2: installs (4 s)
+as is, against main: installs (3 s)
+converted, against v2: installs (3 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 1, extending DBI's 1	classes extending DBIObject 1, with DBI's slots 0	refuses: Andromeda	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 1, with DBI's slots 1	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 1, with DBI's slots 1	passes	
@@ -60,8 +60,8 @@ tests, converted with v2: files: 6 tests: 37 failed: 0 errors: 0 skipped: 1 pass
 
 ## AzureKusto
 converted source: parses
-as is, against main: installs (6 s)
-converted, against v2: installs (5 s)
+as is, against main: installs (4 s)
+converted, against v2: installs (4 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 7, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: AzureKusto	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -70,8 +70,8 @@ tests, converted with v2: files: 6 tests: 78 failed: 0 errors: 0 skipped: 0 pass
 
 ## ClickHouseHTTP
 converted source: parses
-as is, against main: installs (5 s)
-converted, against v2: installs (4 s)
+as is, against main: installs (4 s)
+converted, against v2: installs (3 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: ClickHouseHTTP	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -80,8 +80,8 @@ tests, converted with v2: files: 3 tests: 17 failed: 0 errors: 0 skipped: 7 pass
 
 ## RAthena
 converted source: parses
-as is, against main: installs (7 s)
-converted, against v2: installs (7 s)
+as is, against main: installs (6 s)
+converted, against v2: installs (5 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: RAthena	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -90,7 +90,7 @@ tests, converted with v2: files: 26 tests: 68 failed: 0 errors: 0 skipped: 49 pa
 
 ## RClickhouse
 converted source: parses
-as is, against main: installs (6 s)
+as is, against main: installs (3 s)
 converted, against v2: installs (4 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: RClickhouse	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -100,8 +100,8 @@ tests, converted with v2: files: 10 tests: 26 failed: 0 errors: 0 skipped: 21 pa
 
 ## RGreenplum
 converted source: parses
-as is, against main: installs (3 s)
-converted, against v2: installs (3 s)
+as is, against main: installs (2 s)
+converted, against v2: installs (2 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 2, extending DBI's 2	classes extending DBIObject 2, with DBI's slots 0	refuses: RGreenplum	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 2, with DBI's slots 2	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 2, with DBI's slots 2	passes	
@@ -110,7 +110,7 @@ tests: no tests/testthat
 ## RJDBC
 converted source: parses
 as is, against main: installs (3 s)
-converted, against v2: installs (3 s)
+converted, against v2: installs (2 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: RJDBC	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -118,8 +118,8 @@ tests: no tests/testthat
 
 ## RMariaDB
 converted source: parses
-as is, against main: installs (4 s)
-converted, against v2: installs (4 s)
+as is, against main: installs (3 s)
+converted, against v2: installs (3 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 4, extending DBI's 4	classes extending DBIObject 4, with DBI's slots 0	refuses: RMariaDB	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 4, with DBI's slots 4	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 4, with DBI's slots 4	passes	
@@ -128,7 +128,7 @@ tests, converted with v2: files: 6 tests: 27 failed: 0 errors: 0 skipped: 27 pas
 
 ## RMySQL
 converted source: parses
-as is, against main: installs (4 s)
+as is, against main: installs (3 s)
 converted, against v2: installs (2 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: RMySQL	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -139,7 +139,7 @@ tests, converted with v2: files: 4 tests: 5 failed: 0 errors: 0 skipped: 5 passe
 ## RODBCDBI
 converted source: parses
 as is, against main: installs (2 s)
-converted, against v2: installs (2 s)
+converted, against v2: installs (1 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 4, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: RODBCDBI	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -148,8 +148,8 @@ tests, converted with v2: files: 3 tests: 16 failed: 0 errors: 14 skipped: 0 pas
 
 ## ROracle
 converted source: parses
-as is, against main: installs (5 s)
-converted, against v2: installs (4 s)
+as is, against main: installs (4 s)
+converted, against v2: installs (3 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 4, extending DBI's 4	classes extending DBIObject 4, with DBI's slots 0	refuses: ROracle	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 4, with DBI's slots 4	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 4, with DBI's slots 4	passes	
@@ -157,8 +157,8 @@ tests: no tests/testthat
 
 ## RPostgreSQL
 converted source: parses
-as is, against main: installs (4 s)
-converted, against v2: installs (3 s)
+as is, against main: installs (3 s)
+converted, against v2: installs (2 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 5, extending DBI's 4	classes extending DBIObject 4, with DBI's slots 0	refuses: RPostgreSQL	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 4, with DBI's slots 4	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 4, with DBI's slots 4	passes	
@@ -166,8 +166,8 @@ tests: no tests/testthat
 
 ## RPresto
 converted source: parses
-as is, against main: installs (7 s)
-converted, against v2: installs (5 s)
+as is, against main: installs (5 s)
+converted, against v2: installs (4 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 8, extending DBI's 4	classes extending DBIObject 4, with DBI's slots 0	refuses: RPresto	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 4, with DBI's slots 4	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 4, with DBI's slots 4	passes	
@@ -176,8 +176,8 @@ tests, converted with v2: files: 59 tests: 204 failed: 0 errors: 1 skipped: 164 
 
 ## RTrino
 converted source: parses
-as is, against main: installs (4 s)
-converted, against v2: installs (3 s)
+as is, against main: installs (3 s)
+converted, against v2: installs (2 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: RTrino	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -186,7 +186,7 @@ tests, converted with v2: files: 13 tests: 174 failed: 0 errors: 0 skipped: 20 p
 
 ## adbi
 converted source: parses
-as is, against main: installs (4 s)
+as is, against main: installs (2 s)
 converted, against v2: installs (2 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 4, extending DBI's 4	classes extending DBIObject 4, with DBI's slots 0	refuses: adbi	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 4, with DBI's slots 4	passes	
@@ -196,8 +196,8 @@ tests, converted with v2: files: 4 tests: 5 failed: 0 errors: 0 skipped: 0 passe
 
 ## basedosdados
 converted source: parses
-as is, against main: installs (5 s)
-converted, against v2: installs (5 s)
+as is, against main: installs (4 s)
+converted, against v2: installs (4 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: basedosdados	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -207,7 +207,7 @@ tests, converted with v2: files: 3 tests: 8 failed: 0 errors: 2 skipped: 6 passe
 ## bcdata
 converted source: parses
 as is, against main: installs (5 s)
-converted, against v2: installs (6 s)
+converted, against v2: installs (5 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 4, extending DBI's 1	classes extending DBIObject 1, with DBI's slots 0	refuses: bcdata	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 1, with DBI's slots 1	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 1, with DBI's slots 1	passes	
@@ -216,8 +216,8 @@ tests, converted with v2: files: 18 tests: 126 failed: 0 errors: 0 skipped: 109 
 
 ## brickster
 converted source: parses
-as is, against main: installs (8 s)
-converted, against v2: installs (8 s)
+as is, against main: installs (6 s)
+converted, against v2: installs (7 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 4, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: brickster	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -226,8 +226,8 @@ tests, converted with v2: files: 46 tests: 264 failed: 0 errors: 1 skipped: 2 pa
 
 ## ckanr
 converted source: parses
-as is, against main: installs (5 s)
-converted, against v2: installs (5 s)
+as is, against main: installs (3 s)
+converted, against v2: installs (4 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: ckanr	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -237,7 +237,7 @@ tests, converted with v2: files: 1 tests: 1 failed: 0 errors: 0 skipped: 0 passe
 ## connections
 converted source: parses
 as is, against main: installs (3 s)
-converted, against v2: installs (3 s)
+converted, against v2: installs (2 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 1, extending DBI's 1	classes extending DBIObject 1, with DBI's slots 0	refuses: connections	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 1, with DBI's slots 1	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 1, with DBI's slots 1	passes	
@@ -246,8 +246,8 @@ tests, converted with v2: files: 3 tests: 10 failed: 0 errors: 0 skipped: 1 pass
 
 ## dittodb
 converted source: parses
-as is, against main: installs (4 s)
-converted, against v2: installs (4 s)
+as is, against main: installs (3 s)
+converted, against v2: installs (3 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 6, extending DBI's 6	classes extending DBIObject 11, with DBI's slots 4	refuses: RPostgres	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 11, with DBI's slots 11	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 11, with DBI's slots 11	passes	
@@ -256,8 +256,8 @@ tests, converted with v2: files: 19 tests: 94 failed: 0 errors: 0 skipped: 8 pas
 
 ## frostlake
 converted source: parses
-as is, against main: installs (3 s)
-converted, against v2: installs (2 s)
+as is, against main: installs (2 s)
+converted, against v2: installs (3 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: frostlake	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -266,7 +266,7 @@ tests, converted with v2: files: 7 tests: 91 failed: 0 errors: 0 skipped: 27 pas
 
 ## lazysf
 converted source: parses
-as is, against main: installs (9 s)
+as is, against main: installs (8 s)
 converted, against v2: installs (6 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: lazysf	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -277,7 +277,7 @@ tests, converted with v2: files: 9 tests: 88 failed: 0 errors: 0 skipped: 0 pass
 ## mdbr
 converted source: parses
 as is, against main: installs (4 s)
-converted, against v2: installs (5 s)
+converted, against v2: installs (4 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 7, extending DBI's 7	classes extending DBIObject 7, with DBI's slots 0	refuses: mdbr	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 7, with DBI's slots 7	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 7, with DBI's slots 7	passes	
@@ -286,7 +286,7 @@ tests, converted with v2: files: 8 tests: 59 failed: 0 errors: 0 skipped: 13 pas
 
 ## noctua
 converted source: parses
-as is, against main: installs (6 s)
+as is, against main: installs (5 s)
 converted, against v2: installs (5 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: noctua	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -296,8 +296,8 @@ tests, converted with v2: files: 27 tests: 71 failed: 0 errors: 0 skipped: 50 pa
 
 ## odbc
 converted source: parses
-as is, against main: installs (6 s)
-converted, against v2: installs (5 s)
+as is, against main: installs (5 s)
+converted, against v2: installs (4 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 24, extending DBI's 24	classes extending DBIObject 24, with DBI's slots 0	refuses: odbc	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 24, with DBI's slots 24	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 24, with DBI's slots 24	passes	
@@ -306,8 +306,8 @@ tests, converted with v2: files: 14 tests: 151 failed: 0 errors: 0 skipped: 93 p
 
 ## rangeMapper
 converted source: parses
-as is, against main: installs (25 s)
-converted, against v2: installs (24 s)
+as is, against main: installs (22 s)
+converted, against v2: installs (20 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: rangeMapper	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -317,7 +317,7 @@ tests, converted with v2: files: 5 tests: 41 failed: 0 errors: 0 skipped: 0 pass
 ## sergeant
 converted source: parses
 as is, against main: installs (5 s)
-converted, against v2: installs (5 s)
+converted, against v2: installs (4 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 3, extending DBI's 3	classes extending DBIObject 3, with DBI's slots 0	refuses: sergeant	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 3, with DBI's slots 3	passes	
@@ -325,8 +325,8 @@ tests: no tests/testthat
 
 ## sparklyr
 converted source: parses
-as is, against main: installs (16 s)
-converted, against v2: installs (15 s)
+as is, against main: installs (13 s)
+converted, against v2: installs (13 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 8, extending DBI's 1	classes extending DBIObject 1, with DBI's slots 0	refuses: sparklyr	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 1, with DBI's slots 1	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 1, with DBI's slots 1	passes	
@@ -335,7 +335,7 @@ tests: no tests/testthat
 ## FeatureExtraction
 converted source: parses
 as is, against main: installs (7 s)
-converted, against v2: installs (7 s)
+converted, against v2: installs (5 s)
 as is, installed against main, loaded with v21add: loads	frozen .__C__ 2, extending DBI's 2	classes extending DBIObject 2, with DBI's slots 0	refuses: FeatureExtraction	
 converted, installed against v2, loaded with v2: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 2, with DBI's slots 2	passes	
 converted, installed against v2, loaded with v21add: loads	frozen .__C__ 0, extending DBI's 0	classes extending DBIObject 2, with DBI's slots 2	passes	

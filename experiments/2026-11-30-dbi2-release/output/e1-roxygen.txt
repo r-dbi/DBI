@@ -43,31 +43,3 @@ Writing 'initExtension.Rd'
 Writing 'initRegExp.Rd'
 
 ### Differences between the two outputs, NAMESPACE and man/
-diff -ru $WORK/e1/rox-top/man/keywords-dep.Rd $WORK/e1/rox-conv/man/keywords-dep.Rd
---- $WORK/e1/rox-top/man/keywords-dep.Rd	2026-12-01 01:32:32.353333252 +0000
-+++ $WORK/e1/rox-conv/man/keywords-dep.Rd	2026-12-01 01:32:34.313270064 +0000
-@@ -13,22 +13,9 @@
- \usage{
- \S4method{SQLKeywords}{SQLiteConnection}(dbObj, ...)
- 
--\S4method{isSQLKeyword}{SQLiteConnection,character}(
--  dbObj,
--  name,
--  keywords = .SQL92Keywords,
--  case = c("lower", "upper", "any")[3],
--  ...
--)
-+\S4method{isSQLKeyword}{SQLiteConnection,character}(dbObj, name, keywords, case, ...)
- 
--\S4method{make.db.names}{SQLiteConnection,character}(
--  dbObj,
--  snames,
--  keywords = .SQL92Keywords,
--  unique = TRUE,
--  allow.keywords = TRUE,
--  ...
--)
-+\S4method{make.db.names}{SQLiteConnection,character}(dbObj, snames, keywords, unique, allow.keywords, ...)
- }
- \value{
- `SQLKeywords()` and `make.db.names()` return a character vector.

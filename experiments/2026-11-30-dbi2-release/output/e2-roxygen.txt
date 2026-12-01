@@ -1,0 +1,35 @@
+RSQLite: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: none; warnings of the converted run: 1
+RPostgres: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: none; warnings of the converted run: 0
+bigrquery: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: DBI.Rd bigquery.Rd ; warnings of the converted run: 2
+duckdb: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: duckdb_connection-class.Rd ; warnings of the converted run: 1
+DatabaseConnector: orig fails (Error:); conv fails (Error:); NAMESPACE lines differing: 0; man/ files differing: none; warnings of the converted run: 0
+Andromeda: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: Andromeda-class.Rd ; warnings of the converted run: 0
+AzureKusto: orig fails (Error:); conv fails (Error:); NAMESPACE lines differing: 0; man/ files differing: none; warnings of the converted run: 0
+ClickHouseHTTP: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: ClickHouseHTTPConnection-class.Rd ; warnings of the converted run: 4
+RAthena: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: AthenaConnection.Rd AthenaDriver.Rd AthenaResult.Rd AthenaWriteTables.Rd dbConnect-AthenaDriver-method.Rd dbConvertTable.Rd dbListTables.Rd sqlCreateTable.Rd sqlData.Rd ; warnings of the converted run: 8
+RClickhouse: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: ClickhouseDriver-class.Rd ; warnings of the converted run: 0
+RGreenplum: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: dbConnect-GreenplumDriver-method.Rd greenplum-tables.Rd hidden_aliases.Rd ; warnings of the converted run: 2
+RJDBC: does not use roxygen
+RMariaDB: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: MariaDBConnection-class.Rd ; warnings of the converted run: 1
+RMySQL: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: db-meta.Rd dbApply.Rd dbConnect-MySQLDriver-method.Rd dbReadTable.Rd dbWriteTable.Rd make.db.names-MySQLConnection-character-method.Rd query.Rd ; warnings of the converted run: 3
+RODBCDBI: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: odbc-meta.Rd odbc-query.Rd ; warnings of the converted run: 4
+ROracle: does not use roxygen
+RPostgreSQL: does not use roxygen
+RPresto: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: PrestoConnection-class.Rd PrestoQuery-class.Rd PrestoSession-class.Rd dbAppendTableAs.Rd dbCreateTableAs.Rd ; warnings of the converted run: 2
+RTrino: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: Only in conv-RTrino/man: dbWriteTable-TrinoConnection-method.Rd Only in orig-RTrino/man: dbWriteTable-TrinoConnection-ANY-method.Rd dbExistsTable-TrinoConnection-character-method.Rd dbListFields-TrinoConnection-character-method.Rd dbRemoveTable-TrinoConnection-character-method.Rd dbSendStatement-TrinoConnection-character-method.Rd ; warnings of the converted run: 2
+adbi: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: none; warnings of the converted run: 0
+basedosdados: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: none; warnings of the converted run: 0
+bcdata: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: none; warnings of the converted run: 0
+brickster: orig fails (Error:); conv fails (Error:); NAMESPACE lines differing: 0; man/ files differing: none; warnings of the converted run: 1
+ckanr: orig fails (Error:); conv fails (Error:); NAMESPACE lines differing: 0; man/ files differing: none; warnings of the converted run: 3
+connections: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: DBI.Rd ; warnings of the converted run: 1
+dittodb: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: mock-db-methods.Rd ; warnings of the converted run: 0
+frostlake: does not use roxygen
+lazysf: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: GDALVectorConnection-class.Rd ; warnings of the converted run: 1
+mdbr: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: none; warnings of the converted run: 0
+noctua: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: AthenaConnection.Rd AthenaDriver.Rd AthenaResult.Rd AthenaWriteTables.Rd dbConnect-AthenaDriver-method.Rd dbConvertTable.Rd dbListTables.Rd sqlCreateTable.Rd sqlData.Rd ; warnings of the converted run: 7
+odbc: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: DBI-tables.Rd OdbcConnection.Rd OdbcDriver.Rd OdbcResult.Rd databricks.Rd dbConnect-OdbcDriver-method.Rd dbListTables-OdbcConnection-method.Rd driver-Snowflake.Rd redshift.Rd ; warnings of the converted run: 6
+rangeMapper: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: rmap_prepare.Rd rmap_save_map.Rd ; warnings of the converted run: 0
+sergeant: orig runs; conv runs; NAMESPACE lines differing: 0; man/ files differing: none; warnings of the converted run: 1
+sparklyr: orig fails (Error:); conv fails (Error:); NAMESPACE lines differing: 0; man/ files differing: none; warnings of the converted run: 0
+FeatureExtraction: orig fails (Error:); conv fails (Error:); NAMESPACE lines differing: 0; man/ files differing: none; warnings of the converted run: 0
