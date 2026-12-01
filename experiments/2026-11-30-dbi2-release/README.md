@@ -118,16 +118,23 @@ and `setAs()`, and S7's `new_class()`, `S4_register()` and `method<-`.
 - Top-level expressions that query classes or methods, such as `getMethod()` or `new()`, move too and are flagged.
 - So do top-level expressions that refer to an object a moved assignment defines, such as `new_union()` or `new_property()` of an S7 class.
   At top level, they would see the placeholder `NULL`.
+  Only references in the expression itself count: one hidden in a function that the expression calls is not seen.
+  None of the 35 packages of E2 has such an expression; only the toy `s7toy` shows the move.
 - A moved expression's roxygen block stays at top level, on `NULL`, with the tags roxygen would have derived from the call.
   These are `@name`, `@docType class`, `@exportClass`, `@exportMethod`, `@export <name>`, and `@usage` built from the method's formals.
   A generator `X <- setClass(...)` keeps `@export X` and `@aliases X`.
   A generic made from an existing function, such as `setGeneric("summary")`, gets the function's formals as usage.
   `@describeIn` becomes `@rdname`, which loses the item that `@describeIn` would add to the generic's page, and is flagged.
+  `@rdname` takes the name of `@describeIn`'s target as the Rd file's name.
+  That holds where the target is documented under its own name, as in the toy `cmlambda`;
+  a target documented under another `@rdname` would get a page of its own (analysis).
   A block on any other moved call stays on the placeholder of its assignment, or on `NULL`, and is flagged.
 - `.onLoad`, existing or added, first calls `.dbi_define()`.
   The codemod finds it in the parse data, assigned with `<-`, `=` or `<<-` to a function literal, also written `\()`.
-  It wraps a body without braces in braces.
-  An `.onLoad` assigned anything else is flagged for a hand edit, and no second `.onLoad` is added.
+  It wraps a body without braces in braces, and maps the parse data's columns to characters where a line has tabs.
+  It re-parses the result and flags a failure.
+  An `.onLoad` assigned anything else, or mentioned in any other way, is flagged for a hand edit, and no second `.onLoad` is added.
+  Examples are `assign(".onLoad", ...)` and an `.onLoad` defined inside `if`.
   It calls `DBI::dbiDefineBackend()` where the installed DBI exports it, and the define function directly otherwise.
   So the converted package works with DBI 1.x as well.
   It does nothing once the namespace is sealed.
@@ -230,6 +237,15 @@ From [`output/toys.txt`](output/toys.txt).
 - `s7toy`: `new_union()` and `new_property()` of the moved class move with it, flagged, and `make_bar()` works as before.
 - `s7noreg`: the check refuses it under `v2s7` and `v21s7add`, where its class lacks `.dbi_ver`.
   A first version of the check, which looked at `.__C__` entries only, let it pass, as the review found.
+- `s7colon` makes its class with `S7::new_class()` and has S7 only in its `DESCRIPTION`, not in its `NAMESPACE`.
+  The check refuses it under `v2s7` and `v21s7add`; a second version, which scanned only packages importing S7, let it pass.
+- `s7alias` is no backend but keeps `conn_class <- DBI::DBIConnection`.
+  The check passes it; the second version refused it, and with it every connection, as its copy is never `identical()` to DBI's class.
+  The check now skips S7 class objects that are themselves one of DBI's classes.
+- `cmtab`: a tab before the `.onLoad`'s second argument, and its body on the same line in braces.
+  A first version of the codemod wrote an unparseable file there; it now converts, installs and runs its `.onLoad`.
+- `cmassign`: `assign(".onLoad", ...)` is flagged, and no second `.onLoad` replaces it.
+  The converted package then defines no classes at load until `.dbi_define()` is called by hand.
 
 ### E3: the deliberate break
 
@@ -257,6 +273,8 @@ From [`output/toys.txt`](output/toys.txt).
   So is the next one after RSQLite converted was unloaded and RSQLite as is loaded under the same name.
   A first version of the check skipped its scan while the number of loaded namespaces stayed the same, and connected in the first case.
   The check now compares the namespaces' names, and a hook on each checked package's unloading makes it check that package again.
+  A reload that bypasses `unloadNamespace()` runs no hook, and then goes unnoticed if the names stay the same.
+  The review found one: `pkgload::unload("RSQLite")` while another package imports RSQLite, then loading RSQLite as is.
   Comparing the namespaces themselves instead took about 40 µs per call, in a measurement not kept here.
 - A backend loaded with `pkgload::load_all()`, as `devtools::test()` does, passes the check and gets DBI's current slots.
   Its code was just sourced, so nothing in it is frozen.
@@ -465,6 +483,8 @@ Each says whether an experiment showed it or it is analysis.
 - **The check sees only packages that are loaded when `dbConnect()` or `dbDriver()` runs.**
   Objects read with `readRDS()` or made with `new()` before any connection are not checked (analysis).
   Neither are packages loaded after the last connection, until the next call.
+  A package unloaded without `unloadNamespace()` and loaded again under the same name goes unnoticed, as with `pkgload::unload()`
+  of a package that another one imports (found in review, not recorded here).
   Relevance: low; a connection is what a backend is used for.
 - **Packages outside CRAN, and packages that only suggest a backend.**
   Backends on Bioconductor or only on GitHub are not in the survey, and no reverse-dependency check of CRAN's reaches them (analysis).
