@@ -203,6 +203,7 @@ From [`output/e2-codemod.txt`](output/e2-codemod.txt) and [`output/e2-results.tx
 - A source install against the new DBI passed the version stamp of #804.
   This check refuses the CRAN source of RSQLite installed against `v2`, and `R CMD check` of that source fails (E1).
   CRAN's reverse-dependency checks install from source, so they would see every package that does not convert.
+  That is analysis: only a local `R CMD check` of RSQLite with `NOT_CRAN=true` showed it.
 - The load-order trap ([`output/e3-trap.txt`](output/e3-trap.txt)):
   - `extsqlite` freezes its class and copies of `DBIConnection` and `DBIObject`.
     Under `v21add`, loading it replaces DBI's own `DBIConnection` in the class cache with its copy without `.dbi_ver`.
@@ -269,17 +270,20 @@ From [`output/e5-cran.txt`](output/e5-cran.txt), as of 2026-11-30.
 - 34 of the 35 packages are on CRAN now; RPresto is not.
 - Release gaps in the five years before 2026-11-30, median per package and then the median over packages:
   146 days for all 34, 178 days for our seven, 144 days for the other 27.
+  These medians leave out the 9 packages with fewer than two releases in those five years, so they cover 25 packages, 7 and 18.
+  The 9 left out are the slowest: RGreenplum, RODBCDBI and sergeant did not release, and RJDBC, ROracle, RTrino, ckanr, frostlake
+  and rangeMapper released once, RTrino and frostlake for the first time.
   RSQLite (34 days) and duckdb (24 days) release often; RPostgres, RMariaDB, bigrquery and adbi about every 180 to 240 days.
 - Six packages last released more than three years ago.
   They are RODBCDBI (2016), RGreenplum (2018), sergeant (2021), RJDBC and rangeMapper (2022), and ckanr (2023).
-- The share of the 34 packages with at least one release within a window, averaged over windows ending every 30 days in the last five years:
+- The share of the 34 packages with at least one release within a window, averaged over windows ending every 30 days in the last four years:
   12 % for 4 weeks, 21 % for 8 weeks, 29 % for 13 weeks, 44 % for 26 weeks and 60 % for 52 weeks.
   So a notice of a quarter would see about a third of the packages release without being asked.
 - The CRAN Repository Policy, revision 6985, says:
 
-  > If an update will change the package's API and hence affect packages depending on it,
-  > it is expected that you will contact the maintainers of affected packages and suggest changes,
-  > and give them time (at least 2 weeks, ideally more) to prepare updates before submitting your updated package.
+  > If an update will change the package's API and hence affect packages depending on it, it is expected that you will contact
+  > the maintainers of affected packages and suggest changes, and give them time (at least 2 weeks, ideally more)
+  > to prepare updates before submitting your updated package.
 
   It also says:
 
@@ -295,7 +299,8 @@ Their classes then follow DBI's current classes, and a converted package also wo
 The cost is about 45 ms more to load RSQLite, and roxygen tags that the codemod writes out where it can.
 
 A DBI 2.0.0 that refuses packages whose installation froze such classes catches fresh source installs too.
-So `R CMD check` of an unconverted backend fails, and CRAN's reverse-dependency checks would see every package that did not convert.
+So `R CMD check` of an unconverted backend fails, and CRAN's reverse-dependency checks would see every package that did not convert;
+the latter is analysis.
 The check runs in `dbConnect()` and `dbDriver()` for about 5 µs once a first scan is done, and has an escape hatch.
 Together with `dbiDefineBackend()`, it avoids the load-order trap of #804.
 It also refuses every connection while any stale package is loaded, which is the price of catching packages that extend a backend's class.
@@ -305,7 +310,7 @@ RSQLite, converted and installed once, follows each change and passes its test s
 Saved objects keep their old layout, and an S7 backend breaks on a new S7 superclass until S7's registration with S4 is fixed.
 
 CRAN's policy asks for at least two weeks' notice, and for agreement on significant disruption.
-The affected packages release with a median gap of 146 days.
+The 25 affected packages with two releases or more in five years release with a median gap of 146 days.
 That argues for a notice of several months, and for pull requests over notices.
 
 ## Release process (sketch)
@@ -332,24 +337,27 @@ The weeks are a proposal, sized by E5; they are not measured.
   - Evidence: RSQLite converted passes its tests, DBItest included, and `R CMD check` against DBI 1.x and the candidate (E1).
     E2 has the outcome for each of the seven.
     RPostgres, RMariaDB, bigrquery and adbi release about every 180 to 240 days (E5), so each needs a release for this alone.
-- **Phase 2, weeks 4 to 24: the other packages.**
+- **Phase 2, weeks 4 to 28: the other packages.**
   These are the other backends of E2, and the packages that extend a backend's class.
   The latter are Andromeda, FeatureExtraction, basedosdados, rangeMapper and RGreenplum.
-  - Entry: our backends converted, as these packages need them to pass under the candidate.
-  - Work: from week 4, one issue or pull request per package with the codemod's output, and a list of their state.
+  - Entry for the other backends, from week 4: the codemod and the guide published; they need none of our backends.
+  - Entry for the packages that extend a backend's class: the backend they extend released converted, by week 12 at the latest.
+    Their checks under the candidate pass only then.
+  - Work: one issue or pull request per package with the codemod's output, and a list of their state.
     From week 8, a reverse-dependency check against the candidate with the check on, repeated every four weeks.
-  - Exit: at least 16 weeks since the notice, well over CRAN's "at least 2 weeks, ideally more" (E5).
-  - Evidence: the codemod's success rate and hand edits per package (E2).
-    About 29 % of these packages release within any 13 weeks and 44 % within 26 weeks without being asked (E5).
+  - Exit: at least 16 weeks since each package's notice, so week 28 for those notified at week 12.
+    That is well over CRAN's "at least 2 weeks, ideally more" (E5).
+  - Evidence: the codemod's success rate and the hand edits per package (E2).
+    Of all 34 packages on CRAN, about 29 % release within any 13 weeks and 44 % within 26 weeks without being asked (E5).
     Six have not released for three years or more and will likely not convert.
-- **Phase 3, about week 24: DBI 2.0.0.**
+- **Phase 3, about week 28: DBI 2.0.0.**
   - Entry: phase 1 done, and phase 2's notice period over.
     Also the break agreed with the CRAN maintainers in advance, as the policy asks for "significant disruption" (E5).
   - Work: submit DBI 2.0.0 with the check as an error.
   - Exit: DBI 2.0.0 on CRAN; CRAN asks the maintainers of failing packages to fix them, or archives them.
   - Evidence: the check refuses a fresh source install of an unconverted backend (E1, E3).
     Its `R CMD check` fails in the examples and tests.
-    CRAN's reverse-dependency checks install from source, so they see every package that did not convert.
+    CRAN's reverse-dependency checks install from source, so they would see every package that did not convert (analysis).
     Converted packages pass (E1, E2).
     The escape hatch lets users keep working with a stale package, at their own risk (E1, E3).
 - **Phase 4, after 2.0.0: DBI changes its classes.**
