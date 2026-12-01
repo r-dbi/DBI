@@ -228,17 +228,22 @@ generic_formals <- function(g) {
   if (is.null(gen)) NULL else as.list(formals(gen))
 }
 
-# The formals that a method's usage shows, as methods would make them:
-# the generic's, where the method's arguments differ and methods wraps it in .local,
-# otherwise the method's own, with the generic's defaults for arguments that have none
+# The formals that a method's usage shows, as roxygen writes them after methods has handled the method:
+# the generic's where the method lacks some of its arguments, the method's own where it adds some,
+# and otherwise the method's own with the generic's defaults for arguments that have none
 method_formals <- function(g, fmls) {
   gen <- generic_formals(g)
   if (is.null(gen) || is.null(fmls)) {
     return(fmls)
   }
   fmls <- as.list(fmls)
-  if (!identical(names(fmls), names(gen))) {
+  if (!all(names(gen) %in% names(fmls))) {
+    # The method lacks some of the generic's arguments: roxygen shows the generic's
     return(gen)
+  }
+  if (!identical(names(fmls), names(gen))) {
+    # The method adds arguments: roxygen shows the method's own
+    return(fmls)
   }
   for (n in names(fmls)) {
     if (
