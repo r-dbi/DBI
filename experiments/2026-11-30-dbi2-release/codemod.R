@@ -166,6 +166,7 @@ names_outside_functions <- function(e) {
 # Top-level function definitions, for the formals of methods given by name
 top_functions <- list()
 generic_signatures <- list()
+generic_defs <- list()
 parsed <- list()
 for (f in files) {
   path <- file.path(out, "R", f)
@@ -191,9 +192,9 @@ for (f in files) {
 
 # Usage as roxygen writes it: on one line if the call with the bare name fits into 80 columns,
 # otherwise one argument per line. Backslashes are escaped for Rd.
-usage_lines <- function(head, fmls, name = head) {
+usage_lines <- function(head, fmls, name = head, tail = "") {
   parts <- gsub("\\", "\\\\", formals_parts(fmls), fixed = TRUE)
-  one <- paste0(head, "(", paste(parts, collapse = ", "), ")")
+  one <- paste0(head, "(", paste(parts, collapse = ", "), ")", tail)
   if (
     nchar(paste0(name, "(", paste(parts, collapse = ", "), ")")) <= 80 ||
       length(parts) == 0
@@ -203,8 +204,51 @@ usage_lines <- function(head, fmls, name = head) {
   c(
     paste0("#' @usage ", head, "("),
     paste0("#'   ", parts, c(rep(",", length(parts) - 1), "")),
-    "#' )"
+    paste0("#' )", tail)
   )
+}
+
+# The formals of a generic: from a setGeneric() in the package's sources, from DBI, or from the methods package
+generic_formals <- function(g) {
+  for (e in generic_defs) {
+    if (identical(e$name, g)) {
+      return(e$formals)
+    }
+  }
+  gen <- NULL
+  if (requireNamespace("DBI", quietly = TRUE)) {
+    gen <- tryCatch(
+      methods::getGeneric(g, where = asNamespace("DBI")),
+      error = function(e) NULL
+    )
+  }
+  if (is.null(gen)) {
+    gen <- tryCatch(methods::getGeneric(g), error = function(e) NULL)
+  }
+  if (is.null(gen)) NULL else as.list(formals(gen))
+}
+
+# The formals that a method's usage shows, as methods would make them:
+# the generic's, where the method's arguments differ and methods wraps it in .local,
+# otherwise the method's own, with the generic's defaults for arguments that have none
+method_formals <- function(g, fmls) {
+  gen <- generic_formals(g)
+  if (is.null(gen) || is.null(fmls)) {
+    return(fmls)
+  }
+  fmls <- as.list(fmls)
+  if (!identical(names(fmls), names(gen))) {
+    return(gen)
+  }
+  for (n in names(fmls)) {
+    if (
+      identical(fmls[[n]], quote(expr = )) &&
+        !identical(gen[[n]], quote(expr = ))
+    ) {
+      fmls[n] <- gen[n]
+    }
+  }
+  fmls
 }
 formals_parts <- function(fmls) {
   if (is.null(fmls)) {
@@ -278,6 +322,13 @@ for (f in names(parsed)) {
       }
       if (length(g) == 1 && length(sig) > 0) {
         generic_signatures[[g]] <- sig
+      }
+      fmls <- fun_formals(call_arg(e, "def", 2))
+      if (length(g) == 1 && !is.null(fmls)) {
+        generic_defs[[length(generic_defs) + 1]] <- list(
+          name = g,
+          formals = as.list(fmls)
+        )
       }
     }
   }
@@ -379,9 +430,21 @@ roxygen_tags <- function(call, block, target = NULL, where = "") {
       )
     }
     if (!has("usage")) {
-      fmls <- fun_formals(call_arg(call, "definition", 3))
+      fmls <- method_formals(g, fun_formals(call_arg(call, "definition", 3)))
       if (is.null(fmls)) {
         flag("no usage for ", g, " method: definition not found")
+      } else if (grepl("<-$", g) && length(fmls) > 1) {
+        # A replacement method, as roxygen writes it: \S4method{names}{Class}(x) <- value
+        base <- sub("<-$", "", g)
+        tags <- c(
+          tags,
+          usage_lines(
+            paste0("\\S4method{", base, "}{", paste(sig, collapse = ","), "}"),
+            fmls[-length(fmls)],
+            base,
+            paste0(" <- ", names(fmls)[[length(fmls)]])
+          )
+        )
       } else {
         tags <- c(
           tags,
