@@ -156,21 +156,21 @@ and `setAs()`, and S7's `new_class()`, `S4_register()` and `method<-`.
 - `R CMD check` gives status OK for the converted source against `main` and `v2`, and for the source as is against `main`.
   The source as is against `v2` gives 2 errors, in the examples and in the tests, both from the backend check (`output/e1-check-*.txt`).
 - Loading takes longer, medians of ten fresh processes with DBI loaded already ([`output/e1-timing.txt`](output/e1-timing.txt)):
-  193 ms for RSQLite as is with `main`, 226 ms converted with `main`, and 207 ms converted with `v2`.
-  Converted and installed against `v2`, it took 229 ms to load with `main`.
-  So defining the classes and the 51 methods at load time adds 15 to 36 ms here; an earlier run of this record gave 41 to 47 ms.
-  The timings vary between runs.
+  192 ms for RSQLite as is with `main`, 219 ms converted with `main`, and 212 ms converted with `v2`.
+  Converted and installed against `v2`, it took 225 ms to load with `main`.
+  So defining the classes and the 51 methods at load time adds 20 to 33 ms here.
+  The timings vary between runs: two earlier runs of this record, not kept, gave 15 to 36 ms and 41 to 47 ms.
 - Dispatch does not change.
   Medians in three interleaved rounds of RSQLite as is with `main`, converted with `v2` and converted with `main`:
-  - `dbIsValid()` took 7.1 to 10.1 µs;
-  - `dbGetQuery()` on a ten-row table took 149 to 187 µs;
-  - `dbConnect()` with `dbDisconnect()` took 0.98 to 1.11 ms.
+  - `dbIsValid()` took 7.0 to 12.1 µs;
+  - `dbGetQuery()` on a ten-row table took 145 to 190 µs;
+  - `dbConnect()` with `dbDisconnect()` took 0.95 to 1.04 ms.
 
   None of them was consistently faster or slower.
-- Roxygen gives the same `NAMESPACE` for the source as is and the converted source ([`output/e1-roxygen.txt`](output/e1-roxygen.txt)).
-  `man/` differs in one file: the usage of two methods lacks the defaults that their generics supply.
-  The generics are `isSQLKeyword()` and `make.db.names()`.
-  `setMethod()` adds them to the method; the codemod sees only the formals of the function it is given.
+- Roxygen gives the same `NAMESPACE` and `man/` for the source as is and the converted source
+  ([`output/e1-roxygen.txt`](output/e1-roxygen.txt)).
+  A first version of the codemod wrote the usage of two methods without the defaults that their generics supply.
+  The codemod now takes them from the generics, `isSQLKeyword()` and `make.db.names()` of DBI.
 
 ### E2: the codemod on CRAN's backends
 
@@ -347,7 +347,7 @@ Backends can define their classes and methods when they load, with a mechanical 
 The codemod converted RSQLite and the other 34 CRAN packages whose classes extend DBI's without a hand edit.
 They install, load, freeze nothing of DBI's classes, and keep their test results, DBItest included for RSQLite.
 Their classes then follow DBI's current classes, and a converted package also works with DBI 1.x.
-The cost is 15 to 47 ms more to load RSQLite, and roxygen tags that the codemod writes out where it can.
+The cost is 15 to 47 ms more to load RSQLite across runs, and roxygen tags that the codemod writes out where it can.
 
 A DBI 2.0.0 that refuses packages whose installation froze such classes catches fresh source installs too.
 So `R CMD check` of an unconverted backend fails, and CRAN's reverse-dependency checks would see every package that did not convert;
