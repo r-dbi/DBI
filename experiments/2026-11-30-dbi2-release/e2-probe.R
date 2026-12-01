@@ -42,7 +42,8 @@ if (loaded) {
   classes <- methods::getClasses(ns)
   ext <- 0L
   current <- 0L
-  dbi_slots <- names(methods::getClass("DBIObject")@slots)
+  # From DBI's namespace: a frozen copy in the class cache may lack DBI's slots
+  dbi_slots <- names(asNamespace("DBI")$.__C__DBIObject@slots)
   for (cl in classes) {
     def <- methods::getClassDef(cl, package = pkg)
     if (is.null(def) || !methods::extends(def, "DBIObject")) {
