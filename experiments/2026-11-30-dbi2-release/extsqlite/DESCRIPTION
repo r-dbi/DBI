@@ -1,0 +1,10 @@
+Package: extsqlite
+Title: Extends RSQLite's Connection Class at Top Level
+Version: 0.0.1
+Authors@R: person("A", "Probe", , "probe@example.com", role = c("aut", "cre"))
+Description: A package that is no backend but extends a backend's class at top level,
+    as some packages on CRAN extend RSQLite's, duckdb's or RPostgres' connection classes,
+    used to probe the backend check of a DBI 2.0.0 candidate and its load order.
+License: CC0
+Imports: DBI, methods, RSQLite
+Encoding: UTF-8
