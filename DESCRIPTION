@@ -63,7 +63,7 @@ Config/Needs/website: r-dbi/DBItest, r-dbi/dbitemplate, adbi, AzureKusto,
     bigrquery, DatabaseConnector, dittodb, duckdb, implyr, lazysf, odbc,
     pool, RAthena, IMSMWU/RClickhouse, RH2, RJDBC, RMariaDB, RMySQL,
     RPostgres, RPostgreSQL, RPresto, RSQLite, sergeant, sparklyr, withr
-Config/roxygen2/version: 8.1.1.9000
+Config/roxygen2/version: 8.1.2.9000
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
