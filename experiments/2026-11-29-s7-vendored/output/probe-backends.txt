@@ -1,0 +1,14 @@
+
+
+## R CMD check of probebackend against DBI variant main
+Status: OK
+## R CMD check of probebackend against DBI variant s7v
+Status: OK
+## R CMD check of probes7 against DBI variant s7v
+Status: OK
+
+## probebackend installed against X, loaded with DBI variant Y
+main -> main: dbGetQuery()=1; is()=TRUE; attr=NULL; @=error: no slot of name ".dbi" for this object of class "Prob  
+main -> s7v: dbGetQuery()=1; is()=TRUE; attr=NULL; @=error: no slot of name ".dbi" for this object of class "Prob  
+s7v -> main: dbGetQuery()=1; is()=TRUE; attr=list(); @=list()  
+s7v -> s7v: dbGetQuery()=1; is()=TRUE; attr=list(); @=list()  

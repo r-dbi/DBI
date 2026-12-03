@@ -1,0 +1,6 @@
+abstract = TRUE, method dispatch: found
+abstract = TRUE, S7_inherits(): TRUE
+abstract = TRUE, prop(): 1
+abstract = FALSE, method dispatch: found
+abstract = FALSE, S7_inherits(): TRUE
+abstract = FALSE, prop(): 1

@@ -1,0 +1,8 @@
+
+## package = "DBI" 
+S4_contains(DBIConnection): DBI::DBIConnection 
+setClass(contains = "DBIConnection"): error: no definition was found for superclass “DBIConnection” in the specification of class “BackendConnection” 
+
+## package = NULL 
+S4_contains(DBIConnection): DBIConnection 
+is(con, "DBIConnection"): TRUE; inherits(con, "DBIConnection"): TRUE 

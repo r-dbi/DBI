@@ -1,0 +1,61 @@
+
+## R CMD check against DBI variant main
+Status: OK
+## R CMD check against DBI variant pr794
+Status: OK
+## R CMD check against DBI variant s7-nodbi
+Status: OK
+## R CMD check against DBI variant s7
+Status: OK
+## R CMD check against DBI variant s7gen
+* checking whether package ‘probebackend’ can be installed ... ERROR
+Status: 1 ERROR
+install against s7gen failed
+
+## Installed against X, loaded with DBI variant Y
+main -> main: dbGetQuery()=1; is()=TRUE; attr=NULL; @=error: no slot of name ".dbi" for this object of class "Prob  
+main -> pr794: dbGetQuery()=1; is()=TRUE; attr=NULL; @=error: no slot of name ".dbi" for this object of class "Prob  
+main -> s7-nodbi: dbGetQuery()=1; is()=TRUE; attr=NULL; @=error: no slot of name ".dbi" for this object of class "Prob  
+main -> s7: dbGetQuery()=1; is()=TRUE; attr=NULL; @=error: no slot of name ".dbi" for this object of class "Prob  
+main -> s7gen: No methods found in package ‘DBI’ for requests: ‘dbConnect’, ‘dbDisconnect’ when loading ‘probebackend’ Warning message: no function found corresponding to methods exports from ‘probebackend’ for: ‘dbConnect’, ‘dbDisconnect’  error: Can't find method for `dbConnect(S4<ProbeDriver>)`.  
+pr794 -> main: dbGetQuery()=1; is()=TRUE; attr=list(); @=list()  
+pr794 -> pr794: dbGetQuery()=1; is()=TRUE; attr=list(); @=list()  
+pr794 -> s7-nodbi: dbGetQuery()=1; is()=TRUE; attr=list(); @=list()  
+pr794 -> s7: dbGetQuery()=1; is()=TRUE; attr=list(); @=list()  
+pr794 -> s7gen: No methods found in package ‘DBI’ for requests: ‘dbConnect’, ‘dbDisconnect’ when loading ‘probebackend’ Warning message: no function found corresponding to methods exports from ‘probebackend’ for: ‘dbConnect’, ‘dbDisconnect’  error: Can't find method for `dbConnect(S4<ProbeDriver>)`.  
+s7-nodbi -> main: dbGetQuery()=1; is()=TRUE; attr=NULL; @=error: no slot of name ".dbi" for this object of class "Prob  
+s7-nodbi -> pr794: dbGetQuery()=1; is()=TRUE; attr=NULL; @=error: no slot of name ".dbi" for this object of class "Prob  
+s7-nodbi -> s7-nodbi: dbGetQuery()=1; is()=TRUE; attr=NULL; @=error: no slot of name ".dbi" for this object of class "Prob  
+s7-nodbi -> s7: dbGetQuery()=1; is()=TRUE; attr=NULL; @=error: no slot of name ".dbi" for this object of class "Prob  
+s7-nodbi -> s7gen: No methods found in package ‘DBI’ for requests: ‘dbConnect’, ‘dbDisconnect’ when loading ‘probebackend’ Warning message: no function found corresponding to methods exports from ‘probebackend’ for: ‘dbConnect’, ‘dbDisconnect’  error: Can't find method for `dbConnect(S4<ProbeDriver>)`.  
+s7 -> main: dbGetQuery()=1; is()=TRUE; attr=list(); @=list()  
+s7 -> pr794: dbGetQuery()=1; is()=TRUE; attr=list(); @=list()  
+s7 -> s7-nodbi: dbGetQuery()=1; is()=TRUE; attr=list(); @=list()  
+s7 -> s7: dbGetQuery()=1; is()=TRUE; attr=list(); @=list()  
+s7 -> s7gen: No methods found in package ‘DBI’ for requests: ‘dbConnect’, ‘dbDisconnect’ when loading ‘probebackend’ Warning message: no function found corresponding to methods exports from ‘probebackend’ for: ‘dbConnect’, ‘dbDisconnect’  error: Can't find method for `dbConnect(S4<ProbeDriver>)`.  
+s7gen -> main: error: there is no package called ‘probebackend’  
+s7gen -> pr794: error: there is no package called ‘probebackend’  
+s7gen -> s7-nodbi: error: there is no package called ‘probebackend’  
+s7gen -> s7: error: there is no package called ‘probebackend’  
+s7gen -> s7gen: error: there is no package called ‘probebackend’  
+
+## S7 accessors on connections, installed against X, loaded with DBI variant Y
+## (each in a process of its own with a time limit of 5 s)
+main -> s7-nodbi: S7::S7_inherits(con, DBI:::DBIConnection): FALSE
+main -> s7-nodbi: S7::prop(con, ".dbi"): error: `new("ProbeConnection", state = <environment>)` must be an <S7_object>
+main -> s7-nodbi: { g <- S7::new_generic("g", "x"); S7::method(g, DB: error: Can't find method for `g(S4<ProbeConnection>)`.
+main -> s7: S7::S7_inherits(con, DBI:::DBIConnection): FALSE
+main -> s7: S7::prop(con, ".dbi"): error: `new("ProbeConnection", state = <environment>)` must be an <S7_object>
+main -> s7: { g <- S7::new_generic("g", "x"); S7::method(g, DB: error: Can't find method for `g(S4<ProbeConnection>)`.
+s7-nodbi -> s7-nodbi: S7::S7_inherits(con, DBI:::DBIConnection): FALSE
+s7-nodbi -> s7-nodbi: S7::prop(con, ".dbi"): did not return within 5 s
+s7-nodbi -> s7-nodbi: { g <- S7::new_generic("g", "x"); S7::method(g, DB: error: Can't find method for `g(S4<ProbeConnection>)`.
+s7-nodbi -> s7: S7::S7_inherits(con, DBI:::DBIConnection): FALSE
+s7-nodbi -> s7: S7::prop(con, ".dbi"): did not return within 5 s
+s7-nodbi -> s7: { g <- S7::new_generic("g", "x"); S7::method(g, DB: error: Can't find method for `g(S4<ProbeConnection>)`.
+s7 -> s7-nodbi: S7::S7_inherits(con, DBI:::DBIConnection): FALSE
+s7 -> s7-nodbi: S7::prop(con, ".dbi"): did not return within 5 s
+s7 -> s7-nodbi: { g <- S7::new_generic("g", "x"); S7::method(g, DB: error: Can't find method for `g(S4<ProbeConnection>)`.
+s7 -> s7: S7::S7_inherits(con, DBI:::DBIConnection): FALSE
+s7 -> s7: S7::prop(con, ".dbi"): did not return within 5 s
+s7 -> s7: { g <- S7::new_generic("g", "x"); S7::method(g, DB: error: Can't find method for `g(S4<ProbeConnection>)`.

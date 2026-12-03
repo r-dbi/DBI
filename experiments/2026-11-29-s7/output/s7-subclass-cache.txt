@@ -1,0 +1,68 @@
+install base7 1.0 : No man pages found in package  ‘base7’  * DONE (base7)
+install child7 1.0 : No man pages found in package  ‘child7’  * DONE (child7)
+install child4 1.0 : No man pages found in package  ‘child4’  * DONE (child4)
+install child4c 1.0 : No man pages found in package  ‘child4c’  * DONE (child4c)
+
+## subclasses installed against base7 1.0, run with base7 1.0 
+base7 version: 1.0
+Base properties in base7: a
+child7: Child properties: a c
+child7: S7_inherits(x, base7::Base): TRUE
+child7: x@b: error: Property not found.
+child7: x@d: error: Property not found.
+child4: slot names: e           a           _S7_class   _S7_version
+child4: y@b: error: no slot of name "b" for this object of class "ChildS4"
+child4: attr(y, "b"): NULL
+child4: y@d: error: no slot of name "d" for this object of class "ChildS4"
+child4c: slot names: e           a           _S7_class   _S7_version
+child4c: y@b: error: no slot of name "b" for this object of class "ChildS4c"
+child4c: attr(y, "b"): NULL
+child4c: y@d: error: no slot of name "d" for this object of class "ChildS4c"
+ChildS4: S7::prop(new(), "a"): did not return within 5 s
+ChildS4: S7::prop(new(), "b"): did not return within 5 s
+ChildS4c: S7::prop(new(), "a"): did not return within 5 s
+ChildS4c: S7::prop(new(), "b"): did not return within 5 s
+install base7 2.0 : No man pages found in package  ‘base7’  * DONE (base7)
+
+## subclasses installed against base7 1.0, run with base7 2.0 
+base7 version: 2.0
+Base properties in base7: a b d
+child7: Child properties: a c
+child7: S7_inherits(x, base7::Base): TRUE
+child7: x@b: error: Property not found.
+child7: x@d: error: Property not found.
+child4: slot names: e           a           _S7_class   _S7_version
+child4: y@b: error: no slot of name "b" for this object of class "ChildS4"
+child4: attr(y, "b"): NULL
+child4: y@d: error: no slot of name "d" for this object of class "ChildS4"
+child4c: slot names: e           a           _S7_class   _S7_version
+child4c: y@b: error: no slot of name "b" for this object of class "ChildS4c"
+child4c: attr(y, "b"): NULL
+child4c: y@d: error: no slot of name "d" for this object of class "ChildS4c"
+ChildS4: S7::prop(new(), "a"): did not return within 5 s
+ChildS4: S7::prop(new(), "b"): did not return within 5 s
+ChildS4c: S7::prop(new(), "a"): did not return within 5 s
+ChildS4c: S7::prop(new(), "b"): did not return within 5 s
+install child7 1.0 : No man pages found in package  ‘child7’  * DONE (child7)
+install child4 1.0 : Error in S4_contains(base7::Base) :    Can't extend S7 class <base7::Base> with S4 because property d has a custom getter or setter. Error: unable to load R code in package ‘child4’ ERROR: lazy loading failed for package ‘child4’
+install child4c 1.0 : No man pages found in package  ‘child4c’  * DONE (child4c)
+
+## subclasses reinstalled against base7 2.0 
+base7 version: 2.0
+Base properties in base7: a b d
+child7: Child properties: a b d c
+child7: S7_inherits(x, base7::Base): TRUE
+child7: x@b: list(set = "by v2")
+child7: x@d: computed by v2
+child4: slot names: e           a           _S7_class   _S7_version
+child4: y@b: error: no slot of name "b" for this object of class "ChildS4"
+child4: attr(y, "b"): NULL
+child4: y@d: error: no slot of name "d" for this object of class "ChildS4"
+child4c: slot names: e           a           b           d           _S7_class   _S7_version
+child4c: y@b: list(set = "by v2")
+child4c: attr(y, "b"): list(set = "by v2")
+child4c: y@d: character(0)
+ChildS4: S7::prop(new(), "a"): did not return within 5 s
+ChildS4: S7::prop(new(), "b"): did not return within 5 s
+ChildS4c: S7::prop(new(), "a"): did not return within 5 s
+ChildS4c: S7::prop(new(), "b"): did not return within 5 s

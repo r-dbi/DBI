@@ -1,0 +1,60 @@
+DBI 1.3.0.9018 from s7v; S7 1.0.0.9000 
+probebackend installed against DBI from probe-main 
+
+## RSQLite 
+  class: SQLiteConnection
+  dbGetQuery(): 1
+  is(con, 'DBIConnection'): TRUE
+  S7_inherits(con, DBIConnection): TRUE
+  S7_inherits(con): FALSE
+  describe(con): S7 method for DBIConnection
+  prop(con, '.dbi'): error: `new("SQLiteConnection", ptr = <pointer: 0x...>, dbname = "", ` must be an <S7_object>, no
+  con@.dbi: error: no slot of name ".dbi" for this object of class "SQLiteConnection"
+  S7 method found for dbGetQuery(): <DBIConnection> <character>    
+  S4 method selected for dbGetQuery(): ANY
+  dbDisconnect(): TRUE
+
+## duckdb 
+  class: duckdb_connection
+  dbGetQuery(): 1
+  is(con, 'DBIConnection'): TRUE
+  S7_inherits(con, DBIConnection): TRUE
+  S7_inherits(con): FALSE
+  describe(con): S7 method for DBIConnection
+  prop(con, '.dbi'): error: `new("duckdb_connection", conn_ref = <pointer: 0x...>, ` must be an <S7_object>, not a S4<
+  con@.dbi: error: no slot of name ".dbi" for this object of class "duckdb_connection"
+  S7 method found for dbGetQuery(): <DBIConnection> <character>    
+  S4 method selected for dbGetQuery(): ANY
+  dbDisconnect(): TRUE
+
+## probebackend 
+  class: ProbeConnection
+  dbGetQuery(): 1
+  is(con, 'DBIConnection'): TRUE
+  S7_inherits(con, DBIConnection): TRUE
+  S7_inherits(con): FALSE
+  describe(con): S7 method for DBIConnection
+  prop(con, '.dbi'): error: `new("ProbeConnection", state = <environment>)` must be an <S7_object>, not a S4<ProbeConn
+  con@.dbi: error: no slot of name ".dbi" for this object of class "ProbeConnection"
+  S7 method found for dbGetQuery(): <DBIConnection> <character>    
+  S4 method selected for dbGetQuery(): ANY
+  dbDisconnect(): TRUE
+
+## probes7 
+  class: probes7::ProbeS7Connection
+  dbGetQuery(): 1
+  is(con, 'DBIConnection'): TRUE
+  S7_inherits(con, DBIConnection): TRUE
+  S7_inherits(con): TRUE
+  describe(con): S7 method for DBIConnection
+  prop(con, '.dbi'): list()
+  con@.dbi: list()
+  S7 method found for dbGetQuery(): <DBIConnection> <character>    
+  S4 method selected for dbGetQuery(): ANY
+  dbDisconnect(): TRUE
+
+## S4 code that refers to DBI's methods for dbGetQuery()
+  callNextMethod() from an S4 method (an error here is expected): error: DBI's method called dbSendQuery()
+  getMethod('dbGetQuery', c('DBIConnection', 'character')): error: no method found for function 'dbGetQuery' and signature DBIConnection, character
+  existsMethod('dbGetQuery', c('DBIConnection', 'character')): FALSE
+  method(dbGetQuery, list(DBIConnection, class_character)): S7_method

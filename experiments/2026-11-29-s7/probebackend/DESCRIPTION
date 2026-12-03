@@ -1,0 +1,9 @@
+Package: probebackend
+Title: Minimal S4 DBI Backend for Probing Class System Changes
+Version: 0.0.1
+Authors@R: person("A", "Probe", , "probe@example.com", role = c("aut", "cre"))
+Description: A minimal DBI backend with S4 classes that subclass the DBI
+    base classes, used to probe changes to DBI's class system.
+License: CC0
+Imports: DBI, methods
+Encoding: UTF-8

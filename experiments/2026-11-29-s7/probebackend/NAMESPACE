@@ -1,0 +1,6 @@
+importClassesFrom(DBI, DBIConnection, DBIDriver, DBIResult, DBIObject)
+importMethodsFrom(DBI, dbConnect, dbDisconnect, dbSendQuery, dbFetch, dbClearResult, dbHasCompleted, dbIsValid, dbGetStatement)
+importFrom(methods, new, setClass, setMethod, slot, is)
+export(Probe, probe_dbi_state)
+exportClasses(ProbeDriver, ProbeConnection, ProbeResult)
+exportMethods(dbConnect, dbDisconnect, dbSendQuery, dbFetch, dbClearResult, dbHasCompleted, dbIsValid, dbGetStatement)
