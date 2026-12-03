@@ -1,0 +1,8 @@
+Package: cmoneline
+Version: 0.0.1
+Title: Toy for the Codemod
+Description: Toy package for the codemod.
+License: CC0
+Authors@R: person("A", "Probe", , "probe@example.com", role = c("aut", "cre"))
+Imports: DBI, methods
+Encoding: UTF-8

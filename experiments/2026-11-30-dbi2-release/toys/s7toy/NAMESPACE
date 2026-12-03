@@ -1,0 +1,2 @@
+import(S7)
+export(make_bar, FooOrChar, foo_prop)

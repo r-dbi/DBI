@@ -1,0 +1,26 @@
+### DBI v2: namespaces unloaded and loaded between connections
+DBI 2.0.0 
+Case 1, before: 21 namespaces loaded; dbConnect(): connects
+Case 1, withr unloaded, RSQLite as is loaded: 21 namespaces loaded; dbConnect(): refused: RSQLite
+Case 2, RSQLite converted loaded instead: 21 namespaces loaded; dbConnect(): connects
+Case 2, RSQLite as is loaded again under the same name: 21 namespaces loaded; dbConnect(): refused: RSQLite
+
+### DBI v21add: namespaces unloaded and loaded between connections
+DBI 2.1.0 
+Case 1, before: 21 namespaces loaded; dbConnect(): connects
+Case 1, withr unloaded, RSQLite as is loaded: 21 namespaces loaded; dbConnect(): refused: RSQLite
+Case 2, RSQLite converted loaded instead: 21 namespaces loaded; dbConnect(): connects
+Case 2, RSQLite as is loaded again under the same name: 21 namespaces loaded; dbConnect(): refused: RSQLite
+
+### DBI v2: probebackend as is, loaded with pkgload::load_all()
+DBI 2.0.0 
+dbConnect(probebackend::Probe()): connects; slots state 
+
+### DBI v21add: probebackend as is, loaded with pkgload::load_all()
+DBI 2.1.0 
+dbConnect(probebackend::Probe()): connects; slots state .dbi_ver 
+
+### DBI v2: a callr worker with RSQLite as is first on its library path
+parent: DBI 2.0.0 ; RSQLite from rsq-conv-v2 ; connects
+worker with rsq-conv-v2 first: connects, RSQLite from rsq-conv-v2 
+worker with rsq-top-v2 first: error in the worker: Package 'RSQLite' defines classes that extend DBI's classes when it is installed instead of when it loads: SQLiteConnection, SQLiteDriver, SQLiteResult. 

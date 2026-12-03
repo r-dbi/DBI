@@ -1,0 +1,37 @@
+# CRAN packages whose classes extend DBI's classes, from a parse-only survey of DBI's reverse dependencies on 2026-11-29.
+# Package and version; packages that others here depend on come first.
+RSQLite 3.54.1
+RPostgres 1.4.10
+bigrquery 1.6.2
+duckdb 2.0.1
+DatabaseConnector 8.0.0
+Andromeda 1.2.1
+AzureKusto 1.1.4
+ClickHouseHTTP 1.1.3
+RAthena 2.6.3
+RClickhouse 0.6.12
+RGreenplum 0.1.2
+RJDBC 0.2-10
+RMariaDB 1.3.5
+RMySQL 0.11.3
+RODBCDBI 0.1.1
+ROracle 1.5-1
+RPostgreSQL 0.7-8
+RPresto 1.4.8
+RTrino 0.1.0
+adbi 0.1.3
+basedosdados 0.2.3
+bcdata 0.5.4
+brickster 0.2.16
+ckanr 0.7.0
+connections 0.2.1
+dittodb 0.1.12
+frostlake 0.1.0
+lazysf 0.4.0
+mdbr 0.4.0
+noctua 2.7.0
+odbc 1.7.2
+rangeMapper 2.0.3
+sergeant 0.9.1
+sparklyr 1.9.6
+FeatureExtraction 3.14.0

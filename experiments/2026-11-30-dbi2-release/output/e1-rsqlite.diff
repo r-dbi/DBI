@@ -1,0 +1,881 @@
+--- top/DESCRIPTION
++++ conv/DESCRIPTION
+@@ -87,6 +87,7 @@
+         'make.db.names_SQLiteConnection_character.R' 'pkgconfig.R'
+         'show_SQLiteConnection.R' 'sqlData_SQLiteConnection.R'
+         'table.R' 'transactions.R' 'utils.R' 'version.R' 'zzz.R'
++    'zzz-dbi-define.R'
+ Config/roxygen2/version: 8.1.1.9000
+ NeedsCompilation: yes
+ Packaged: 2026-11-28 00:04:45 UTC; runner
+--- top/R/SQLKeywords_SQLiteConnection.R
++++ conv/R/SQLKeywords_SQLiteConnection.R
+@@ -5,5 +5,7 @@
+   .SQL92Keywords
+ }
+ #' @rdname keywords-dep
+-#' @export
+-setMethod("SQLKeywords", "SQLiteConnection", SQLKeywords_SQLiteConnection)
++#' @exportMethod SQLKeywords
++#' @name SQLKeywords,SQLiteConnection-method
++#' @usage \S4method{SQLKeywords}{SQLiteConnection}(dbObj, ...)
++NULL
+--- top/R/SQLiteConnection.R
++++ conv/R/SQLiteConnection.R
+@@ -28,21 +28,10 @@
+ #' `sqlData()` returns a data frame with character columns quoted as SQL strings.
+ #'
+ #' @keywords internal
+-#' @export
+-setClass("SQLiteConnection",
+-  contains = "DBIConnection",
+-  slots = list(
+-    ptr = "externalptr",
+-    dbname = "character",
+-    loadable.extensions = "logical",
+-    flags = "integer",
+-    vfs = "character",
+-    ref = "environment",
+-    bigint = "character",
+-    extended_types = "logical",
+-    check_utf8 = "logical"
+-  )
+-)
++#' @exportClass SQLiteConnection
++#' @name SQLiteConnection-class
++#' @docType class
++NULL
+ 
+ # format()
+ #' @export
+--- top/R/SQLiteDriver.R
++++ conv/R/SQLiteDriver.R
+@@ -19,10 +19,10 @@
+ #' `dbUnloadDriver()` returns `TRUE`, invisibly.
+ #'
+ #' @keywords internal
+-#' @export
+-setClass("SQLiteDriver",
+-  contains = "DBIDriver"
+-)
++#' @exportClass SQLiteDriver
++#' @name SQLiteDriver-class
++#' @docType class
++NULL
+ 
+ # Set during installation time for the correct library
+ PACKAGE_VERSION <- utils::packageVersion(utils::packageName())
+--- top/R/SQLiteResult.R
++++ conv/R/SQLiteResult.R
+@@ -19,14 +19,8 @@
+ #' `dbGetStatement()` returns a character string.
+ #' `dbHasCompleted()` and `dbIsValid()` return a logical scalar.
+ #'
+-#' @export
++#' @exportClass SQLiteResult
+ #' @keywords internal
+-setClass("SQLiteResult",
+-  contains = "DBIResult",
+-  slots = list(
+-    sql = "character",
+-    ptr = "externalptr",
+-    conn = "SQLiteConnection",
+-    bigint = "character"
+-  )
+-)
++#' @name SQLiteResult-class
++#' @docType class
++NULL
+--- top/R/dbAppendTable_SQLiteConnection.R
++++ conv/R/dbAppendTable_SQLiteConnection.R
+@@ -14,5 +14,7 @@
+   out
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbAppendTable", "SQLiteConnection", dbAppendTable_SQLiteConnection)
++#' @exportMethod dbAppendTable
++#' @name dbAppendTable,SQLiteConnection-method
++#' @usage \S4method{dbAppendTable}{SQLiteConnection}(conn, name, value, ..., row.names = NULL)
++NULL
+--- top/R/dbBeginTransaction.R
++++ conv/R/dbBeginTransaction.R
+@@ -2,12 +2,11 @@
+ #'
+ #' See method documentation for details.
+ #'
+-#' @export
++#' @export dbBeginTransaction
+ #' @param conn A `DBIConnection` object.
+ #' @param ... Other arguments used by methods
+ #' @return The value returned by [dbBegin()].
+ #' @keywords internal
+-setGeneric("dbBeginTransaction", function(conn, ...) {
+-  .Deprecated("dbBegin", old = "dbBeginTransaction")
+-  dbBegin(conn, ...)
+-})
++#' @name dbBeginTransaction
++#' @usage dbBeginTransaction(conn, ...)
++NULL
+--- top/R/dbBegin_SQLiteConnection.R
++++ conv/R/dbBegin_SQLiteConnection.R
+@@ -10,5 +10,7 @@
+   invisible(TRUE)
+ }
+ #' @rdname sqlite-transaction
+-#' @export
+-setMethod("dbBegin", "SQLiteConnection", dbBegin_SQLiteConnection)
++#' @exportMethod dbBegin
++#' @name dbBegin,SQLiteConnection-method
++#' @usage \S4method{dbBegin}{SQLiteConnection}(conn, .name = NULL, ..., name = NULL)
++NULL
+--- top/R/dbBind_SQLiteResult.R
++++ conv/R/dbBind_SQLiteResult.R
+@@ -4,5 +4,7 @@
+   db_bind(res, as.list(params), ..., allow_named_superset = FALSE)
+ }
+ #' @rdname SQLiteResult-class
+-#' @export
+-setMethod("dbBind", "SQLiteResult", dbBind_SQLiteResult)
++#' @exportMethod dbBind
++#' @name dbBind,SQLiteResult-method
++#' @usage \S4method{dbBind}{SQLiteResult}(res, params, ...)
++NULL
+--- top/R/dbClearResult_SQLiteResult.R
++++ conv/R/dbClearResult_SQLiteResult.R
+@@ -10,5 +10,7 @@
+   invisible(TRUE)
+ }
+ #' @rdname SQLiteResult-class
+-#' @export
+-setMethod("dbClearResult", "SQLiteResult", dbClearResult_SQLiteResult)
++#' @exportMethod dbClearResult
++#' @name dbClearResult,SQLiteResult-method
++#' @usage \S4method{dbClearResult}{SQLiteResult}(res, ...)
++NULL
+--- top/R/dbColumnInfo_SQLiteResult.R
++++ conv/R/dbColumnInfo_SQLiteResult.R
+@@ -5,5 +5,7 @@
+   df
+ }
+ #' @rdname SQLiteResult-class
+-#' @export
+-setMethod("dbColumnInfo", "SQLiteResult", dbColumnInfo_SQLiteResult)
++#' @exportMethod dbColumnInfo
++#' @name dbColumnInfo,SQLiteResult-method
++#' @usage \S4method{dbColumnInfo}{SQLiteResult}(res, ...)
++NULL
+--- top/R/dbCommit_SQLiteConnection.R
++++ conv/R/dbCommit_SQLiteConnection.R
+@@ -10,5 +10,7 @@
+   invisible(TRUE)
+ }
+ #' @rdname sqlite-transaction
+-#' @export
+-setMethod("dbCommit", "SQLiteConnection", dbCommit_SQLiteConnection)
++#' @exportMethod dbCommit
++#' @name dbCommit,SQLiteConnection-method
++#' @usage \S4method{dbCommit}{SQLiteConnection}(conn, .name = NULL, ..., name = NULL)
++NULL
+--- top/R/dbConnect_SQLiteConnection.R
++++ conv/R/dbConnect_SQLiteConnection.R
+@@ -11,5 +11,7 @@
+   )
+ }
+ #' @rdname SQLite
+-#' @export
+-setMethod("dbConnect", "SQLiteConnection", dbConnect_SQLiteConnection)
++#' @exportMethod dbConnect
++#' @name dbConnect,SQLiteConnection-method
++#' @usage \S4method{dbConnect}{SQLiteConnection}(drv, ...)
++NULL
+--- top/R/dbConnect_SQLiteDriver.R
++++ conv/R/dbConnect_SQLiteDriver.R
+@@ -174,5 +174,20 @@
+   conn
+ }
+ #' @rdname SQLite
+-#' @export
+-setMethod("dbConnect", "SQLiteDriver", dbConnect_SQLiteDriver)
++#' @exportMethod dbConnect
++#' @name dbConnect,SQLiteDriver-method
++#' @usage \S4method{dbConnect}{SQLiteDriver}(
++#'   drv,
++#'   dbname = "",
++#'   ...,
++#'   loadable.extensions = TRUE,
++#'   default.extensions = loadable.extensions,
++#'   cache_size = NULL,
++#'   synchronous = "off",
++#'   flags = SQLITE_RWC,
++#'   vfs = NULL,
++#'   bigint = c("integer64", "integer", "numeric", "character"),
++#'   extended_types = FALSE,
++#'   check_utf8 = FALSE
++#' )
++NULL
+--- top/R/dbDataType_SQLiteConnection.R
++++ conv/R/dbDataType_SQLiteConnection.R
+@@ -4,5 +4,7 @@
+   dbDataType(SQLite(), obj, extended_types = dbObj@extended_types, ...)
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbDataType", "SQLiteConnection", dbDataType_SQLiteConnection)
++#' @exportMethod dbDataType
++#' @name dbDataType,SQLiteConnection-method
++#' @usage \S4method{dbDataType}{SQLiteConnection}(dbObj, obj, ...)
++NULL
+--- top/R/dbDataType_SQLiteDriver.R
++++ conv/R/dbDataType_SQLiteDriver.R
+@@ -31,5 +31,7 @@
+   )
+ }
+ #' @rdname SQLiteDriver-class
+-#' @export
+-setMethod("dbDataType", "SQLiteDriver", dbDataType_SQLiteDriver)
++#' @exportMethod dbDataType
++#' @name dbDataType,SQLiteDriver-method
++#' @usage \S4method{dbDataType}{SQLiteDriver}(dbObj, obj, ..., extended_types = FALSE)
++NULL
+--- top/R/dbDisconnect_SQLiteConnection.R
++++ conv/R/dbDisconnect_SQLiteConnection.R
+@@ -5,5 +5,7 @@
+   invisible(TRUE)
+ }
+ #' @rdname SQLite
+-#' @export
+-setMethod("dbDisconnect", "SQLiteConnection", dbDisconnect_SQLiteConnection)
++#' @exportMethod dbDisconnect
++#' @name dbDisconnect,SQLiteConnection-method
++#' @usage \S4method{dbDisconnect}{SQLiteConnection}(conn, ...)
++NULL
+--- top/R/dbExistsTable_SQLiteConnection_Id.R
++++ conv/R/dbExistsTable_SQLiteConnection_Id.R
+@@ -23,5 +23,7 @@
+   nrow(dbFetch(rs, 1L, row.names = FALSE)) > 0
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbExistsTable", c("SQLiteConnection", "Id"), dbExistsTable_SQLiteConnection_Id)
++#' @exportMethod dbExistsTable
++#' @name dbExistsTable,SQLiteConnection,Id-method
++#' @usage \S4method{dbExistsTable}{SQLiteConnection,Id}(conn, name, ...)
++NULL
+--- top/R/dbExistsTable_SQLiteConnection_character.R
++++ conv/R/dbExistsTable_SQLiteConnection_character.R
+@@ -8,5 +8,7 @@
+   nrow(dbFetch(rs, 1L, row.names = FALSE)) > 0
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbExistsTable", c("SQLiteConnection", "character"), dbExistsTable_SQLiteConnection_character)
++#' @exportMethod dbExistsTable
++#' @name dbExistsTable,SQLiteConnection,character-method
++#' @usage \S4method{dbExistsTable}{SQLiteConnection,character}(conn, name, ...)
++NULL
+--- top/R/dbFetch_SQLiteResult.R
++++ conv/R/dbFetch_SQLiteResult.R
+@@ -20,5 +20,7 @@
+   ret
+ }
+ #' @rdname SQLiteResult-class
+-#' @export
+-setMethod("dbFetch", "SQLiteResult", dbFetch_SQLiteResult)
++#' @exportMethod dbFetch
++#' @name dbFetch,SQLiteResult-method
++#' @usage \S4method{dbFetch}{SQLiteResult}(res, n = -1, ..., row.names = FALSE)
++NULL
+--- top/R/dbGetException_SQLiteConnection.R
++++ conv/R/dbGetException_SQLiteConnection.R
+@@ -18,5 +18,7 @@
+   )
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbGetException", "SQLiteConnection", dbGetException_SQLiteConnection)
++#' @exportMethod dbGetException
++#' @name dbGetException,SQLiteConnection-method
++#' @usage \S4method{dbGetException}{SQLiteConnection}(conn, ...)
++NULL
+--- top/R/dbGetInfo_SQLiteConnection.R
++++ conv/R/dbGetInfo_SQLiteConnection.R
+@@ -12,5 +12,7 @@
+   )
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbGetInfo", "SQLiteConnection", dbGetInfo_SQLiteConnection)
++#' @exportMethod dbGetInfo
++#' @name dbGetInfo,SQLiteConnection-method
++#' @usage \S4method{dbGetInfo}{SQLiteConnection}(dbObj, ...)
++NULL
+--- top/R/dbGetInfo_SQLiteDriver.R
++++ conv/R/dbGetInfo_SQLiteDriver.R
+@@ -8,5 +8,7 @@
+   )
+ }
+ #' @rdname SQLiteDriver-class
+-#' @export
+-setMethod("dbGetInfo", "SQLiteDriver", dbGetInfo_SQLiteDriver)
++#' @exportMethod dbGetInfo
++#' @name dbGetInfo,SQLiteDriver-method
++#' @usage \S4method{dbGetInfo}{SQLiteDriver}(dbObj, ...)
++NULL
+--- top/R/dbGetPreparedQuery.R
++++ conv/R/dbGetPreparedQuery.R
+@@ -1,5 +1,5 @@
+ #' @rdname query-dep
+-#' @export
+-setGeneric("dbGetPreparedQuery", function(conn, statement, bind.data, ...) {
+-  standardGeneric("dbGetPreparedQuery")
+-})
++#' @export dbGetPreparedQuery
++#' @name dbGetPreparedQuery
++#' @usage dbGetPreparedQuery(conn, statement, bind.data, ...)
++NULL
+--- top/R/dbGetPreparedQuery_SQLiteConnection_character_data.frame.R
++++ conv/R/dbGetPreparedQuery_SQLiteConnection_character_data.frame.R
+@@ -17,5 +17,7 @@
+   dbFetch(res)
+ }
+ #' @rdname query-dep
+-#' @export
+-setMethod("dbGetPreparedQuery", c("SQLiteConnection", "character", "data.frame"), dbGetPreparedQuery_SQLiteConnection_character_data.frame)
++#' @exportMethod dbGetPreparedQuery
++#' @name dbGetPreparedQuery,SQLiteConnection,character,data.frame-method
++#' @usage \S4method{dbGetPreparedQuery}{SQLiteConnection,character,data.frame}(conn, statement, bind.data, ...)
++NULL
+--- top/R/dbGetRowCount_SQLiteResult.R
++++ conv/R/dbGetRowCount_SQLiteResult.R
+@@ -4,5 +4,7 @@
+   result_rows_fetched(res@ptr)
+ }
+ #' @rdname SQLiteResult-class
+-#' @export
+-setMethod("dbGetRowCount", "SQLiteResult", dbGetRowCount_SQLiteResult)
++#' @exportMethod dbGetRowCount
++#' @name dbGetRowCount,SQLiteResult-method
++#' @usage \S4method{dbGetRowCount}{SQLiteResult}(res, ...)
++NULL
+--- top/R/dbGetRowsAffected_SQLiteResult.R
++++ conv/R/dbGetRowsAffected_SQLiteResult.R
+@@ -4,5 +4,7 @@
+   result_rows_affected(res@ptr)
+ }
+ #' @rdname SQLiteResult-class
+-#' @export
+-setMethod("dbGetRowsAffected", "SQLiteResult", dbGetRowsAffected_SQLiteResult)
++#' @exportMethod dbGetRowsAffected
++#' @name dbGetRowsAffected,SQLiteResult-method
++#' @usage \S4method{dbGetRowsAffected}{SQLiteResult}(res, ...)
++NULL
+--- top/R/dbGetStatement_SQLiteResult.R
++++ conv/R/dbGetStatement_SQLiteResult.R
+@@ -7,5 +7,7 @@
+   res@sql
+ }
+ #' @rdname SQLiteResult-class
+-#' @export
+-setMethod("dbGetStatement", "SQLiteResult", dbGetStatement_SQLiteResult)
++#' @exportMethod dbGetStatement
++#' @name dbGetStatement,SQLiteResult-method
++#' @usage \S4method{dbGetStatement}{SQLiteResult}(res, ...)
++NULL
+--- top/R/dbHasCompleted_SQLiteResult.R
++++ conv/R/dbHasCompleted_SQLiteResult.R
+@@ -4,5 +4,7 @@
+   result_has_completed(res@ptr)
+ }
+ #' @rdname SQLiteResult-class
+-#' @export
+-setMethod("dbHasCompleted", "SQLiteResult", dbHasCompleted_SQLiteResult)
++#' @exportMethod dbHasCompleted
++#' @name dbHasCompleted,SQLiteResult-method
++#' @usage \S4method{dbHasCompleted}{SQLiteResult}(res, ...)
++NULL
+--- top/R/dbIsValid_SQLiteConnection.R
++++ conv/R/dbIsValid_SQLiteConnection.R
+@@ -5,5 +5,7 @@
+   connection_valid(dbObj@ptr)
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbIsValid", "SQLiteConnection", dbIsValid_SQLiteConnection)
++#' @exportMethod dbIsValid
++#' @name dbIsValid,SQLiteConnection-method
++#' @usage \S4method{dbIsValid}{SQLiteConnection}(dbObj, ...)
++NULL
+--- top/R/dbIsValid_SQLiteDriver.R
++++ conv/R/dbIsValid_SQLiteDriver.R
+@@ -4,5 +4,7 @@
+   TRUE
+ }
+ #' @rdname SQLiteDriver-class
+-#' @export
+-setMethod("dbIsValid", "SQLiteDriver", dbIsValid_SQLiteDriver)
++#' @exportMethod dbIsValid
++#' @name dbIsValid,SQLiteDriver-method
++#' @usage \S4method{dbIsValid}{SQLiteDriver}(dbObj, ...)
++NULL
+--- top/R/dbIsValid_SQLiteResult.R
++++ conv/R/dbIsValid_SQLiteResult.R
+@@ -4,5 +4,7 @@
+   result_valid(dbObj@ptr)
+ }
+ #' @rdname SQLiteResult-class
+-#' @export
+-setMethod("dbIsValid", "SQLiteResult", dbIsValid_SQLiteResult)
++#' @exportMethod dbIsValid
++#' @name dbIsValid,SQLiteResult-method
++#' @usage \S4method{dbIsValid}{SQLiteResult}(dbObj, ...)
++NULL
+--- top/R/dbListObjects_SQLiteConnection.R
++++ conv/R/dbListObjects_SQLiteConnection.R
+@@ -36,5 +36,7 @@
+   )
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbListObjects", "SQLiteConnection", dbListObjects_SQLiteConnection)
++#' @exportMethod dbListObjects
++#' @name dbListObjects,SQLiteConnection-method
++#' @usage \S4method{dbListObjects}{SQLiteConnection}(conn, prefix = NULL, ...)
++NULL
+--- top/R/dbListResults_SQLiteConnection.R
++++ conv/R/dbListResults_SQLiteConnection.R
+@@ -20,5 +20,7 @@
+ 
+ #' @rdname dbListResults
+ #' @keywords internal
+-#' @export
+-setMethod("dbListResults", "SQLiteConnection", dbListResults_SQLiteConnection)
++#' @exportMethod dbListResults
++#' @name dbListResults,SQLiteConnection-method
++#' @usage \S4method{dbListResults}{SQLiteConnection}(conn, ...)
++NULL
+--- top/R/dbListTables_SQLiteConnection.R
++++ conv/R/dbListTables_SQLiteConnection.R
+@@ -7,5 +7,7 @@
+   dbFetch(rs, row.names = FALSE)$name
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbListTables", "SQLiteConnection", dbListTables_SQLiteConnection)
++#' @exportMethod dbListTables
++#' @name dbListTables,SQLiteConnection-method
++#' @usage \S4method{dbListTables}{SQLiteConnection}(conn, ...)
++NULL
+--- top/R/dbQuoteIdentifier_SQLiteConnection_SQL.R
++++ conv/R/dbQuoteIdentifier_SQLiteConnection_SQL.R
+@@ -4,5 +4,7 @@
+   x
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbQuoteIdentifier", c("SQLiteConnection", "SQL"), dbQuoteIdentifier_SQLiteConnection_SQL)
++#' @exportMethod dbQuoteIdentifier
++#' @name dbQuoteIdentifier,SQLiteConnection,SQL-method
++#' @usage \S4method{dbQuoteIdentifier}{SQLiteConnection,SQL}(conn, x, ...)
++NULL
+--- top/R/dbQuoteIdentifier_SQLiteConnection_character.R
++++ conv/R/dbQuoteIdentifier_SQLiteConnection_character.R
+@@ -20,5 +20,7 @@
+   }
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbQuoteIdentifier", c("SQLiteConnection", "character"), dbQuoteIdentifier_SQLiteConnection_character)
++#' @exportMethod dbQuoteIdentifier
++#' @name dbQuoteIdentifier,SQLiteConnection,character-method
++#' @usage \S4method{dbQuoteIdentifier}{SQLiteConnection,character}(conn, x, ...)
++NULL
+--- top/R/dbReadTable_SQLiteConnection_character.R
++++ conv/R/dbReadTable_SQLiteConnection_character.R
+@@ -76,5 +76,14 @@
+ }
+ 
+ #' @rdname dbReadTable
+-#' @export
+-setMethod("dbReadTable", c("SQLiteConnection", "character"), dbReadTable_SQLiteConnection_character)
++#' @exportMethod dbReadTable
++#' @name dbReadTable,SQLiteConnection,character-method
++#' @usage \S4method{dbReadTable}{SQLiteConnection,character}(
++#'   conn,
++#'   name,
++#'   ...,
++#'   row.names = FALSE,
++#'   check.names = TRUE,
++#'   select.cols = NULL
++#' )
++NULL
+--- top/R/dbRemoveTable_SQLiteConnection_character.R
++++ conv/R/dbRemoveTable_SQLiteConnection_character.R
+@@ -19,5 +19,7 @@
+   invisible(TRUE)
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbRemoveTable", c("SQLiteConnection", "character"), dbRemoveTable_SQLiteConnection_character)
++#' @exportMethod dbRemoveTable
++#' @name dbRemoveTable,SQLiteConnection,character-method
++#' @usage \S4method{dbRemoveTable}{SQLiteConnection,character}(conn, name, ..., temporary = FALSE, fail_if_missing = TRUE)
++NULL
+--- top/R/dbRollback_SQLiteConnection.R
++++ conv/R/dbRollback_SQLiteConnection.R
+@@ -16,5 +16,7 @@
+   invisible(TRUE)
+ }
+ #' @rdname sqlite-transaction
+-#' @export
+-setMethod("dbRollback", "SQLiteConnection", dbRollback_SQLiteConnection)
++#' @exportMethod dbRollback
++#' @name dbRollback,SQLiteConnection-method
++#' @usage \S4method{dbRollback}{SQLiteConnection}(conn, .name = NULL, ..., name = NULL)
++NULL
+--- top/R/dbSendPreparedQuery.R
++++ conv/R/dbSendPreparedQuery.R
+@@ -4,7 +4,7 @@
+ #' @param statement A SQL string
+ #' @param bind.data A data frame
+ #' @param ... Other arguments used by methods
+-#' @export
+-setGeneric("dbSendPreparedQuery", function(conn, statement, bind.data, ...) {
+-  standardGeneric("dbSendPreparedQuery")
+-})
++#' @export dbSendPreparedQuery
++#' @name dbSendPreparedQuery
++#' @usage dbSendPreparedQuery(conn, statement, bind.data, ...)
++NULL
+--- top/R/dbSendPreparedQuery_SQLiteConnection_character_data.frame.R
++++ conv/R/dbSendPreparedQuery_SQLiteConnection_character_data.frame.R
+@@ -15,5 +15,7 @@
+   res
+ }
+ #' @rdname query-dep
+-#' @export
+-setMethod("dbSendPreparedQuery", c("SQLiteConnection", "character", "data.frame"), dbSendPreparedQuery_SQLiteConnection_character_data.frame)
++#' @exportMethod dbSendPreparedQuery
++#' @name dbSendPreparedQuery,SQLiteConnection,character,data.frame-method
++#' @usage \S4method{dbSendPreparedQuery}{SQLiteConnection,character,data.frame}(conn, statement, bind.data, ...)
++NULL
+--- top/R/dbSendQuery_SQLiteConnection_character.R
++++ conv/R/dbSendQuery_SQLiteConnection_character.R
+@@ -26,5 +26,7 @@
+   rs
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbSendQuery", c("SQLiteConnection", "character"), dbSendQuery_SQLiteConnection_character)
++#' @exportMethod dbSendQuery
++#' @name dbSendQuery,SQLiteConnection,character-method
++#' @usage \S4method{dbSendQuery}{SQLiteConnection,character}(conn, statement, params = NULL, ...)
++NULL
+--- top/R/dbUnloadDriver_SQLiteDriver.R
++++ conv/R/dbUnloadDriver_SQLiteDriver.R
+@@ -4,5 +4,7 @@
+   invisible(TRUE)
+ }
+ #' @rdname SQLiteDriver-class
+-#' @export
+-setMethod("dbUnloadDriver", "SQLiteDriver", dbUnloadDriver_SQLiteDriver)
++#' @exportMethod dbUnloadDriver
++#' @name dbUnloadDriver,SQLiteDriver-method
++#' @usage \S4method{dbUnloadDriver}{SQLiteDriver}(drv, ...)
++NULL
+--- top/R/dbUnquoteIdentifier_SQLiteConnection_SQL.R
++++ conv/R/dbUnquoteIdentifier_SQLiteConnection_SQL.R
+@@ -24,5 +24,7 @@
+   ret
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("dbUnquoteIdentifier", c("SQLiteConnection", "SQL"), dbUnquoteIdentifier_SQLiteConnection_SQL)
++#' @exportMethod dbUnquoteIdentifier
++#' @name dbUnquoteIdentifier,SQLiteConnection,SQL-method
++#' @usage \S4method{dbUnquoteIdentifier}{SQLiteConnection,SQL}(conn, x, ...)
++NULL
+--- top/R/dbWriteTable_SQLiteConnection_character_character.R
++++ conv/R/dbWriteTable_SQLiteConnection_character_character.R
+@@ -62,5 +62,23 @@
+   invisible(TRUE)
+ }
+ #' @rdname dbWriteTable
+-#' @export
+-setMethod("dbWriteTable", c("SQLiteConnection", "character", "character"), dbWriteTable_SQLiteConnection_character_character)
++#' @exportMethod dbWriteTable
++#' @name dbWriteTable,SQLiteConnection,character,character-method
++#' @usage \S4method{dbWriteTable}{SQLiteConnection,character,character}(
++#'   conn,
++#'   name,
++#'   value,
++#'   ...,
++#'   field.types = NULL,
++#'   overwrite = FALSE,
++#'   append = FALSE,
++#'   header = TRUE,
++#'   colClasses = NA,
++#'   row.names = FALSE,
++#'   nrows = 50,
++#'   sep = ",",
++#'   eol = "\\n",
++#'   skip = 0,
++#'   temporary = FALSE
++#' )
++NULL
+--- top/R/dbWriteTable_SQLiteConnection_character_data.frame.R
++++ conv/R/dbWriteTable_SQLiteConnection_character_data.frame.R
+@@ -122,5 +122,17 @@
+   invisible(TRUE)
+ }
+ #' @rdname dbWriteTable
+-#' @export
+-setMethod("dbWriteTable", c("SQLiteConnection", "character", "data.frame"), dbWriteTable_SQLiteConnection_character_data.frame)
++#' @exportMethod dbWriteTable
++#' @name dbWriteTable,SQLiteConnection,character,data.frame-method
++#' @usage \S4method{dbWriteTable}{SQLiteConnection,character,data.frame}(
++#'   conn,
++#'   name,
++#'   value,
++#'   ...,
++#'   row.names = FALSE,
++#'   overwrite = FALSE,
++#'   append = FALSE,
++#'   field.types = NULL,
++#'   temporary = FALSE
++#' )
++NULL
+--- top/R/fetch_SQLiteResult.R
++++ conv/R/fetch_SQLiteResult.R
+@@ -13,5 +13,7 @@
+ }
+ 
+ #' @rdname fetch
+-#' @export
+-setMethod("fetch", "SQLiteResult", fetch_SQLiteResult)
++#' @exportMethod fetch
++#' @name fetch,SQLiteResult-method
++#' @usage \S4method{fetch}{SQLiteResult}(res, n = -1, ...)
++NULL
+--- top/R/isSQLKeyword_SQLiteConnection_character.R
++++ conv/R/isSQLKeyword_SQLiteConnection_character.R
+@@ -5,5 +5,13 @@
+   isSQLKeyword.default(name, keywords = .SQL92Keywords, case)
+ }
+ #' @rdname keywords-dep
+-#' @export
+-setMethod("isSQLKeyword", signature(dbObj = "SQLiteConnection", name = "character"), isSQLKeyword_SQLiteConnection_character)
++#' @exportMethod isSQLKeyword
++#' @name isSQLKeyword,SQLiteConnection,character-method
++#' @usage \S4method{isSQLKeyword}{SQLiteConnection,character}(
++#'   dbObj,
++#'   name,
++#'   keywords = .SQL92Keywords,
++#'   case = c("lower", "upper", "any")[3],
++#'   ...
++#' )
++NULL
+--- top/R/make.db.names_SQLiteConnection_character.R
++++ conv/R/make.db.names_SQLiteConnection_character.R
+@@ -13,5 +13,14 @@
+   make.db.names.default(snames, keywords, unique, allow.keywords)
+ }
+ #' @rdname keywords-dep
+-#' @export
+-setMethod("make.db.names", signature(dbObj = "SQLiteConnection", snames = "character"), make.db.names_SQLiteConnection_character)
++#' @exportMethod make.db.names
++#' @name make.db.names,SQLiteConnection,character-method
++#' @usage \S4method{make.db.names}{SQLiteConnection,character}(
++#'   dbObj,
++#'   snames,
++#'   keywords = .SQL92Keywords,
++#'   unique = TRUE,
++#'   allow.keywords = TRUE,
++#'   ...
++#' )
++NULL
+--- top/R/show_SQLiteConnection.R
++++ conv/R/show_SQLiteConnection.R
+@@ -11,5 +11,7 @@
+   }
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("show", "SQLiteConnection", show_SQLiteConnection)
++#' @exportMethod show
++#' @name show,SQLiteConnection-method
++#' @usage \S4method{show}{SQLiteConnection}(object)
++NULL
+--- top/R/sqlData_SQLiteConnection.R
++++ conv/R/sqlData_SQLiteConnection.R
+@@ -12,5 +12,7 @@
+   value
+ }
+ #' @rdname SQLiteConnection-class
+-#' @export
+-setMethod("sqlData", "SQLiteConnection", sqlData_SQLiteConnection)
++#' @exportMethod sqlData
++#' @name sqlData,SQLiteConnection-method
++#' @usage \S4method{sqlData}{SQLiteConnection}(con, value, row.names = FALSE, ...)
++NULL
+--- top/R/zzz-dbi-define.R
++++ conv/R/zzz-dbi-define.R
+@@ -0,0 +1,150 @@
++# Generated by codemod.R of the DBI experiment 2026-11-30-dbi2-release.
++# The classes and methods of this package, defined when it loads instead of when it is installed,
++# so that they extend the classes of the DBI loaded now. .onLoad calls .dbi_define().
++.dbi_define_classes_and_methods <- function(where) {
++  # SQLiteConnection.R:32
++  setClass("SQLiteConnection",
++    contains = "DBIConnection",
++    slots = list(
++      ptr = "externalptr",
++      dbname = "character",
++      loadable.extensions = "logical",
++      flags = "integer",
++      vfs = "character",
++      ref = "environment",
++      bigint = "character",
++      extended_types = "logical",
++      check_utf8 = "logical"
++    )
++  )
++  # SQLKeywords_SQLiteConnection.R:9
++  setMethod("SQLKeywords", "SQLiteConnection", SQLKeywords_SQLiteConnection)
++  # SQLiteDriver.R:23
++  setClass("SQLiteDriver",
++    contains = "DBIDriver"
++  )
++  # SQLiteResult.R:24
++  setClass("SQLiteResult",
++    contains = "DBIResult",
++    slots = list(
++      sql = "character",
++      ptr = "externalptr",
++      conn = "SQLiteConnection",
++      bigint = "character"
++    )
++  )
++  # dbAppendTable_SQLiteConnection.R:18
++  setMethod("dbAppendTable", "SQLiteConnection", dbAppendTable_SQLiteConnection)
++  # dbBeginTransaction.R:10
++  setGeneric("dbBeginTransaction", function(conn, ...) {
++    .Deprecated("dbBegin", old = "dbBeginTransaction")
++    dbBegin(conn, ...)
++  })
++  # dbBegin_SQLiteConnection.R:14
++  setMethod("dbBegin", "SQLiteConnection", dbBegin_SQLiteConnection)
++  # dbBind_SQLiteResult.R:8
++  setMethod("dbBind", "SQLiteResult", dbBind_SQLiteResult)
++  # dbClearResult_SQLiteResult.R:14
++  setMethod("dbClearResult", "SQLiteResult", dbClearResult_SQLiteResult)
++  # dbColumnInfo_SQLiteResult.R:9
++  setMethod("dbColumnInfo", "SQLiteResult", dbColumnInfo_SQLiteResult)
++  # dbCommit_SQLiteConnection.R:14
++  setMethod("dbCommit", "SQLiteConnection", dbCommit_SQLiteConnection)
++  # dbConnect_SQLiteConnection.R:15
++  setMethod("dbConnect", "SQLiteConnection", dbConnect_SQLiteConnection)
++  # dbConnect_SQLiteDriver.R:178
++  setMethod("dbConnect", "SQLiteDriver", dbConnect_SQLiteDriver)
++  # dbDataType_SQLiteConnection.R:8
++  setMethod("dbDataType", "SQLiteConnection", dbDataType_SQLiteConnection)
++  # dbDataType_SQLiteDriver.R:35
++  setMethod("dbDataType", "SQLiteDriver", dbDataType_SQLiteDriver)
++  # dbDisconnect_SQLiteConnection.R:9
++  setMethod("dbDisconnect", "SQLiteConnection", dbDisconnect_SQLiteConnection)
++  # dbExistsTable_SQLiteConnection_Id.R:27
++  setMethod("dbExistsTable", c("SQLiteConnection", "Id"), dbExistsTable_SQLiteConnection_Id)
++  # dbExistsTable_SQLiteConnection_character.R:12
++  setMethod("dbExistsTable", c("SQLiteConnection", "character"), dbExistsTable_SQLiteConnection_character)
++  # dbFetch_SQLiteResult.R:24
++  setMethod("dbFetch", "SQLiteResult", dbFetch_SQLiteResult)
++  # dbGetException_SQLiteConnection.R:22
++  setMethod("dbGetException", "SQLiteConnection", dbGetException_SQLiteConnection)
++  # dbGetInfo_SQLiteConnection.R:16
++  setMethod("dbGetInfo", "SQLiteConnection", dbGetInfo_SQLiteConnection)
++  # dbGetInfo_SQLiteDriver.R:12
++  setMethod("dbGetInfo", "SQLiteDriver", dbGetInfo_SQLiteDriver)
++  # dbGetPreparedQuery.R:3
++  setGeneric("dbGetPreparedQuery", function(conn, statement, bind.data, ...) {
++    standardGeneric("dbGetPreparedQuery")
++  })
++  # dbGetPreparedQuery_SQLiteConnection_character_data.frame.R:21
++  setMethod("dbGetPreparedQuery", c("SQLiteConnection", "character", "data.frame"), dbGetPreparedQuery_SQLiteConnection_character_data.frame)
++  # dbGetRowCount_SQLiteResult.R:8
++  setMethod("dbGetRowCount", "SQLiteResult", dbGetRowCount_SQLiteResult)
++  # dbGetRowsAffected_SQLiteResult.R:8
++  setMethod("dbGetRowsAffected", "SQLiteResult", dbGetRowsAffected_SQLiteResult)
++  # dbGetStatement_SQLiteResult.R:11
++  setMethod("dbGetStatement", "SQLiteResult", dbGetStatement_SQLiteResult)
++  # dbHasCompleted_SQLiteResult.R:8
++  setMethod("dbHasCompleted", "SQLiteResult", dbHasCompleted_SQLiteResult)
++  # dbIsValid_SQLiteConnection.R:9
++  setMethod("dbIsValid", "SQLiteConnection", dbIsValid_SQLiteConnection)
++  # dbIsValid_SQLiteDriver.R:8
++  setMethod("dbIsValid", "SQLiteDriver", dbIsValid_SQLiteDriver)
++  # dbIsValid_SQLiteResult.R:8
++  setMethod("dbIsValid", "SQLiteResult", dbIsValid_SQLiteResult)
++  # dbListObjects_SQLiteConnection.R:40
++  setMethod("dbListObjects", "SQLiteConnection", dbListObjects_SQLiteConnection)
++  # dbListResults_SQLiteConnection.R:24
++  setMethod("dbListResults", "SQLiteConnection", dbListResults_SQLiteConnection)
++  # dbListTables_SQLiteConnection.R:11
++  setMethod("dbListTables", "SQLiteConnection", dbListTables_SQLiteConnection)
++  # dbQuoteIdentifier_SQLiteConnection_SQL.R:8
++  setMethod("dbQuoteIdentifier", c("SQLiteConnection", "SQL"), dbQuoteIdentifier_SQLiteConnection_SQL)
++  # dbQuoteIdentifier_SQLiteConnection_character.R:24
++  setMethod("dbQuoteIdentifier", c("SQLiteConnection", "character"), dbQuoteIdentifier_SQLiteConnection_character)
++  # dbReadTable_SQLiteConnection_character.R:80
++  setMethod("dbReadTable", c("SQLiteConnection", "character"), dbReadTable_SQLiteConnection_character)
++  # dbRemoveTable_SQLiteConnection_character.R:23
++  setMethod("dbRemoveTable", c("SQLiteConnection", "character"), dbRemoveTable_SQLiteConnection_character)
++  # dbRollback_SQLiteConnection.R:20
++  setMethod("dbRollback", "SQLiteConnection", dbRollback_SQLiteConnection)
++  # dbSendPreparedQuery.R:8
++  setGeneric("dbSendPreparedQuery", function(conn, statement, bind.data, ...) {
++    standardGeneric("dbSendPreparedQuery")
++  })
++  # dbSendPreparedQuery_SQLiteConnection_character_data.frame.R:19
++  setMethod("dbSendPreparedQuery", c("SQLiteConnection", "character", "data.frame"), dbSendPreparedQuery_SQLiteConnection_character_data.frame)
++  # dbSendQuery_SQLiteConnection_character.R:30
++  setMethod("dbSendQuery", c("SQLiteConnection", "character"), dbSendQuery_SQLiteConnection_character)
++  # dbUnloadDriver_SQLiteDriver.R:8
++  setMethod("dbUnloadDriver", "SQLiteDriver", dbUnloadDriver_SQLiteDriver)
++  # dbUnquoteIdentifier_SQLiteConnection_SQL.R:28
++  setMethod("dbUnquoteIdentifier", c("SQLiteConnection", "SQL"), dbUnquoteIdentifier_SQLiteConnection_SQL)
++  # dbWriteTable_SQLiteConnection_character_character.R:66
++  setMethod("dbWriteTable", c("SQLiteConnection", "character", "character"), dbWriteTable_SQLiteConnection_character_character)
++  # dbWriteTable_SQLiteConnection_character_data.frame.R:126
++  setMethod("dbWriteTable", c("SQLiteConnection", "character", "data.frame"), dbWriteTable_SQLiteConnection_character_data.frame)
++  # fetch_SQLiteResult.R:17
++  setMethod("fetch", "SQLiteResult", fetch_SQLiteResult)
++  # isSQLKeyword_SQLiteConnection_character.R:9
++  setMethod("isSQLKeyword", signature(dbObj = "SQLiteConnection", name = "character"), isSQLKeyword_SQLiteConnection_character)
++  # make.db.names_SQLiteConnection_character.R:17
++  setMethod("make.db.names", signature(dbObj = "SQLiteConnection", snames = "character"), make.db.names_SQLiteConnection_character)
++  # show_SQLiteConnection.R:15
++  setMethod("show", "SQLiteConnection", show_SQLiteConnection)
++  # sqlData_SQLiteConnection.R:16
++  setMethod("sqlData", "SQLiteConnection", sqlData_SQLiteConnection)
++  invisible()
++}
++
++.dbi_define <- function(where = topenv(parent.frame())) {
++  # A namespace is sealed after loading: defining again, as a test that calls .onLoad() would, cannot work
++  if (environmentIsLocked(where)) {
++    return(invisible())
++  }
++  if ("dbiDefineBackend" %in% getNamespaceExports("DBI")) {
++    getExportedValue("DBI", "dbiDefineBackend")(.dbi_define_classes_and_methods, where)
++  } else {
++    .dbi_define_classes_and_methods(where)
++  }
++}
+--- top/R/zzz.R
++++ conv/R/zzz.R
+@@ -1,4 +1,5 @@
+ .onLoad <- function(libname, pkgname) {
++  .dbi_define()
+   warning_once <<- memoise::memoise(warning_once)
+ }
+ 

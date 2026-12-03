@@ -1,0 +1,92 @@
+CRAN_package_db() on 2026-12-01 ; as of 2026-11-30 
+
+### URL and BugReports of the packages maintained in the r-dbi organization, and duckdb
+RSQLite: URL https://rsqlite.r-dbi.org, https://github.com/r-dbi/RSQLite; BugReports https://github.com/r-dbi/RSQLite/issues
+RPostgres: URL https://rpostgres.r-dbi.org, https://github.com/r-dbi/RPostgres; BugReports https://github.com/r-dbi/RPostgres/issues
+RMariaDB: URL https://rmariadb.r-dbi.org, https://github.com/r-dbi/RMariaDB, https://downloads.mariadb.org/connector-c/; BugReports https://github.com/r-dbi/RMariaDB/issues
+odbc: URL https://odbc.r-dbi.org, https://github.com/r-dbi/odbc, https://solutions.posit.co/connections/db/; BugReports https://github.com/r-dbi/odbc/issues
+bigrquery: URL https://bigrquery.r-dbi.org, https://github.com/r-dbi/bigrquery; BugReports https://github.com/r-dbi/bigrquery/issues
+adbi: URL https://adbi.r-dbi.org, https://github.com/r-dbi/adbi, https://arrow.apache.org/adbc/; BugReports https://github.com/r-dbi/adbi/issues
+duckdb: URL https://r.duckdb.org/, https://github.com/duckdb/duckdb-r; BugReports https://github.com/duckdb/duckdb-r/issues
+
+### Releases per package: first release, releases in the five years before the as-of date,
+### median days between those releases, days since the last release
+RSQLite: first 2001-11-03, 36 in five years, median gap 34 days, last 2026-11-28 (2 days ago)
+RPostgres: first 2017-12-06, 9 in five years, median gap 240.5 days, last 2026-02-16 (287 days ago)
+bigrquery: first 2015-01-13, 7 in five years, median gap 209 days, last 2026-05-12 (202 days ago)
+duckdb: first 2020-09-10, 57 in five years, median gap 23.5 days, last 2026-11-23 (7 days ago)
+DatabaseConnector: first 2018-05-24, 20 in five years, median gap 62 days, last 2026-10-01 (60 days ago)
+Andromeda: first 2020-05-11, 12 in five years, median gap 119 days, last 2026-06-11 (172 days ago)
+AzureKusto: first 2019-04-25, 6 in five years, median gap 117 days, last 2025-09-10 (446 days ago)
+ClickHouseHTTP: first 2022-03-29, 9 in five years, median gap 162 days, last 2026-11-12 (18 days ago)
+RAthena: first 2019-10-14, 5 in five years, median gap 164 days, last 2025-09-29 (427 days ago)
+RClickhouse: first 2017-11-26, 9 in five years, median gap 146 days, last 2026-08-26 (96 days ago)
+RGreenplum: first 2018-03-28, 0 in five years, median gap - days, last 2018-06-24 (3081 days ago)
+RJDBC: first 2007-01-24, 1 in five years, median gap - days, last 2022-03-24 (1712 days ago)
+RMariaDB: first 2017-10-04, 9 in five years, median gap 178 days, last 2026-02-06 (297 days ago)
+RMySQL: first 2000-02-04, 11 in five years, median gap 98 days, last 2026-04-11 (233 days ago)
+RODBCDBI: first 2015-12-02, 0 in five years, median gap - days, last 2016-03-14 (3913 days ago)
+ROracle: first 2001-11-03, 1 in five years, median gap - days, last 2025-10-27 (399 days ago)
+RPostgreSQL: first 2008-10-13, 5 in five years, median gap 224 days, last 2025-03-28 (612 days ago)
+RPresto : not on CRAN now
+RTrino: first 2026-10-15, 1 in five years, median gap - days, last 2026-10-15 (46 days ago)
+adbi: first 2023-12-11, 5 in five years, median gap 211 days, last 2026-09-25 (66 days ago)
+basedosdados: first 2021-04-26, 4 in five years, median gap 357 days, last 2025-09-16 (440 days ago)
+bcdata: first 2019-11-05, 9 in five years, median gap 142 days, last 2026-11-18 (12 days ago)
+brickster: first 2024-11-13, 12 in five years, median gap 65 days, last 2026-11-16 (14 days ago)
+ckanr: first 2015-10-22, 1 in five years, median gap - days, last 2023-03-17 (1354 days ago)
+connections: first 2019-10-28, 2 in five years, median gap 633 days, last 2025-09-11 (445 days ago)
+dittodb: first 2020-07-24, 9 in five years, median gap 193 days, last 2026-11-11 (19 days ago)
+frostlake: first 2026-10-14, 1 in five years, median gap - days, last 2026-10-14 (47 days ago)
+lazysf: first 2020-11-14, 3 in five years, median gap 233 days, last 2026-07-13 (140 days ago)
+mdbr: first 2020-11-09, 5 in five years, median gap 60.5 days, last 2026-09-26 (65 days ago)
+noctua: first 2019-10-20, 7 in five years, median gap 222.5 days, last 2026-11-19 (11 days ago)
+odbc: first 2017-02-05, 15 in five years, median gap 111 days, last 2026-10-02 (59 days ago)
+rangeMapper: first 2010-02-11, 1 in five years, median gap - days, last 2022-10-03 (1519 days ago)
+sergeant: first 2017-07-18, 0 in five years, median gap - days, last 2021-11-29 (1827 days ago)
+sparklyr: first 2016-09-24, 20 in five years, median gap 89 days, last 2026-10-05 (56 days ago)
+FeatureExtraction: first 2024-05-01, 12 in five years, median gap 57 days, last 2026-06-26 (157 days ago)
+
+### Summary
+all: 34 packages; median releases in five years 6.5; median of the median gaps 146 days
+  released within the last 4 weeks: 7 of 34
+  released within the last 8 weeks: 10 of 34
+  released within the last 13 weeks: 14 of 34
+  released within the last 26 weeks: 18 of 34
+  released within the last 52 weeks: 22 of 34
+  released within the last 104 weeks: 28 of 34
+ours: 7 packages; median releases in five years 9; median of the median gaps 178 days
+  released within the last 4 weeks: 2 of 7
+  released within the last 8 weeks: 2 of 7
+  released within the last 13 weeks: 4 of 7
+  released within the last 26 weeks: 4 of 7
+  released within the last 52 weeks: 7 of 7
+  released within the last 104 weeks: 7 of 7
+others: 27 packages; median releases in five years 5; median of the median gaps 144 days
+  released within the last 4 weeks: 5 of 27
+  released within the last 8 weeks: 8 of 27
+  released within the last 13 weeks: 10 of 27
+  released within the last 26 weeks: 14 of 27
+  released within the last 52 weeks: 15 of 27
+  released within the last 104 weeks: 21 of 27
+
+### Share of packages with a release within a window, averaged over windows in the last five years
+  4 weeks: 12 %
+  8 weeks: 21 %
+  13 weeks: 29 %
+  26 weeks: 44 %
+  52 weeks: 60 %
+
+### CRAN Repository Policy, sentences on changes that affect other packages
+- The strong dependencies (i.e., packages listed in the 'Depends', 'Imports' or 'LinkingTo' fields) should be available from CRAN or the Bioconductor software repository.
+- CRAN packages should use only the public API.
+- Hence they should not use entry points not declared as API in installed headers nor .Internal() nor .Call() etc calls to base packages.
+- Such usages can cause packages to break at any time, even in patched versions of R.
+- In particular, 'rate limit' errors for websites (such as HTTP codes 429 and 403) must be avoided (and do bear in mind that other packages may be using the same resource).
+- Changes to CRAN packages causing significant disruption to other packages must be agreed with the CRAN maintainers well in advance of any publicity.
+- A listing of the reverse dependencies of the current version can be found on the CRAN web page for the package, or be obtained via tools::package_dependencies(reverse = TRUE).
+- If possible, check reverse strong dependencies, reverse suggests and the recursive strong dependencies of these (by tools::package_dependencies(reverse = TRUE, which = "most", recursive = "strong")).
+- If an update will change the package's API and hence affect packages depending on it, it is expected that you will contact the maintainers of affected packages and suggest changes, and give them time (at least 2 weeks, ideally more) to prepare updates before submitting your updated package.
+- In order to derive the reverse dependencies of a package including the addresses of maintainers who have to be notified upon changes, the function reverse_dependencies_with_maintainers is available from the developer website.
+
+ Version $Revision: 6985 $ 

@@ -1,0 +1,105 @@
+### cmlambda
+cmlambda	3	4	4	@describeIn rewritten as @rdname, without its description, in a.R:15
+--- .onLoad and moved definitions, converted
+.onLoad <- \(libname, pkgname) {
+  .dbi_define()
+  options(cmlambda.loaded = TRUE)
+}
+as is: installs against main
+converted: installs against v2
+--- converted, loaded with v21add
+<environment: namespace:cmlambda>
+.onLoad ran: TRUE 
+slots of Foo : x .dbi_ver 
+check passes
+--- roxygen, as is against converted: warnings, then differences in NAMESPACE and man/
+diff -ru rox-orig-cmlambda/man/cmGeneric.Rd rox-conv-cmlambda/man/cmGeneric.Rd
+--- rox-orig-cmlambda/man/cmGeneric.Rd	2026-12-01 05:46:59.640869855 +0000
++++ rox-conv-cmlambda/man/cmGeneric.Rd	2026-12-01 05:47:00.232899073 +0000
+@@ -17,8 +17,3 @@
+ \description{
+ A generic
+ }
+-\section{Methods (by class)}{
+-\itemize{
+-\item \code{cmGeneric(Foo)}: The method for Foo.
+-
+-}}
+
+### cmoneline
+cmoneline	2	1	1	-
+--- .onLoad and moved definitions, converted
+.onLoad <- function(libname, pkgname) {
+  .dbi_define()
+  options(cmoneline.loaded = TRUE)
+}
+
+helper <- function(x) {
+  x + 1
+}
+as is: installs against main
+converted: installs against v2
+--- converted, loaded with v21add
+<environment: namespace:cmoneline>
+.onLoad ran: TRUE 
+slots of Bar : x .dbi_ver 
+check passes
+--- roxygen, as is against converted: warnings, then differences in NAMESPACE and man/
+
+### s7toy
+s7toy	1	4	0	moved for its reference to Foo in a.R:2; moved for its reference to Foo in a.R:3
+orig: installs
+orig: make_bar(): s7toy::Bar with property foo of class s7toy::Foo
+conv: installs
+conv: make_bar(): s7toy::Bar with property foo of class s7toy::Foo
+
+### s7noreg, installed as is against v2s7, loaded with the S7 candidates
+<environment: namespace:s7noreg>
+DBI 2.0.0 ; NoRegConnection has properties: .dbi 
+check: refuses: Package 's7noreg' defines classes that extend DBI's classes when it is installed instead of when it loads: NoRegConnection. 
+<environment: namespace:s7noreg>
+DBI 2.1.0 ; NoRegConnection has properties: .dbi 
+check: refuses: Package 's7noreg' defines classes that extend DBI's classes when it is installed instead of when it loads: NoRegConnection. 
+
+### s7colon, installed as is against v2s7, loaded with the S7 candidates
+<environment: namespace:s7colon>
+DBI 2.0.0 ; ColonConnection has properties: .dbi 
+check: refuses: Package 's7colon' defines classes that extend DBI's classes when it is installed instead of when it loads: ColonConnection. 
+<environment: namespace:s7colon>
+DBI 2.1.0 ; ColonConnection has properties: .dbi 
+check: refuses: Package 's7colon' defines classes that extend DBI's classes when it is installed instead of when it loads: ColonConnection. 
+
+### s7alias, installed as is against v2s7, loaded with the S7 candidates
+<environment: namespace:s7alias>
+DBI 2.0.0 ; conn_class has properties: .dbi 
+check: passes 
+<environment: namespace:s7alias>
+DBI 2.1.0 ; conn_class has properties: .dbi 
+check: passes 
+
+### cmtab
+--- .onLoad as is
+.onLoad <- function(libname,^Ipkgname) { options(cmtab.loaded = TRUE); invisible() }$
+cmtab	2	1	0	-
+--- .onLoad, converted
+.onLoad <- function(libname,^Ipkgname) {$
+  .dbi_define()$
+   options(cmtab.loaded = TRUE); invisible() }$
+converted: installs against v2
+--- converted, loaded with v21add
+<environment: namespace:cmtab>
+.onLoad ran: TRUE 
+classes defined: TabConnection 
+
+### cmassign
+--- .onLoad as is
+assign(".onLoad", function(libname, pkgname) options(cmassign.loaded = TRUE))$
+cmassign	2	1	0	.onLoad mentioned in another form in aaa.R: call .dbi_define() from it by hand
+--- .onLoad, converted
+assign(".onLoad", function(libname, pkgname) options(cmassign.loaded = TRUE))$
+converted: installs against v2
+--- converted, loaded with v21add
+<environment: namespace:cmassign>
+.onLoad ran: TRUE 
+classes defined:  
+
