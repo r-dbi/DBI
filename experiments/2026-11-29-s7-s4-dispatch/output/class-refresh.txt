@@ -1,0 +1,43 @@
+## pkgB installed against pkgA 1.0, loaded with pkgA 1.0, PKGA_REFRESH=false
+  pkgA 1.0 
+  slots of A: x
+  slots of B, namespace copy: z x
+  slots of B, getClass(): z x
+  superclasses of B, getClass(): A
+  extends('B', 'Base'): FALSE
+  new() in pkgB: slots of the object: z     x     class
+  b@y: error: no slot of name "y" for this object of class "B"
+  is(b, 'A'): TRUE
+  is(b, 'Base'): FALSE
+  validObject(b): valid
+in method for ‘describe’ with signature ‘"Base"’: no definition for class “Base”
+  describe(b), with methods for Base and ANY: method for ANY
+
+## pkgB installed against pkgA 1.0, loaded with pkgA 2.0, PKGA_REFRESH=false
+  pkgA 2.0 
+  slots of A: x y
+  slots of B, namespace copy: z x
+  slots of B, getClass(): z x
+  superclasses of B, getClass(): A
+  extends('B', 'Base'): FALSE
+  new() in pkgB: slots of the object: z     x     class
+  b@y: error: no slot of name "y" for this object of class "B"
+  is(b, 'A'): TRUE
+  is(b, 'Base'): FALSE
+  validObject(b): valid
+  describe(b), with methods for Base and ANY: method for ANY
+
+## pkgB installed against pkgA 1.0, loaded with pkgA 2.0, PKGA_REFRESH=true
+  pkgA 2.0 
+  slots of A: x y
+  slots of B, namespace copy: z x
+  slots of B, getClass(): z x y
+  superclasses of B, getClass(): A    Base
+  extends('B', 'Base'): TRUE
+  new() in pkgB: slots of the object: z     x     y     class
+  b@y: from pkgA 2.0
+  is(b, 'A'): TRUE
+  is(b, 'Base'): TRUE
+  validObject(b): valid
+  describe(b), with methods for Base and ANY: method for Base
+

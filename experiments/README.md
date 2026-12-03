@@ -13,3 +13,6 @@ Nothing here runs on its own or gates a merge, and `R CMD build` ignores the dir
   with a copy of S7 adapted to fix the limitations found there and to offer S7 generics that are also S4 generics.
   Also the cost of S7 dispatch on S4 objects.
   Holds issue drafts for S7.
+- [`2026-11-29-s7-s4-dispatch/`](2026-11-29-s7-s4-dispatch/README.md): S7 methods of generics made with `S4_generic()`
+  registered with S4 too, for the speed of S4 dispatch and for `getMethod()`, and S7 dispatch in C.
+  Also what backend binaries freeze of DBI's classes, refreshing it at load time, and refusing stale backends on purpose.

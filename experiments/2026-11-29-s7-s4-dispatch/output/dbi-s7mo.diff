@@ -1,0 +1,39 @@
+--- s7v/R/DBI-package.R
++++ s7mo/R/DBI-package.R
+@@ -28,4 +28,7 @@
+ 
+ .onLoad <- function(libname, pkgname) {
+   otel_cache_tracer()
++  method(dbConnect, methods::getClass("DBIConnector")) <- dbConnect_DBIConnector
++  method(dbGetQuery, list(DBIConnection, class_character)) <-
++    dbGetQuery_DBIConnection_character
+ }
+--- s7v/R/dbConnect_DBIConnector.R
++++ s7mo/R/dbConnect_DBIConnector.R
+@@ -27,4 +27,4 @@
+ }
+ #' @rdname hidden_aliases
+ #' @export
+-method(dbConnect, methods::getClass("DBIConnector")) <- dbConnect_DBIConnector
++
+--- s7v/R/dbGetQuery_DBIConnection_character.R
++++ s7mo/R/dbGetQuery_DBIConnection_character.R
+@@ -9,5 +9,4 @@
+ }
+ #' @rdname hidden_aliases
+ #' @export
+-method(dbGetQuery, list(DBIConnection, class_character)) <-
+-  dbGetQuery_DBIConnection_character
++
+--- s7v/R/zzz.R
++++ s7mo/R/zzz.R
+@@ -3,6 +3,9 @@
+ # https://github.com/r-lib/pkgload/issues/247
+ .onLoad <- function(libname, pkgname) {
+   otel_cache_tracer()
++  method(dbConnect, methods::getClass("DBIConnector")) <- dbConnect_DBIConnector
++  method(dbGetQuery, list(DBIConnection, class_character)) <-
++    dbGetQuery_DBIConnection_character
+   if (
+     "RSQLite" %in%
+       loadedNamespaces() &&

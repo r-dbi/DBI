@@ -1,0 +1,61 @@
+## pkgG, pkgH and pkgK installed and loaded with S7v
+
+  H of pkgH 
+  S4 method tables in pkgH's namespace: 
+  existsMethod('g', cl): FALSE
+  g(o): pkgH's method, frozen at installation
+  g(o) after method<- in the session: new method in the session
+  method(g, object = o)(o): new method in the session
+  g(o) after method<- NULL: error: Can't find method for `g(S4<H>)`.
+  existsMethod('g', cl) after method<- NULL: FALSE
+
+  H2 of pkgH 
+  S4 method tables in pkgH's namespace: 
+  existsMethod('g', cl): FALSE
+  g(o): pkgH's method with an extra argument
+  g(o) after method<- in the session: new method in the session
+  method(g, object = o)(o): new method in the session
+  g(o) after method<- NULL: error: Can't find method for `g(S4<H2>)`.
+  existsMethod('g', cl) after method<- NULL: FALSE
+
+  K of pkgK 
+  S4 method tables in pkgK's namespace: 
+  existsMethod('g', cl): FALSE
+  g(o): error: Can't find method for `g(S4<K>)`.
+  g(o) after method<- in the session: new method in the session
+  method(g, object = o)(o): new method in the session
+  g(o) after method<- NULL: error: Can't find method for `g(S4<K>)`.
+  existsMethod('g', cl) after method<- NULL: FALSE
+
+## pkgG, pkgH and pkgK installed and loaded with S7m
+
+  H of pkgH 
+  S4 method tables in pkgH's namespace: g:pkgG
+  existsMethod('g', cl): TRUE
+  the S4 method wraps the function in .local: FALSE
+  g(o): pkgH's method, frozen at installation
+  g(o) after method<- in the session: new method in the session
+  method(g, object = o)(o): new method in the session
+  g(o) after method<- NULL: error: Can't find method for `g(S4<H>)`.
+  existsMethod('g', cl) after method<- NULL: FALSE
+
+  H2 of pkgH 
+  S4 method tables in pkgH's namespace: g:pkgG
+  existsMethod('g', cl): TRUE
+  the S4 method wraps the function in .local: TRUE
+  g(o): pkgH's method with an extra argument
+  g(o) after method<- in the session: new method in the session
+  method(g, object = o)(o): new method in the session
+  g(o) after method<- NULL: error: Can't find method for `g(S4<H2>)`.
+  existsMethod('g', cl) after method<- NULL: FALSE
+
+  K of pkgK 
+  S4 method tables in pkgK's namespace: g:pkgG
+  existsMethod('g', cl): TRUE
+  the S4 method wraps the function in .local: FALSE
+  g(o): pkgK's method, frozen at installation
+  g(o) after method<- in the session: pkgK's method, frozen at installation
+  method(g, object = o)(o): new method in the session
+  g(o) after method<- NULL: pkgK's method, frozen at installation
+  existsMethod('g', cl) after method<- NULL: TRUE
+
