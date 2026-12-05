@@ -1,3 +1,5 @@
+<!-- NEWS.md is maintained by https://fledge.cynkra.com, contributors should not edit this file -->
+
 # DBI (development version)
 
 Changes since v1.4.0: <https://github.com/r-dbi/DBI/compare/v1.4.0...main>
