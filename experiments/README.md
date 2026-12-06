@@ -16,3 +16,6 @@ Nothing here runs on its own or gates a merge, and `R CMD build` ignores the dir
 - [`2026-11-29-s7-s4-dispatch/`](2026-11-29-s7-s4-dispatch/README.md): S7 methods of generics made with `S4_generic()`
   registered with S4 too, for the speed of S4 dispatch and for `getMethod()`, and S7 dispatch in C.
   Also what backend binaries freeze of DBI's classes, refreshing it at load time, and refusing stale backends on purpose.
+- [`2026-11-30-dbi2-release/`](2026-11-30-dbi2-release/README.md): a release process for DBI 2.0.0 that refuses backends
+  whose installation froze classes extending DBI's classes, after the backends move to defining them at load time.
+  Converting RSQLite, a codemod run on CRAN's backends, the break itself, changing DBI's classes afterwards, and CRAN release cadence.

@@ -1,0 +1,8 @@
+Package: s7noreg
+Version: 0.0.1
+Title: S7 Class Extending DBI's Class Without Registration with S4
+Description: Toy package for the backend check.
+License: CC0
+Authors@R: person("A", "Probe", , "probe@example.com", role = c("aut", "cre"))
+Imports: DBI, S7
+Encoding: UTF-8

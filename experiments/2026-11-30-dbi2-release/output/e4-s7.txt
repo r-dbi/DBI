@@ -1,0 +1,167 @@
+### RSQLite converted, installed against v2 (S4), under the S7 variants
+DBI 2.0.0 ; RSQLite from rsq-conv-v2 
+New objects
+  driver fields: _S7_class=S7_class _S7_version=1
+  connection fields: ptr=externalptr dbname=:memory: loadable.extensions=TRUE flags=70 vfs= ref=environment bigint=integer64 extended_types=FALSE check_utf8=FALSE .dbi=list _S7_class=S7_class _S7_version=1
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+DBI 2.1.0 ; RSQLite from rsq-conv-v2 
+New objects
+  driver fields: .dbi_ver=1 _S7_class=S7_class _S7_version=1
+  connection fields: ptr=externalptr dbname=:memory: loadable.extensions=TRUE flags=70 vfs= ref=environment bigint=integer64 extended_types=FALSE check_utf8=FALSE .dbi=list .dbi_ver=1 _S7_class=S7_class _S7_version=1
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+DBI 2.1.0 ; RSQLite from rsq-conv-v2 
+New objects
+  driver fields: _S7_class=S7_class _S7_version=1
+  connection fields: ptr=externalptr dbname=:memory: loadable.extensions=TRUE flags=70 vfs= ref=environment bigint=integer64 extended_types=FALSE check_utf8=FALSE .dbi=list _S7_class=S7_class _S7_version=1
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+  is(con, "DBIClosable"): TRUE
+  dbIsClosable(con): TRUE
+DBI 2.2.0 ; RSQLite from rsq-conv-v2 
+New objects
+  driver fields: .dbi_ver=2 _S7_class=S7_class _S7_version=1
+  connection fields: ptr=externalptr dbname=:memory: loadable.extensions=TRUE flags=70 vfs= ref=environment bigint=integer64 extended_types=FALSE check_utf8=FALSE .dbi=list .dbi_ver=2 _S7_class=S7_class _S7_version=1
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+DBI 2.2.0 ; RSQLite from rsq-conv-v2 
+New objects
+  driver fields: .dbi_rev=1 _S7_class=S7_class _S7_version=1
+  connection fields: ptr=externalptr dbname=:memory: loadable.extensions=TRUE flags=70 vfs= ref=environment bigint=integer64 extended_types=FALSE check_utf8=FALSE .dbi=list .dbi_rev=1 _S7_class=S7_class _S7_version=1
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+DBI 2.2.0 ; RSQLite from rsq-conv-v2 
+New objects
+  driver fields: _S7_class=S7_class _S7_version=1
+  connection fields: ptr=externalptr dbname=:memory: loadable.extensions=TRUE flags=70 vfs= ref=environment bigint=integer64 extended_types=FALSE check_utf8=FALSE .dbi=list _S7_class=S7_class _S7_version=1
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+
+### probes7 converted, installed against v2s7, under each S7 variant
+DBI 2.0.0 ; probes7 from ps7-conv 
+New objects
+  driver fields: =
+  connection fields: .dbi=list state=environment
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+DBI 2.1.0 ; probes7 from ps7-conv 
+New objects
+  driver fields: .dbi_ver=1
+  connection fields: .dbi_ver=1 .dbi=list state=environment
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+DBI 2.1.0 ; probes7 from ps7-conv 
+New objects
+  driver fields: =
+  connection fields: .dbi=list state=environment
+  validity of the connection: TRUE
+  dbGetQuery(): error: 'length = 2' in coercion to 'logical(1)'
+  is(con, "DBIClosable"): TRUE
+  dbIsClosable(con): TRUE
+DBI 2.2.0 ; probes7 from ps7-conv 
+New objects
+  driver fields: .dbi_ver=2
+  connection fields: .dbi_ver=2 .dbi=list state=environment
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+DBI 2.2.0 ; probes7 from ps7-conv 
+New objects
+  driver fields: .dbi_rev=1
+  connection fields: .dbi_rev=1 .dbi=list state=environment
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+DBI 2.2.0 ; probes7 from ps7-conv 
+New objects
+  driver fields: =
+  connection fields: .dbi=list state=environment
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+
+### Definitions of DBI's classes in the class cache, with probes7 converted
+DBI 2.1.0 
+  DBIObject: one, from DBI
+  DBIClosable: none
+  DBIConnection: one, from DBI
+  in the namespace of probes7: .__C__DBIConnection .__C__DBIDriver .__C__DBIObject .__C__DBIResult .__C__probes7::ProbeS7Connection .__C__probes7::ProbeS7Driver .__C__probes7::ProbeS7Result 
+DBI 2.1.0 
+  DBIObject: one, from DBI
+  DBIClosable: one, from DBI
+  DBIConnection: several, from DBI and probes7
+  in the namespace of probes7: .__C__DBIClosable .__C__DBIConnection .__C__DBIDriver .__C__DBIObject .__C__DBIResult .__C__probes7::ProbeS7Connection .__C__probes7::ProbeS7Driver .__C__probes7::ProbeS7Result 
+
+### probes7 as is, installed against v2s7, under v2s7 and v21s7add
+DBI 2.0.0 ; probes7 from ps7-top 
+Error: Package 'probes7' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIDriver, DBIObject, DBIResult, ProbeS7Connection, ProbeS7Driver, ProbeS7Result.
+DBI 2.0.0 requires these classes to be defined when the package loads, so that they follow DBI's current classes.
+Update 'probes7', or see the migration guide for backends: https://dbi.r-dbi.org/articles/backend-load-time.html
+Set options(DBI.backend_check = "warn") or "none", or the environment variable R_DBI_BACKEND_CHECK, to continue at your own risk.
+Execution halted
+DBI 2.1.0 ; probes7 from ps7-top 
+Error: Package 'probes7' defines classes that extend DBI's classes when it is installed instead of when it loads: DBIConnection, DBIDriver, DBIObject, DBIResult, ProbeS7Connection, ProbeS7Driver, ProbeS7Result.
+DBI 2.1.0 requires these classes to be defined when the package loads, so that they follow DBI's current classes.
+Update 'probes7', or see the migration guide for backends: https://dbi.r-dbi.org/articles/backend-load-time.html
+Set options(DBI.backend_check = "warn") or "none", or the environment variable R_DBI_BACKEND_CHECK, to continue at your own risk.
+Execution halted
+
+### The same with R_DBI_BACKEND_CHECK=none
+DBI 2.0.0 ; probes7 from ps7-top 
+New objects
+  driver fields: =
+  connection fields: .dbi=list state=environment
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+DBI 2.1.0 ; probes7 from ps7-top 
+New objects
+  driver fields: =
+  connection fields: .dbi=list state=environment
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+
+### probes7 converted: saved under v21s7add, read under the 2.2.0 variants
+DBI 2.1.0 ; probes7 from ps7-conv 
+New objects
+  driver fields: .dbi_ver=1
+  connection fields: .dbi_ver=1 .dbi=list state=environment
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+Saved to s7-v21s7add.rds 
+DBI 2.2.0 ; probes7 from ps7-conv 
+New objects
+  driver fields: .dbi_ver=2
+  connection fields: .dbi_ver=2 .dbi=list state=environment
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+Objects read from s7-v21s7add.rds 
+  driver fields: .dbi_ver=1
+  validity of the driver: TRUE
+  dbConnect() with the driver read back, then dbGetQuery(): 1
+  connection fields: .dbi_ver=1 .dbi=list state=environment
+  validity of the connection: TRUE
+  dbIsValid() on the connection read back: TRUE
+DBI 2.2.0 ; probes7 from ps7-conv 
+New objects
+  driver fields: .dbi_rev=1
+  connection fields: .dbi_rev=1 .dbi=list state=environment
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+Objects read from s7-v21s7add.rds 
+  driver fields: .dbi_ver=1
+  validity of the driver: TRUE
+  dbConnect() with the driver read back, then dbGetQuery(): 1
+  connection fields: .dbi_ver=1 .dbi=list state=environment
+  validity of the connection: TRUE
+  dbIsValid() on the connection read back: TRUE
+DBI 2.2.0 ; probes7 from ps7-conv 
+New objects
+  driver fields: =
+  connection fields: .dbi=list state=environment
+  validity of the connection: TRUE
+  dbGetQuery(): 1
+Objects read from s7-v21s7add.rds 
+  driver fields: .dbi_ver=1
+  validity of the driver: TRUE
+  dbConnect() with the driver read back, then dbGetQuery(): 1
+  connection fields: .dbi_ver=1 .dbi=list state=environment
+  validity of the connection: TRUE
+  dbIsValid() on the connection read back: TRUE

@@ -1,0 +1,74 @@
+### What each installation froze, loaded with DBI main
+RSQLite 3.54.1 from rsq-top-main : .__C__ 3 , .__T__ 38 , extending or copying DBI's classes: SQLiteConnection SQLiteDriver SQLiteResult 
+RSQLite 3.54.1 from rsq-top-v2 : .__C__ 3 , .__T__ 38 , extending or copying DBI's classes: SQLiteConnection SQLiteDriver SQLiteResult 
+RSQLite 3.54.1 from rsq-conv-main : .__C__ 0 , .__T__ 0 , extending or copying DBI's classes: none 
+RSQLite 3.54.1 from rsq-conv-v2 : .__C__ 0 , .__T__ 0 , extending or copying DBI's classes: none 
+
+### RSQLite top-main (source, DBI it was installed against), loaded with DBI main
+DBI 1.3.0.9018 from main ; RSQLite from rsq-top-main 
+connected; dbGetQuery(): 1 
+slots of SQLiteConnection: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+superclasses: DBIConnection DBIObject 
+validObject(): TRUE 
+
+### RSQLite top-main (source, DBI it was installed against), loaded with DBI v2
+DBI 2.0.0 from v2 ; RSQLite from rsq-top-main 
+Error of class DBI_frozen_backend, error, condition 
+Package 'RSQLite' defines classes that extend DBI's classes when it is installed instead of when it loads: SQLiteConnection, SQLiteDriver, SQLiteResult.
+DBI 2.0.0 requires these classes to be defined when the package loads, so that they follow DBI's current classes.
+Update 'RSQLite', or see the migration guide for backends: https://dbi.r-dbi.org/articles/backend-load-time.html
+Set options(DBI.backend_check = "warn") or "none", or the environment variable R_DBI_BACKEND_CHECK, to continue at your own risk. 
+
+### RSQLite top-v2 (source, DBI it was installed against), loaded with DBI v2
+DBI 2.0.0 from v2 ; RSQLite from rsq-top-v2 
+Error of class DBI_frozen_backend, error, condition 
+Package 'RSQLite' defines classes that extend DBI's classes when it is installed instead of when it loads: SQLiteConnection, SQLiteDriver, SQLiteResult.
+DBI 2.0.0 requires these classes to be defined when the package loads, so that they follow DBI's current classes.
+Update 'RSQLite', or see the migration guide for backends: https://dbi.r-dbi.org/articles/backend-load-time.html
+Set options(DBI.backend_check = "warn") or "none", or the environment variable R_DBI_BACKEND_CHECK, to continue at your own risk. 
+
+### RSQLite conv-main (source, DBI it was installed against), loaded with DBI main
+DBI 1.3.0.9018 from main ; RSQLite from rsq-conv-main 
+connected; dbGetQuery(): 1 
+slots of SQLiteConnection: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+superclasses: DBIConnection DBIObject 
+validObject(): TRUE 
+
+### RSQLite conv-main (source, DBI it was installed against), loaded with DBI v2
+DBI 2.0.0 from v2 ; RSQLite from rsq-conv-main 
+connected; dbGetQuery(): 1 
+slots of SQLiteConnection: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+superclasses: DBIConnection DBIObject 
+validObject(): TRUE 
+
+### RSQLite conv-v2 (source, DBI it was installed against), loaded with DBI v2
+DBI 2.0.0 from v2 ; RSQLite from rsq-conv-v2 
+connected; dbGetQuery(): 1 
+slots of SQLiteConnection: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+superclasses: DBIConnection DBIObject 
+validObject(): TRUE 
+
+### RSQLite conv-v2 (source, DBI it was installed against), loaded with DBI main
+DBI 1.3.0.9018 from main ; RSQLite from rsq-conv-v2 
+connected; dbGetQuery(): 1 
+slots of SQLiteConnection: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+superclasses: DBIConnection DBIObject 
+validObject(): TRUE 
+
+### RSQLite top-v2 with DBI v2 and R_DBI_BACKEND_CHECK=warn
+DBI 2.0.0 from v2 ; RSQLite from rsq-top-v2 
+connected; dbGetQuery(): 1 
+slots of SQLiteConnection: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+superclasses: DBIConnection DBIObject 
+validObject(): TRUE 
+Warning message:
+Package 'RSQLite' defines classes that extend DBI's classes when it is installed instead of when it loads: SQLiteConnection, SQLiteDriver, SQLiteResult.
+DBI 2.0.0 requires these classes to be defined when the package loads, so that they follow DBI's current classes.
+Update 'RSQLite', or see the migration guide for backends: https://dbi.r-dbi.org/articles/backend-load-time.html 
+
+### RSQLite top-v2 with DBI v2 and R_DBI_BACKEND_CHECK=none
+DBI 2.0.0 from v2 ; RSQLite from rsq-top-v2 
+connected; dbGetQuery(): 1 
+slots of SQLiteConnection: ptr dbname loadable.extensions flags vfs ref bigint extended_types check_utf8 
+superclasses: DBIConnection DBIObject 
+validObject(): TRUE 

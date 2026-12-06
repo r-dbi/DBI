@@ -1,0 +1,8 @@
+Package: s7alias
+Version: 0.0.1
+Title: Package Keeping a Reference to a DBI Class
+Description: Toy package for the backend check: no backend, keeps an alias of a DBI class.
+License: CC0
+Authors@R: person("A", "Probe", , "probe@example.com", role = c("aut", "cre"))
+Imports: DBI, S7
+Encoding: UTF-8

@@ -1,0 +1,4 @@
+importClassesFrom(RSQLite, SQLiteConnection)
+importFrom(methods, new, setClass)
+export(ext_connect)
+exportClasses(ExtConnection)

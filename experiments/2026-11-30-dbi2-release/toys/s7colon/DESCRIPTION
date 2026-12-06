@@ -1,0 +1,8 @@
+Package: s7colon
+Version: 0.0.1
+Title: S7 Class Extending DBI Class Through S7 Without Importing It
+Description: Toy package for the backend check.
+License: CC0
+Authors@R: person("A", "Probe", , "probe@example.com", role = c("aut", "cre"))
+Imports: DBI, S7
+Encoding: UTF-8
