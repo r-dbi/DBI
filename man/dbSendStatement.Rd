@@ -32,6 +32,14 @@ For interactive use, you should almost always prefer \code{\link[=dbExecute]{dbE
 \code{\link[=dbSendStatement]{dbSendStatement()}} comes with a default implementation that simply forwards to \code{\link[=dbSendQuery]{dbSendQuery()}},
 to support backends that only implement the latter.
 }
+\section{State kept by DBI}{
+
+The \code{dbSendStatement()} generic keeps its \code{conn} argument as \code{conn}
+in the \code{.dbi} slot of the returned result, a named list.
+Read the slot with \code{attr(res, ".dbi", exact = TRUE)}, not \code{res@.dbi},
+see \link[=DBIResult-class]{DBIResult}.
+}
+
 \section{The command execution flow}{
 
 

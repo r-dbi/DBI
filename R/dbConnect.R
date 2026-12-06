@@ -18,6 +18,18 @@
 #' @param ... Authentication arguments needed by the DBMS instance;
 #'   these typically include `user`, `password`, `host`, `port`, `dbname`, etc.
 #'   For details see the appropriate `DBIDriver`.
+#' @section State kept by DBI:
+#' The `dbConnect()` generic keeps its `drv` argument as `drv`
+#' in the `.dbi` slot of the returned connection, a named list.
+#' For a [DBIConnector-class], this is the driver it wraps,
+#' so that the connector's arguments, which may contain credentials,
+#' are not kept in the connection.
+#' For a connection, which creates a clone,
+#' this is the driver kept in that connection, if any,
+#' and otherwise what the backend's method stores, if anything.
+#' Read the slot with `attr(con, ".dbi", exact = TRUE)`, not `con@.dbi`,
+#' see [DBIConnection-class].
+#'
 #' @seealso [dbDisconnect()] to disconnect from a database.
 #' @family DBIDriver generics
 #' @family DBIConnector generics
@@ -41,7 +53,8 @@ setGeneric(
   "dbConnect",
   def = function(drv, ...) {
     otel_local_active_span("dbConnect", drv)
-    standardGeneric("dbConnect")
+    con <- standardGeneric("dbConnect")
+    set_dbi_state(con, dbi_connect_driver(drv))
   },
   valueClass = "DBIConnection"
 )

@@ -35,6 +35,14 @@ This method is for \code{SELECT} queries only.
 Some backends may support data manipulation queries through this method for compatibility reasons.
 However, callers are strongly encouraged to use \code{\link[=dbSendStatement]{dbSendStatement()}} for data manipulation statements.
 }
+\section{State kept by DBI}{
+
+The \code{dbSendQueryArrow()} generic keeps its \code{conn} argument as \code{conn}
+in the \code{.dbi} slot of the returned result, a named list.
+Read the slot with \code{attr(res, ".dbi", exact = TRUE)}, not \code{res@.dbi},
+see \link[=DBIResultArrow-class]{DBIResultArrow}.
+}
+
 \section{The data retrieval flow for Arrow streams}{
 
 

@@ -28,6 +28,12 @@
 #' @inheritParams dbGetQueryArrow
 #' @param statement a character string containing SQL.
 #'
+#' @section State kept by DBI:
+#' The `dbSendQueryArrow()` generic keeps its `conn` argument as `conn`
+#' in the `.dbi` slot of the returned result, a named list.
+#' Read the slot with `attr(res, ".dbi", exact = TRUE)`, not `res@.dbi`,
+#' see [DBIResultArrow-class].
+#'
 #' @family DBIConnection generics
 #' @family data retrieval generics
 #' @seealso For updates: [dbSendStatement()] and [dbExecute()].
@@ -46,7 +52,8 @@ setGeneric(
   "dbSendQueryArrow",
   def = function(conn, statement, ...) {
     require_arrow()
-    standardGeneric("dbSendQueryArrow")
+    res <- standardGeneric("dbSendQueryArrow")
+    set_dbi_state(res, list(conn = conn))
   },
   valueClass = "DBIResultArrow"
 )

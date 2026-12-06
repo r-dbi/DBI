@@ -30,6 +30,12 @@
 #' @inheritParams dbGetQuery
 #' @param statement a character string containing SQL.
 #'
+#' @section State kept by DBI:
+#' The `dbSendQuery()` generic keeps its `conn` argument as `conn`
+#' in the `.dbi` slot of the returned result, a named list.
+#' Read the slot with `attr(res, ".dbi", exact = TRUE)`, not `res@.dbi`,
+#' see [DBIResult-class].
+#'
 #' @family DBIConnection generics
 #' @family data retrieval generics
 #' @seealso For updates: [dbSendStatement()] and [dbExecute()].
@@ -63,6 +69,9 @@
 #' @export
 setGeneric(
   "dbSendQuery",
-  def = function(conn, statement, ...) standardGeneric("dbSendQuery"),
+  def = function(conn, statement, ...) {
+    res <- standardGeneric("dbSendQuery")
+    set_dbi_state(res, list(conn = conn))
+  },
   valueClass = "DBIResult"
 )
