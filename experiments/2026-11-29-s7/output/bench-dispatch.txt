@@ -1,0 +1,8 @@
+R 4.5.3 S7 1.0.0 
+[1] "f4"
+# A tibble: 3 × 4
+  expression                 min   median `itr/sec`
+  <bch:expr>            <bch:tm> <bch:tm>     <dbl>
+1 S4 generic, S4 object 632.95ns 676.96ns   735692.
+2 S7 generic, S4 object  63.71µs  97.84µs     8896.
+3 S7 generic, S7 object   3.14µs   5.07µs   182543.

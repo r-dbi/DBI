@@ -1,0 +1,359 @@
+diff -ruN S7-1.0.0/DESCRIPTION S7/DESCRIPTION
+--- S7-1.0.0/DESCRIPTION
++++ S7/DESCRIPTION
+@@ -1,7 +1,7 @@
+ Package: S7
+ Title: An Object Oriented System Meant to Become a Successor to S3 and
+         S4
+-Version: 1.0.0
++Version: 1.0.0.9000
+ Authors@R: c(
+     person("Object-Oriented Programming Working Group", role = "cph"),
+     person("Davis", "Vaughan", role = "aut"),
+@@ -23,6 +23,9 @@
+     Object-Oriented Programming Working Group, which includes
+     representatives from R-Core, 'Bioconductor', 'Posit'/'tidyverse', and
+     the wider R community.
++    This is a copy of S7 1.0.0 adapted for an experiment in
++    <https://github.com/r-dbi/DBI/pull/795>, not a release of S7:
++    report problems with it there, not to the S7 maintainer.
+ License: MIT + file LICENSE
+ URL: https://rconsortium.github.io/S7/,
+         https://github.com/RConsortium/S7
+@@ -52,5 +55,3 @@
+   Hadley Wickham [aut, cre] (ORCID:
+     <https://orcid.org/0000-0003-4757-117X>)
+ Maintainer: Hadley Wickham <hadley@posit.co>
+-Repository: CRAN
+-Date/Publication: 2026-11-19 08:40:02 UTC
+diff -ruN S7-1.0.0/NAMESPACE S7/NAMESPACE
+--- S7-1.0.0/NAMESPACE
++++ S7/NAMESPACE
+@@ -47,6 +47,7 @@
+ export("prop<-")
+ export("props<-")
+ export(S4_contains)
++export(S4_generic)
+ export(S4_register)
+ export(S7_class)
+ export(S7_class_desc)
+diff -ruN S7-1.0.0/R/S4-generic.R S7/R/S4-generic.R
+--- S7-1.0.0/R/S4-generic.R
++++ S7/R/S4-generic.R
+@@ -0,0 +1,119 @@
++#' Make an S7 generic available as an S4 generic
++#'
++#' @description
++#' `S4_generic()` creates an S4 generic of the same name and formals as an S7
++#' generic, in the package that calls it, and links the two.
++#' This lets a package move a generic from S4 to S7 while packages that were
++#' installed against the S4 generic keep working without reinstalling:
++#'
++#' * The package exports the S4 generic under the generic's name, so
++#'   `exportMethods()`, `importMethodsFrom()` and `setMethod()` in other
++#'   packages keep finding an S4 generic.
++#' * The S4 generic runs the S7 generic's body, with `S7_dispatch()` replaced
++#'   by `standardGeneric()`, so S4 dispatch runs first and finds the methods
++#'   registered with `setMethod()`.
++#' * When S4 dispatch finds no method, the S4 default method dispatches on the
++#'   S7 generic's methods, without running the generic's body again.
++#' * [method<-], [method()] and [method_explain()] with the S4 generic use the
++#'   S7 generic, so S7 methods, for S7 classes and for S4 classes alike, live
++#'   in the S7 generic's method table.
++#'
++#' Methods registered with `setMethod()` take precedence over S7 methods,
++#' even for a less specific class, so the package that owns the generic should
++#' register all of its own methods with [method<-].
++#'
++#' @param generic An S7 generic created with [new_generic()].
++#' @param env Environment where the S4 generic will be created.
++#' @returns The S4 generic, invisibly. It is also assigned in `env`'s
++#'   top-level environment under the generic's name.
++#' @export
++#' @examples
++#' area7 <- new_generic("area", "shape")
++#' S4_generic(area7)
++#' methods::setClass("Square4", slots = c(side = "numeric"))
++#' methods::setMethod("area", "Square4", function(shape) shape@side^2)
++#' Circle := new_class(properties = list(r = class_numeric))
++#' method(area, Circle) <- function(shape) pi * shape@r^2
++#' area(methods::new("Square4", side = 2))
++#' area(Circle(r = 1))
++S4_generic <- function(generic, env = parent.frame()) {
++  if (!is_S7_generic(generic)) {
++    msg <- sprintf(
++      "`generic` must be an S7 generic, not a %s.",
++      obj_desc(generic)
++    )
++    stop2(msg)
++  }
++  where <- topenv(env)
++  name <- generic@name
++
++  def <- function() NULL
++  formals(def) <- formals(generic)
++  body(def) <- S4_generic_body(body(generic), name)
++  environment(def) <- environment(generic)
++
++  # The S4 default method dispatches on the S7 generic's methods table,
++  # reading the arguments from its own frame as S7_dispatch() does.
++  forward <- function() NULL
++  formals(forward) <- formals(generic)
++  body(forward) <- as.call(list(S7_dispatch_generic, generic))
++  environment(forward) <- where
++
++  methods::setGeneric(
++    name,
++    def = def,
++    useAsDefault = forward,
++    signature = generic@dispatch_args,
++    where = where
++  )
++  S4 <- methods::getGeneric(name, where = where)
++  assign(".S7_generic", generic, envir = environment(S4))
++  invisible(S4)
++}
++
++# The S7 generic linked to an S4 generic by S4_generic(), or NULL.
++S4_generic_S7 <- function(x) {
++  if (!is_S4_generic(x)) {
++    return(NULL)
++  }
++  env <- environment(x)
++  if (is.null(env)) {
++    return(NULL)
++  }
++  generic <- get0(".S7_generic", envir = env, inherits = FALSE)
++  if (is_S7_generic(generic)) generic
++}
++
++# Replaces each S7_dispatch() call in the body of an S7 generic
++# by a call to standardGeneric().
++S4_generic_body <- function(body, name) {
++  found <- FALSE
++  replace <- function(x) {
++    if (!is.call(x)) {
++      return(x)
++    }
++    if (
++      identical(x, quote(S7_dispatch())) ||
++        identical(x, quote(S7::S7_dispatch()))
++    ) {
++      found <<- TRUE
++      return(call("standardGeneric", name))
++    }
++    for (i in seq_along(x)) {
++      if (is.call(x[[i]])) {
++        x[[i]] <- replace(x[[i]])
++      }
++    }
++    x
++  }
++  body <- replace(body)
++  if (!found) {
++    stop2("The body of `generic` must call `S7_dispatch()`.")
++  }
++  body
++}
++
++# Like S7_dispatch(), for a generic other than the calling function.
++S7_dispatch_generic <- function(generic) {
++  .External2(method_call_, generic, sys.frame(-1L), NULL)
++}
+diff -ruN S7-1.0.0/R/S4.R S7/R/S4.R
+--- S7-1.0.0/R/S4.R
++++ S7/R/S4.R
+@@ -46,6 +46,7 @@
+ #' methods::setClass("S4Child", contains = S4_contains(S4Foo))
+ S4_register <- function(class, env = parent.frame()) {
+   where <- topenv(env)
++  S4_dispatch_cache_reset()
+   if (is_union(class)) {
+     return(invisible(S4_register_union(class, where)))
+   } else if (is_class(class)) {
+@@ -385,6 +386,14 @@
+     return(c(S4_old_classes(class), "S7_object"))
+   }
+ 
++  # An abstract ancestor is registered as a virtual S4 class, not as an old
++  # class, so setOldClass() can't take it, nor the classes above it.
++  # The S4 class created for `class` already extends it.
++  old_classes <- S4_old_classes(class)
++  if (length(old_classes) > 0) {
++    return(old_classes)
++  }
++
+   class_dispatch(class)
+ }
+ 
+@@ -593,6 +602,32 @@
+   )
+ }
+ 
++# Dispatch vector of an S4 object, cached per class definition:
++# computing it walks the S4 class hierarchy, which costs about 100 µs a call.
++# A cache entry is used only while getClassDef() returns the very definition
++# it was computed for, so redefining the class invalidates it.
++S4_dispatch_cache <- new.env(hash = TRUE, parent = emptyenv())
++
++S4_obj_dispatch <- function(x) {
++  class <- class(x)
++  def <- methods::getClassDef(class)
++  if (is.null(def)) {
++    return(S4_class_dispatch(methods::getClass(class)))
++  }
++  key <- paste0(def@package, "::", def@className)
++  hit <- S4_dispatch_cache[[key]]
++  if (!is.null(hit) && identical(hit[[1L]], def)) {
++    return(hit[[2L]])
++  }
++  dispatch <- S4_class_dispatch(def)
++  S4_dispatch_cache[[key]] <- list(def, dispatch)
++  dispatch
++}
++
++S4_dispatch_cache_reset <- function() {
++  rm(list = ls(S4_dispatch_cache, all.names = TRUE), envir = S4_dispatch_cache)
++}
++
+ S4_class_dispatch <- function(x) {
+   x <- methods::getClass(x)
+   self <- S4_class_name(x)
+@@ -616,12 +651,32 @@
+   c(self, vcapply(classes, S4_class_name))
+ }
+ 
++# The S7 class that `x`, an S4 class definition, was registered for, or NULL.
++# S4_register_class() stores the S7 class in the prototype's `_S7_class` slot;
++# S4 subclasses inherit that prototype, so the names must match too.
++S4_registered_S7_class <- function(x) {
++  S7_class <- .Call(S7_class_, x@prototype)
++  if (
++    is_class(S7_class) &&
++      identical(S7_class_name(S7_class), as.character(x@className))
++  ) {
++    S7_class
++  }
++}
++
+ is_oldClass <- function(x) {
+   methods::extends(x, "oldClass") &&
+     x@className %in% attr(x@prototype, ".S3Class")
+ }
+ 
+ S4_class_name <- function(x) {
++  # An S4 class that S4_register() created for an S7 class stands for that
++  # S7 class: S4 subclasses then find methods registered for the S7 parent.
++  S7_class <- S4_registered_S7_class(x)
++  if (!is.null(S7_class)) {
++    return(S7_class_name(S7_class))
++  }
++
+   if (is_oldClass(x)) {
+     return(x@className)
+   }
+diff -ruN S7-1.0.0/R/class-spec.R S7/R/class-spec.R
+--- S7-1.0.0/R/class-spec.R
++++ S7/R/class-spec.R
+@@ -341,7 +341,11 @@
+     any = TRUE,
+     S4 = methods::is(x, what),
+     # Class-vector-only objects have no stored class to inspect.
+-    S7 = inherits(x, "S7_object") && inherits(x, S7_class_name(what)),
++    S7 = if (isS4(x) && !inherits(x, "S7_object")) {
++      S4_inherits_S7(x, what)
++    } else {
++      inherits(x, "S7_object") && inherits(x, S7_class_name(what))
++    },
+     S7_base = what$class == base_class(x),
+     S7_union = some(what$classes, class_inherits, x = x),
+     S7_S3 = !isS4(x) &&
+@@ -350,6 +354,18 @@
+   )
+ }
+ 
++# An S4 object inherits from an S7 class that is registered with S4
++# when its S4 class extends the registered S4 class,
++# as for an S4 subclass created with `setClass(contains = S4_contains(class))`
++# or with `contains =` naming the registered class.
++S4_inherits_S7 <- function(x, what) {
++  name <- S7_class_name(what)
++  def <- methods::getClassDef(name)
++  !is.null(def) &&
++    !is.null(S4_registered_S7_class(def)) &&
++    methods::is(x, name)
++}
++
+ class_inherits_external <- function(x, what) {
+   if (!inherits(x, "S7_object")) {
+     return(FALSE)
+@@ -460,7 +476,7 @@
+     missing = "MISSING",
+     base = base_class(x),
+     S3 = class(x),
+-    S4 = S4_class_dispatch(methods::getClass(class(x))),
++    S4 = S4_obj_dispatch(x),
+     S7 = class(x) # = class_dispatch(S7_class(x))
+   )
+ }
+diff -ruN S7-1.0.0/R/generic-spec.R S7/R/generic-spec.R
+--- S7-1.0.0/R/generic-spec.R
++++ S7/R/generic-spec.R
+@@ -10,7 +10,10 @@
+     x <- deprecated_target(x)
+   }
+ 
+-  if (is_generic(x)) {
++  if (!is.null(S7 <- S4_generic_S7(x))) {
++    # An S4 generic created by S4_generic() stands for its S7 generic
++    S7
++  } else if (is_generic(x)) {
+     x
+   } else if (is.function(x)) {
+     as_S3_generic(x, call = call)
+diff -ruN S7-1.0.0/R/method-introspect.R S7/R/method-introspect.R
+--- S7-1.0.0/R/method-introspect.R
++++ S7/R/method-introspect.R
+@@ -41,6 +41,7 @@
+   if (is_deprecated_generic(generic)) {
+     generic <- deprecated_target(generic)
+   }
++  generic <- S4_generic_S7(generic) %||% generic
+   check_is_S7(generic, S7_generic)
+   dispatch <- as_dispatch(generic, class = class, object = object)
+ 
+@@ -86,6 +87,7 @@
+   if (is_deprecated_generic(generic)) {
+     generic <- deprecated_target(generic)
+   }
++  generic <- S4_generic_S7(generic) %||% generic
+   check_is_S7(generic, S7_generic)
+   dispatch <- as_dispatch(generic, class = class, object = object)
+   dispatch <- lapply(dispatch, c, "ANY")
+diff -ruN S7-1.0.0/src/prop.c S7/src/prop.c
+--- S7-1.0.0/src/prop.c
++++ S7/src/prop.c
+@@ -94,7 +94,9 @@
+ 
+   // will signal error
+   eval_here(Rf_lang2(check_is_S7, object));
+-  while(1);
++  // check_is_S7() returned: it and is_s7_object() disagree.
++  // Error instead of looping forever.
++  Rf_error("Internal error: `object` is an S7 object for check_is_S7() only.");
+ }
+ 
+ 
+@@ -206,7 +208,11 @@
+ 
+ static inline
+ Rboolean is_s7_object(SEXP object) {
+-  return inherits2(object, "S7_object");
++  // An S4 subclass of an abstract S7 class has no "S7_object" in its class,
++  // but carries the stored class in its `_S7_class` slot. Agree with
++  // has_S7_class() in R, which signal_is_not_S7() relies on to signal.
++  return inherits2(object, "S7_object") ||
++    (Rf_isS4(object) && get_S7_class(object) != R_NilValue);
+ }
+ 
+ static inline

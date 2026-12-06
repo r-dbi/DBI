@@ -1,0 +1,57 @@
+Package: S7
+Title: An Object Oriented System Meant to Become a Successor to S3 and
+        S4
+Version: 1.0.0.9000
+Authors@R: c(
+    person("Object-Oriented Programming Working Group", role = "cph"),
+    person("Davis", "Vaughan", role = "aut"),
+    person("Jim", "Hester", role = "aut",
+           comment = c(ORCID = "0000-0002-2739-7082")),
+    person("Tomasz", "Kalinowski", role = "aut"),
+    person("Will", "Landau", role = "aut"),
+    person("Michael", "Lawrence", role = "aut"),
+    person("Martin", "Maechler", role = "aut",
+           comment = c(ORCID = "0000-0002-8685-9910")),
+    person("Luke", "Tierney", role = "aut"),
+    person("Hadley", "Wickham", , "hadley@posit.co", role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0003-4757-117X"))
+  )
+Description: A new object oriented programming system designed to be a
+    successor to S3 and S4. It includes formal class, generic, and method
+    specification, and a limited form of multiple dispatch. It has been
+    designed and implemented collaboratively by the R Consortium
+    Object-Oriented Programming Working Group, which includes
+    representatives from R-Core, 'Bioconductor', 'Posit'/'tidyverse', and
+    the wider R community.
+    This is a copy of S7 1.0.0 adapted for an experiment in
+    <https://github.com/r-dbi/DBI/pull/795>, not a release of S7:
+    report problems with it there, not to the S7 maintainer.
+License: MIT + file LICENSE
+URL: https://rconsortium.github.io/S7/,
+        https://github.com/RConsortium/S7
+BugReports: https://github.com/RConsortium/S7/issues
+Depends: R (>= 4.2.0)
+Imports: methods, utils
+Suggests: bench, callr, covr, knitr, lifecycle, rmarkdown, testthat (>=
+        3.3.0), tibble, withr
+VignetteBuilder: knitr
+Config/build/compilation-database: true
+Config/Needs/website: sloop
+Config/testthat/edition: 3
+Config/testthat/parallel: TRUE
+Config/testthat/start-first: external-generic
+Encoding: UTF-8
+Config/roxygen2/version: 8.1.1
+NeedsCompilation: yes
+Packaged: 2026-11-16 14:24:07 UTC; hadleywickham
+Author: Object-Oriented Programming Working Group [cph],
+  Davis Vaughan [aut],
+  Jim Hester [aut] (ORCID: <https://orcid.org/0000-0002-2739-7082>),
+  Tomasz Kalinowski [aut],
+  Will Landau [aut],
+  Michael Lawrence [aut],
+  Martin Maechler [aut] (ORCID: <https://orcid.org/0000-0002-8685-9910>),
+  Luke Tierney [aut],
+  Hadley Wickham [aut, cre] (ORCID:
+    <https://orcid.org/0000-0003-4757-117X>)
+Maintainer: Hadley Wickham <hadley@posit.co>

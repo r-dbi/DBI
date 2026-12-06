@@ -1,0 +1,7 @@
+DBI 1.3.0.9018 from $WORK/lib/s7gen 
+DBIConnection is an S7 class: FALSE 
+dbConnect is an S7 generic: TRUE 
+
+## RSQLite 3.53.3 
+Error: Functions found when exporting methods from the namespace ‘RSQLite’ which are not S4 generic: ‘dbConnect’, ‘dbDisconnect’
+Execution halted

@@ -1,0 +1,6 @@
+abstract = TRUE, method dispatch: error: Can't find method for `g(S4<C4>)`.
+abstract = TRUE, S7_inherits(): FALSE
+abstract = TRUE, prop(): did not return within 5 s
+abstract = FALSE, method dispatch: found
+abstract = FALSE, S7_inherits(): TRUE
+abstract = FALSE, prop(): 1

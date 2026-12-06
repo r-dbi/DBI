@@ -1,0 +1,14 @@
+
+## install viaimport 
+Creating a generic function for ‘dbConnect’ from package ‘DBI’ in package ‘viaimport’
+Creating a generic function for ‘dbDisconnect’ from package ‘DBI’ in package ‘viaimport’
+* DONE (viaimport)
+
+## install vias7 
+* DONE (vias7)
+
+## use viaimport 
+error: Can't find method for `dbConnect(S4<ImpDriver>)`. 
+
+## use vias7 
+DBI::dbConnect() returns S7mConnection; DBI::dbGetQuery() method: DBIConnection; DBI::dbDisconnect(): TRUE; vias7::dbConnect is S7_generic 

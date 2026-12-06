@@ -1,0 +1,50 @@
+DBI 1.3.0.9018 from $WORK/lib/s7 
+DBIConnection is an S7 class: TRUE 
+dbConnect is an S7 generic: FALSE 
+
+## RSQLite 3.53.3 
+class: SQLiteConnection
+is(con, 'DBIConnection'): TRUE
+inherits(con, 'DBIConnection'): TRUE
+is(con): SQLiteConnection DBIConnection    DBIObject       
+validObject(con): TRUE
+isVirtualClass('DBIConnection'): TRUE
+dbGetQuery(): 1
+dbReadTable() rows: 32
+is(res, 'DBIResult'): TRUE
+dbFetch() rows: 32
+<SQLiteConnection>
+  Path: 
+  Extensions: TRUE
+show(con): <SQLiteConnection>
+attr(con, '.dbi'): NULL
+con@.dbi: error: no slot of name ".dbi" for this object of class "SQLiteConnection"
+S7::prop(con, '.dbi'): error: `new("SQLiteConnection", ptr = <pointer: 0x...>, dbname = "", ` must be an <S7_object>, not a S4<SQL
+S7::S7_inherits(con, DBI:::DBIConnection): FALSE
+has attribute _S7_class: FALSE
+selectMethod('dbGetQuery')@defined: DBIConnection
+dbDisconnect(): TRUE
+
+## duckdb 2.0.1 
+class: duckdb_connection
+is(con, 'DBIConnection'): TRUE
+inherits(con, 'DBIConnection'): TRUE
+is(con): duckdb_connection DBIConnection     DBIObject        
+validObject(con): TRUE
+isVirtualClass('DBIConnection'): TRUE
+dbGetQuery(): 1
+dbReadTable() rows: 32
+is(res, 'DBIResult'): TRUE
+dbFetch() rows: 32
+<duckdb_connection d14c0 driver=<duckdb_driver dbdir=':memory:' read_only=FALSE bigint=numeric>>
+show(con): <duckdb_connection d14c0 drive
+attr(con, '.dbi'): NULL
+con@.dbi: error: no slot of name ".dbi" for this object of class "duckdb_connection"
+S7::prop(con, '.dbi'): error: `new("duckdb_connection", conn_ref = <pointer: 0x...>, ` must be an <S7_object>, not a S4<duckdb_con
+S7::S7_inherits(con, DBI:::DBIConnection): FALSE
+has attribute _S7_class: FALSE
+selectMethod('dbGetQuery')@defined: DBIConnection
+dbDisconnect(): TRUE
+
+## showMethods('dbConnect')
+showMethods(DBI::dbConnect): Function: dbConnect (package DBI) drv="DBIConnector"                drv="duckdb_driver"               drv="SQLiteConnection"            drv="SQLiteDriver"                                                 

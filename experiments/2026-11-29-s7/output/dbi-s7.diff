@@ -1,0 +1,74 @@
+--- main/DESCRIPTION
++++ s7/DESCRIPTION
+@@ -67,3 +67,5 @@
+ Config/testthat/edition: 3
+ Encoding: UTF-8
+ Roxygen: list(markdown = TRUE)
++Imports:
++    S7 (>= 1.0.0)
+--- main/NAMESPACE
++++ s7/NAMESPACE
+@@ -132,3 +132,4 @@
+ exportMethods(sqlInterpolate)
+ exportMethods(sqlParseVariables)
+ import(methods)
++import(S7)
+--- main/R/01-DBIObject.R
++++ s7/R/01-DBIObject.R
+@@ -42,4 +42,5 @@
+ #' dbDisconnect(con)
+ #' @export
+ #' @name DBIObject-class
+-setClass("DBIObject", "VIRTUAL")
++DBIObject <- new_class("DBIObject", package = NULL, abstract = TRUE)
++S4_register(DBIObject)
+--- main/R/02-DBIDriver.R
++++ s7/R/02-DBIDriver.R
+@@ -11,7 +11,8 @@
+ #' @family DBI classes
+ #' @family DBIDriver generics
+ #' @export
+-setClass("DBIDriver", contains = c("DBIObject", "VIRTUAL"))
++DBIDriver <- new_class("DBIDriver", parent = DBIObject, package = NULL, abstract = TRUE)
++S4_register(DBIDriver)
+ 
+ show_driver <- function(object) {
+   cat("<", is(object)[1], ">\n", sep = "")
+--- main/R/03-DBIConnection.R
++++ s7/R/03-DBIConnection.R
+@@ -20,7 +20,10 @@
+ #' dbDisconnect(con)
+ #' }
+ #' @export
+-setClass("DBIConnection", contains = c("DBIObject", "VIRTUAL"))
++DBIConnection <- new_class("DBIConnection", parent = DBIObject, package = NULL, abstract = TRUE,
++properties = list(.dbi = class_list),
++)
++S4_register(DBIConnection)
+ 
+ show_connection <- function(object) {
+   cat("<", is(object)[1], ">\n", sep = "")
+--- main/R/04-DBIResult.R
++++ s7/R/04-DBIResult.R
+@@ -17,7 +17,8 @@
+ #' @family DBI classes
+ #' @family DBIResult generics
+ #' @export
+-setClass("DBIResult", contains = c("DBIObject", "VIRTUAL"))
++DBIResult <- new_class("DBIResult", parent = DBIObject, package = NULL, abstract = TRUE)
++S4_register(DBIResult)
+ 
+ show_result <- function(object) {
+   cat("<", is(object)[1], ">\n", sep = "")
+--- main/R/07-DBIResultArrow.R
++++ s7/R/07-DBIResultArrow.R
+@@ -16,7 +16,8 @@
+ #' @family DBI classes
+ #' @family DBIResultArrow generics
+ #' @export
+-setClass("DBIResultArrow", contains = c("DBIObject", "VIRTUAL"))
++DBIResultArrow <- new_class("DBIResultArrow", parent = DBIObject, package = NULL, abstract = TRUE)
++S4_register(DBIResultArrow)
+ 
+ #' @rdname DBIResultArrow-class
+ #' @export
