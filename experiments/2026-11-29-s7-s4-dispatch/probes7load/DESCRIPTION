@@ -1,0 +1,10 @@
+Package: probes7load
+Title: Minimal S7 DBI Backend That Defines Its Classes and Methods at Load Time
+Version: 0.0.1
+Authors@R: person("A", "Probe", , "probe@example.com", role = c("aut", "cre"))
+Description: The S7 backend 'probes7' of the record 2026-11-29-s7-vendored,
+    with its classes and methods defined in .onLoad instead of at top level,
+    used to probe whether that avoids freezing DBI's classes at installation.
+License: CC0
+Imports: DBI, methods, S7
+Encoding: UTF-8

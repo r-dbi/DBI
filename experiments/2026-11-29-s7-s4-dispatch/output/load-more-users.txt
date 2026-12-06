@@ -1,0 +1,26 @@
+### probeuser and probeload installed against main, loaded with main
+DBI from main ; probeuser from pu2-main ; probeload from pl-main 
+  frozen at installation (.__C__ and .__T__): .__C__DBIConnection     .__C__DBIObject         .__C__UserTopConnection
+  loadNamespace('probeuser'), which loads probeload: ok
+  slots of DBIConnection in the class cache after loading probeuser: NULL
+  the cached DBIConnection is DBI's own: FALSE
+  new_top(): attributes: class state
+  new_top(): validObject(): valid
+  new_top(): dbGetQuery(): 1
+  new_load(): attributes: class state
+  new_load(): validObject(): valid
+  new_load(): dbGetQuery(): 1
+
+### probeuser and probeload installed against main, loaded with s7m
+DBI from s7m ; probeuser from pu2-main ; probeload from pl-main 
+  frozen at installation (.__C__ and .__T__): .__C__DBIConnection     .__C__DBIObject         .__C__UserTopConnection
+  loadNamespace('probeuser'), which loads probeload: ok
+  slots of DBIConnection in the class cache after loading probeuser: _S7_class   _S7_version .dbi       
+  the cached DBIConnection is DBI's own: FALSE
+  new_top(): attributes: class state
+  new_top(): validObject(): valid
+  new_top(): dbGetQuery(): 1
+  new_load(): attributes: _S7_class   _S7_version .dbi        class       state      
+  new_load(): validObject(): valid
+  new_load(): dbGetQuery(): 1
+

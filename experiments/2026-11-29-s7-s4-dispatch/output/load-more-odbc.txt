@@ -1,0 +1,55 @@
+### ODBC driver manager and drivers
+libsqliteodbc 0.99991-1build1
+odbcinst 2.3.12-1ubuntu0.24.04.1
+unixodbc 2.3.12-1ubuntu0.24.04.1
+
+### DBI variant main
+DBI from main ; odbc 1.7.2 from backends built R 4.5.0; x86_64-pc-linux-gnu; 2026-10-03 04:20:02 UTC; unix 
+  odbc::odbcListDrivers()$name: SQLite  SQLite3
+  dbConnect(odbc::odbc(), driver = 'SQLite3'): SQLite
+  dbGetQuery(): 1
+  slots of the connection's class: connectionString encoding         info             ptr              quote           
+  con@.dbi: simpleError no slot of name ".dbi" for this object of class "SQLite"
+  validObject(con): valid
+  dbQuoteIdentifier(con, SQL('x')): x
+  odbc's method for OdbcConnection and SQL, frozen from DBI at installation, is DBI's current one: TRUE
+  getMethod('dbGetQuery', c('DBIConnection', 'character'), asNamespace('DBI')), as odbc does for another method: MethodDefinition
+  dbConnect(..., dbms.name = 'MyDBMS'): run-time setClass(): class MyDBMS of package .GlobalEnv; superclasses OdbcConnection DBIConnection DBIObject; slots connectionString encoding info ptr quote; dbGetQuery() gives 1
+
+### DBI variant s7m
+DBI from s7m ; odbc 1.7.2 from backends built R 4.5.0; x86_64-pc-linux-gnu; 2026-10-03 04:20:02 UTC; unix 
+  odbc::odbcListDrivers()$name: SQLite  SQLite3
+  dbConnect(odbc::odbc(), driver = 'SQLite3'): SQLite
+  dbGetQuery(): 1
+  slots of the connection's class: connectionString encoding         info             ptr              quote           
+  con@.dbi: simpleError no slot of name ".dbi" for this object of class "SQLite"
+  validObject(con): valid
+  dbQuoteIdentifier(con, SQL('x')): x
+  odbc's method for OdbcConnection and SQL, frozen from DBI at installation, is DBI's current one: TRUE
+  getMethod('dbGetQuery', c('DBIConnection', 'character'), asNamespace('DBI')), as odbc does for another method: MethodDefinition
+  dbConnect(..., dbms.name = 'MyDBMS'): run-time setClass(): class MyDBMS of package .GlobalEnv; superclasses OdbcConnection DBIConnection DBIObject; slots _S7_class _S7_version .dbi connectionString encoding info ptr quote; dbGetQuery() gives 1
+
+### DBI variant stamp
+DBI from stamp ; odbc 1.7.2 from backends built R 4.5.0; x86_64-pc-linux-gnu; 2026-10-03 04:20:02 UTC; unix 
+  odbc::odbcListDrivers()$name: SQLite  SQLite3
+  dbConnect(odbc::odbc(), driver = 'SQLite3'): DBI_stale_backend Package 'odbc' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'odbc::OdbcDriv
+  dbConnect(..., dbms.name = 'MyDBMS'): run-time setClass(): DBI_stale_backend Package 'odbc' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'odbc::OdbcDriv
+
+### DBI variant s7stamp
+DBI from s7stamp ; odbc 1.7.2 from backends built R 4.5.0; x86_64-pc-linux-gnu; 2026-10-03 04:20:02 UTC; unix 
+  odbc::odbcListDrivers()$name: SQLite  SQLite3
+  dbConnect(odbc::odbc(), driver = 'SQLite3'): DBI_stale_backend Package 'odbc' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'odbc::OdbcDriv
+  dbConnect(..., dbms.name = 'MyDBMS'): run-time setClass(): DBI_stale_backend Package 'odbc' was installed against an older version of DBI and must be reinstalled for DBI 1.3.0.9018: its class 'odbc::OdbcDriv
+
+### DBI variant stamp, R_DBI_STALE_BACKEND=none
+DBI from stamp ; odbc 1.7.2 from backends built R 4.5.0; x86_64-pc-linux-gnu; 2026-10-03 04:20:02 UTC; unix 
+  odbc::odbcListDrivers()$name: SQLite  SQLite3
+  dbConnect(odbc::odbc(), driver = 'SQLite3'): SQLite
+  dbGetQuery(): 1
+  slots of the connection's class: connectionString encoding         info             ptr              quote           
+  con@.dbi: simpleError no slot of name ".dbi" for this object of class "SQLite"
+  validObject(con): valid
+  dbQuoteIdentifier(con, SQL('x')): x
+  odbc's method for OdbcConnection and SQL, frozen from DBI at installation, is DBI's current one: TRUE
+  getMethod('dbGetQuery', c('DBIConnection', 'character'), asNamespace('DBI')), as odbc does for another method: MethodDefinition
+  dbConnect(..., dbms.name = 'MyDBMS'): run-time setClass(): class MyDBMS of package .GlobalEnv; superclasses OdbcConnection DBIConnection DBIObject; slots .dbi_abi connectionString encoding info ptr quote; dbGetQuery() gives 1

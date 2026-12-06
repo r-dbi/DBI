@@ -1,0 +1,122 @@
+DBI 1.3.0.9018 from s7v 
+
+# RSQLite 3.54.1 
+Built: R 4.5.0; x86_64-pc-linux-gnu; 2026-11-29 04:13:49 UTC; unix 
+Repository: RSPM
+Packaged: 2026-11-28 00:04:45 UTC; runner
+Depends: R (>= 3.1.0)
+Imports: bit64, blob (>= 1.2.0), DBI (>= 1.2.0), memoise, methods, rlang
+LinkingTo: cpp11 (>= 0.4.0)
+
+## As installed, from the lazy-load database
+Class definitions (.__C__): SQLiteConnection, SQLiteDriver, SQLiteResult 
+Method tables (.__T__<generic>:<package of the generic>): dbAppendTable:DBI, dbBegin:DBI, dbBeginTransaction:RSQLite, dbBind:DBI, dbClearResult:DBI, dbColumnInfo:DBI, dbCommit:DBI, dbConnect:DBI, dbDataType:DBI, dbDisconnect:DBI, dbExistsTable:DBI, dbFetch:DBI, dbGetException:DBI, dbGetInfo:DBI, dbGetPreparedQuery:RSQLite, dbGetRowCount:DBI, dbGetRowsAffected:DBI, dbGetStatement:DBI, dbHasCompleted:DBI, dbIsValid:DBI, dbListObjects:DBI, dbListResults:DBI, dbListTables:DBI, dbQuoteIdentifier:DBI, dbReadTable:DBI, dbRemoveTable:DBI, dbRollback:DBI, dbSendPreparedQuery:RSQLite, dbSendQuery:DBI, dbUnloadDriver:DBI, dbUnquoteIdentifier:DBI, dbWriteTable:DBI, fetch:DBI, isSQLKeyword:DBI, make.db.names:DBI, show:methods, sqlData:DBI, SQLKeywords:DBI 
+Signatures in the tables for DBI's generics:
+  dbAppendTable: SQLiteConnection
+  dbBegin: SQLiteConnection
+  dbBind: SQLiteResult
+  dbClearResult: SQLiteResult
+  dbColumnInfo: SQLiteResult
+  dbCommit: SQLiteConnection
+  dbConnect: SQLiteConnection, SQLiteDriver
+  dbDataType: SQLiteConnection, SQLiteDriver
+  dbDisconnect: SQLiteConnection
+  dbExistsTable: SQLiteConnection#character, SQLiteConnection#Id
+  dbFetch: SQLiteResult
+  dbGetException: SQLiteConnection
+  dbGetInfo: SQLiteConnection, SQLiteDriver
+  dbGetRowCount: SQLiteResult
+  dbGetRowsAffected: SQLiteResult
+  dbGetStatement: SQLiteResult
+  dbHasCompleted: SQLiteResult
+  dbIsValid: SQLiteConnection, SQLiteDriver, SQLiteResult
+  dbListObjects: SQLiteConnection
+  dbListResults: SQLiteConnection
+  dbListTables: SQLiteConnection
+  dbQuoteIdentifier: SQLiteConnection#character, SQLiteConnection#SQL
+  dbReadTable: SQLiteConnection#character
+  dbRemoveTable: SQLiteConnection#character
+  dbRollback: SQLiteConnection
+  dbSendQuery: SQLiteConnection#character
+  dbUnloadDriver: SQLiteDriver
+  dbUnquoteIdentifier: SQLiteConnection#SQL
+  dbWriteTable: SQLiteConnection#character#character, SQLiteConnection#character#data.frame
+  fetch: SQLiteResult
+  isSQLKeyword: SQLiteConnection#character
+  make.db.names: SQLiteConnection#character
+  sqlData: SQLiteConnection
+  SQLKeywords: SQLiteConnection
+Generics: dbBeginTransaction (package RSQLite), dbGetPreparedQuery (package RSQLite), dbSendPreparedQuery (package RSQLite) 
+Class definition of SQLiteConnection:
+  slots: ptr=externalptr, dbname=character, loadable.extensions=logical, flags=integer, vfs=character, ref=environment, bigint=character, extended_types=logical, check_utf8=logical 
+  superclasses (contains):
+    DBIConnection: distance 1, stored in package RSQLite
+    DBIObject: distance 2, by DBIConnection, stored in package RSQLite
+  prototype attributes: ptr, dbname, loadable.extensions, flags, vfs, ref, bigint, extended_types, check_utf8 
+
+## After loading
+Method tables added at load:  
+getClass("SQLiteConnection") has the installed slots and superclasses: TRUE
+DBIConnection now:
+  slots: .dbi=list, _S7_class=ANY, _S7_version=integer 
+  superclasses (contains):
+    DBIObject: distance 1, stored in package DBI
+  prototype attributes: .dbi, _S7_class, _S7_version 
+
+# duckdb 2.0.1 
+Built: R 4.5.0; x86_64-pc-linux-gnu; 2026-11-24 05:24:55 UTC; unix 
+Repository: RSPM
+Packaged: 2026-11-21 20:06:06 UTC; runner
+Depends: DBI, R (>= 4.2.0)
+Imports: methods, utils
+LinkingTo: 
+
+## As installed, from the lazy-load database
+Class definitions (.__C__): duckdb_connection, duckdb_driver, duckdb_explain, duckdb_result, duckdb_result_arrow 
+Method tables (.__T__<generic>:<package of the generic>): dbAppendTable:DBI, dbBegin:DBI, dbBind:DBI, dbBindArrow:DBI, dbClearResult:DBI, dbColumnInfo:DBI, dbCommit:DBI, dbConnect:DBI, dbDataType:DBI, dbDisconnect:DBI, dbExistsTable:DBI, dbFetch:DBI, dbFetchArrow:DBI, dbFetchArrowChunk:DBI, dbGetInfo:DBI, dbGetRowCount:DBI, dbGetRowsAffected:DBI, dbGetStatement:DBI, dbHasCompleted:DBI, dbIsValid:DBI, dbListFields:DBI, dbListTables:DBI, dbQuoteIdentifier:DBI, dbQuoteLiteral:DBI, dbRemoveTable:DBI, dbRollback:DBI, dbSendQuery:DBI, dbSendQueryArrow:DBI, dbWriteTable:DBI, show:methods 
+Signatures in the tables for DBI's generics:
+  dbAppendTable: duckdb_connection
+  dbBegin: duckdb_connection
+  dbBind: duckdb_result, duckdb_result_arrow
+  dbBindArrow: duckdb_result_arrow
+  dbClearResult: duckdb_result, duckdb_result_arrow
+  dbColumnInfo: duckdb_result, duckdb_result_arrow
+  dbCommit: duckdb_connection
+  dbConnect: duckdb_driver
+  dbDataType: duckdb_connection, duckdb_driver
+  dbDisconnect: duckdb_connection
+  dbExistsTable: duckdb_connection#ANY
+  dbFetch: duckdb_result
+  dbFetchArrow: duckdb_result_arrow
+  dbFetchArrowChunk: duckdb_result_arrow
+  dbGetInfo: duckdb_connection, duckdb_driver, duckdb_result
+  dbGetRowCount: duckdb_result, duckdb_result_arrow
+  dbGetRowsAffected: duckdb_result, duckdb_result_arrow
+  dbGetStatement: duckdb_result, duckdb_result_arrow
+  dbHasCompleted: duckdb_result, duckdb_result_arrow
+  dbIsValid: duckdb_connection, duckdb_driver, duckdb_result, duckdb_result_arrow
+  dbListFields: duckdb_connection#character, duckdb_connection#Id
+  dbListTables: duckdb_connection
+  dbQuoteIdentifier: duckdb_connection#ANY, duckdb_connection#character, duckdb_connection#Id, duckdb_connection#SQL
+  dbQuoteLiteral: duckdb_connection
+  dbRemoveTable: duckdb_connection#character
+  dbRollback: duckdb_connection
+  dbSendQuery: duckdb_connection#character
+  dbSendQueryArrow: duckdb_connection#character
+  dbWriteTable: duckdb_connection#character#data.frame
+Generics: none 
+Class definition of duckdb_connection:
+  slots: conn_ref=externalptr, driver=duckdb_driver, debug=logical, convert_opts=list, reserved_words=character, timezone_out=character, tz_out_convert=character, bigint=character 
+  superclasses (contains):
+    DBIConnection: distance 1, stored in package duckdb
+    DBIObject: distance 2, by DBIConnection, stored in package duckdb
+  prototype attributes: conn_ref, driver, debug, convert_opts, reserved_words, timezone_out, tz_out_convert, bigint 
+
+## After loading
+Method tables added at load:  
+getClass("duckdb_connection") has the installed slots and superclasses: TRUE
+DBIConnection now:
+  slots: .dbi=list, _S7_class=ANY, _S7_version=integer 
+  superclasses (contains):
+    DBIObject: distance 1, stored in package DBI
+  prototype attributes: .dbi, _S7_class, _S7_version 

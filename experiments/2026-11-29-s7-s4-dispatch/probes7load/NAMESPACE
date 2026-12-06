@@ -1,0 +1,6 @@
+import(S7)
+importFrom(DBI, DBIConnection, DBIDriver, DBIResult)
+importFrom(DBI, dbConnect, dbDisconnect, dbGetQuery)
+importMethodsFrom(DBI, dbSendQuery, dbFetch, dbClearResult, dbHasCompleted, dbIsValid, dbGetStatement)
+importFrom(methods, is)
+export(ProbeS7)

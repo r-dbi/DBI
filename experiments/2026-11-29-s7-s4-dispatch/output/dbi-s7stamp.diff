@@ -1,0 +1,25 @@
+--- s7m/R/01-DBIObject.R
++++ s7stamp/R/01-DBIObject.R
+@@ -42,5 +42,10 @@
+ #' dbDisconnect(con)
+ #' @export
+ #' @name DBIObject-class
+-DBIObject <- new_class("DBIObject", package = NULL, abstract = TRUE)
++DBIObject <- new_class(
++  "DBIObject",
++  package = NULL,
++  abstract = TRUE,
++  properties = list(.dbi_abi = new_property(class_integer, default = 2L))
++)
+ S4_register(DBIObject)
+--- s7m/R/dbConnect.R
++++ s7stamp/R/dbConnect.R
+@@ -38,6 +38,7 @@
+ #' # because dbConnect() doesn't know yet about RSQLite.
+ #' dbListTables(con <- dbConnect(RSQLite::SQLite(), ":memory:"))
+ S4_generic(new_generic("dbConnect", "drv", function(drv, ...) {
++  check_backend(drv)
+   otel_local_active_span("dbConnect", drv)
+   S7_dispatch()
+ }))
+Only in s7stamp/R: stale-check.R

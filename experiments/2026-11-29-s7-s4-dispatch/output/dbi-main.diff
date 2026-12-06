@@ -1,0 +1,139 @@
+--- s7v/DESCRIPTION
++++ main/DESCRIPTION
+@@ -67,5 +67,3 @@
+ Config/testthat/edition: 3
+ Encoding: UTF-8
+ Roxygen: list(markdown = TRUE)
+-Imports:
+-    S7 (>= 1.0.0.9000)
+--- s7v/NAMESPACE
++++ main/NAMESPACE
+@@ -132,5 +132,3 @@
+ exportMethods(sqlInterpolate)
+ exportMethods(sqlParseVariables)
+ import(methods)
+-import(S7)
+-export(DBIObject, DBIDriver, DBIConnection, DBIResult, DBIResultArrow)
+--- s7v/R/01-DBIObject.R
++++ main/R/01-DBIObject.R
+@@ -42,5 +42,4 @@
+ #' dbDisconnect(con)
+ #' @export
+ #' @name DBIObject-class
+-DBIObject <- new_class("DBIObject", package = NULL, abstract = TRUE)
+-S4_register(DBIObject)
++setClass("DBIObject", "VIRTUAL")
+--- s7v/R/02-DBIDriver.R
++++ main/R/02-DBIDriver.R
+@@ -11,8 +11,7 @@
+ #' @family DBI classes
+ #' @family DBIDriver generics
+ #' @export
+-DBIDriver <- new_class("DBIDriver", parent = DBIObject, package = NULL, abstract = TRUE)
+-S4_register(DBIDriver)
++setClass("DBIDriver", contains = c("DBIObject", "VIRTUAL"))
+ 
+ show_driver <- function(object) {
+   cat("<", is(object)[1], ">\n", sep = "")
+--- s7v/R/03-DBIConnection.R
++++ main/R/03-DBIConnection.R
+@@ -20,10 +20,7 @@
+ #' dbDisconnect(con)
+ #' }
+ #' @export
+-DBIConnection <- new_class("DBIConnection", parent = DBIObject, package = NULL, abstract = TRUE,
+-  properties = list(.dbi = class_list)
+-)
+-S4_register(DBIConnection)
++setClass("DBIConnection", contains = c("DBIObject", "VIRTUAL"))
+ 
+ show_connection <- function(object) {
+   cat("<", is(object)[1], ">\n", sep = "")
+--- s7v/R/04-DBIResult.R
++++ main/R/04-DBIResult.R
+@@ -17,8 +17,7 @@
+ #' @family DBI classes
+ #' @family DBIResult generics
+ #' @export
+-DBIResult <- new_class("DBIResult", parent = DBIObject, package = NULL, abstract = TRUE)
+-S4_register(DBIResult)
++setClass("DBIResult", contains = c("DBIObject", "VIRTUAL"))
+ 
+ show_result <- function(object) {
+   cat("<", is(object)[1], ">\n", sep = "")
+--- s7v/R/07-DBIResultArrow.R
++++ main/R/07-DBIResultArrow.R
+@@ -16,8 +16,7 @@
+ #' @family DBI classes
+ #' @family DBIResultArrow generics
+ #' @export
+-DBIResultArrow <- new_class("DBIResultArrow", parent = DBIObject, package = NULL, abstract = TRUE)
+-S4_register(DBIResultArrow)
++setClass("DBIResultArrow", contains = c("DBIObject", "VIRTUAL"))
+ 
+ #' @rdname DBIResultArrow-class
+ #' @export
+--- s7v/R/dbConnect.R
++++ main/R/dbConnect.R
+@@ -37,7 +37,11 @@
+ #' # This code fails when RSQLite isn't loaded yet,
+ #' # because dbConnect() doesn't know yet about RSQLite.
+ #' dbListTables(con <- dbConnect(RSQLite::SQLite(), ":memory:"))
+-S4_generic(new_generic("dbConnect", "drv", function(drv, ...) {
+-  otel_local_active_span("dbConnect", drv)
+-  S7_dispatch()
+-}))
++setGeneric(
++  "dbConnect",
++  def = function(drv, ...) {
++    otel_local_active_span("dbConnect", drv)
++    standardGeneric("dbConnect")
++  },
++  valueClass = "DBIConnection"
++)
+--- s7v/R/dbConnect_DBIConnector.R
++++ main/R/dbConnect_DBIConnector.R
+@@ -27,4 +27,4 @@
+ }
+ #' @rdname hidden_aliases
+ #' @export
+-method(dbConnect, methods::getClass("DBIConnector")) <- dbConnect_DBIConnector
++setMethod("dbConnect", signature("DBIConnector"), dbConnect_DBIConnector)
+--- s7v/R/dbDisconnect.R
++++ main/R/dbDisconnect.R
+@@ -14,7 +14,7 @@
+ #' @examplesIf requireNamespace("RSQLite", quietly = TRUE)
+ #' con <- dbConnect(RSQLite::SQLite(), ":memory:")
+ #' dbDisconnect(con)
+-S4_generic(new_generic("dbDisconnect", "conn", function(conn, ...) {
++setGeneric("dbDisconnect", def = function(conn, ...) {
+   otel_local_active_span("dbDisconnect", conn)
+-  S7_dispatch()
+-}))
++  standardGeneric("dbDisconnect")
++})
+--- s7v/R/dbGetQuery.R
++++ main/R/dbGetQuery.R
+@@ -54,7 +54,7 @@
+ #' )
+ #'
+ #' dbDisconnect(con)
+-S4_generic(new_generic("dbGetQuery", c("conn", "statement"), function(conn, statement, ...) {
++setGeneric("dbGetQuery", def = function(conn, statement, ...) {
+   otel_query_local_active_span(conn, statement)
+-  S7_dispatch()
+-}))
++  standardGeneric("dbGetQuery")
++})
+--- s7v/R/dbGetQuery_DBIConnection_character.R
++++ main/R/dbGetQuery_DBIConnection_character.R
+@@ -9,5 +9,8 @@
+ }
+ #' @rdname hidden_aliases
+ #' @export
+-method(dbGetQuery, list(DBIConnection, class_character)) <-
++setMethod(
++  "dbGetQuery",
++  signature("DBIConnection", "character"),
+   dbGetQuery_DBIConnection_character
++)

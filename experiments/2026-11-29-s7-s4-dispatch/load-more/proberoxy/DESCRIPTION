@@ -1,0 +1,9 @@
+Package: proberoxy
+Title: Minimal Backend With Classes Defined at Load Time, Documented With Roxygen
+Version: 0.0.1
+Authors@R: person("A", "Probe", , "probe@example.com", role = c("aut", "cre"))
+Description: The backend 'probeload' with roxygen comments instead of a
+    hand-written NAMESPACE and Rd files.
+License: CC0
+Imports: DBI, methods
+Encoding: UTF-8
