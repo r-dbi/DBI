@@ -291,6 +291,23 @@ dbListTables(con &lt;- dbConnect(RSQLite::SQLite(), ":memory:"))
 <h3>Value</h3>
 <p><code>dbDisconnect()</code> returns <code>TRUE</code>, invisibly.
 </p>
+<h3>Connection lifetime in packages</h3>
+<p>For a short-lived connection opened inside a function, use
+<code>on.exit()</code> so it is disconnected even if the function exits with an
+error. <code>withr::defer()</code> is an alternative when using the withr package. For
+applications that need to reuse connections, consider delegating their
+lifetime to the <a href="https://rstudio.github.io/pool/">pool package</a>, which
+provides <code>dbPool()</code> for this use.
+</p>
+<p>A package that manages a singleton connection can keep it in a
+package-level environment and register a finalizer that closes over the
+connection. Because that environment stays reachable while the package is
+loaded, the finalizer does not run during normal operation. Set
+<code>onexit = TRUE</code> to run it when R exits, and also disconnect the connection
+from the package's <code>.onUnload()</code> hook. Before disconnecting, check
+<code>dbIsValid()</code> because callers may already have closed the connection. The
+finalizer pattern is exercised in the package tests.
+</p>
 <h3>Failure modes</h3>
 <p>A warning is issued on garbage collection when a connection has been
 released without calling <code>dbDisconnect()</code>,
@@ -302,6 +319,41 @@ or invalid connection.
 <pre class="r"><code class="language-R">
 con &lt;- dbConnect(RSQLite::SQLite(), ":memory:")
 dbDisconnect(con)
+
+with_db &lt;- function() {
+  con &lt;- dbConnect(RSQLite::SQLite(), ":memory:")
+  on.exit(dbDisconnect(con))
+  dbGetQuery(con, "SELECT 1")
+}
+with_db()
+
+# In a package, keep a singleton connection reachable until shutdown.
+.db_env &lt;- new.env(parent = emptyenv())
+.db_con &lt;- function() {
+  has_connection &lt;- exists("con", .db_env, inherits = FALSE)
+  if (has_connection &amp;&amp; dbIsValid(.db_env\$con)) {
+    return(.db_env\$con)
+  }
+  con &lt;- dbConnect(RSQLite::SQLite(), ":memory:")
+  reg.finalizer(
+    .db_env,
+    function(env) {
+      if (dbIsValid(con)) dbDisconnect(con)
+    },
+    onexit = TRUE
+  )
+  .db_env\$con &lt;- con
+  con
+}
+.onUnload &lt;- function(libpath) {
+  has_connection &lt;- exists("con", .db_env, inherits = FALSE)
+  if (has_connection &amp;&amp; dbIsValid(.db_env\$con)) {
+    dbDisconnect(.db_env\$con)
+  }
+}
+con &lt;- .db_con()
+.onUnload("")
+stopifnot(!dbIsValid(con))
 
 </code></pre>
 <h2 id="dbSendQuery">Execute a query on a given database connection</h2>
