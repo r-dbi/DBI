@@ -1,6 +1,6 @@
 Run: a-mysql
 ADBI_TEST_BACKEND: mysql
-adbi: 312cb97
+adbi: 86287f1
 Specs: 591
 Passed: 170
 Failed: 4

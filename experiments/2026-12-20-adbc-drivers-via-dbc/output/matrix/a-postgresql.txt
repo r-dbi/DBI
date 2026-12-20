@@ -1,6 +1,6 @@
 Run: a-postgresql
 ADBI_TEST_BACKEND: postgresql
-adbi: 312cb97
+adbi: 86287f1
 Specs: 591
 Passed: 373
 Failed: 72

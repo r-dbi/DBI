@@ -1,6 +1,6 @@
 Run: b-duckdb
 ADBI_TEST_BACKEND: duckdb
-adbi: e738563
+adbi: 09402b1
 Specs: 591
 Passed: 487
 Failed: 4

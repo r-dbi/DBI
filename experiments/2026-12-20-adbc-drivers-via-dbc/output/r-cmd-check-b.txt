@@ -50,9 +50,6 @@
 * checking examples ... OK
 * checking for unstated dependencies in ‘tests’ ... OK
 * checking tests ...
-  Running ‘testthat.R’
  OK
 * DONE
-
 Status: OK
-

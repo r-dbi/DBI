@@ -4,11 +4,12 @@
 # directly and through dbCreateTable().
 # Then the same for two drivers that dbc installed outside the default location,
 # loaded by the path of their manifest,
-# and a check of why MariaDB needs ANSI_QUOTES in sql_mode.
+# A check of why MariaDB needs ANSI_QUOTES in sql_mode,
+# and the type that RMariaDB uses for a blob.
 # Usage: Rscript smoke.R
 # Reads the URIs from ADBI_TEST_POSTGRESQL_URI, ADBI_TEST_MYSQL_URI
-# and SMOKE_MARIADB_URI,
-# and the manifests from SMOKE_MYSQL_OLD_MANIFEST and SMOKE_MARIADB_MANIFEST.
+# and SMOKE_MARIADB_URI.
+# Reads the manifests from SMOKE_MYSQL_OLD_MANIFEST and SMOKE_MARIADB_MANIFEST.
 source(file.path(
   dirname(sub(
     "^--file=",
@@ -110,3 +111,7 @@ p(dbCreateTable(con, "smoke_quotes_2", data.frame(a = 1L)))
 p(dbRemoveTable(con, "smoke_quotes"))
 p(dbExecute(con, "DROP TABLE IF EXISTS smoke_quotes"))
 p(dbDisconnect(con))
+
+section("RMariaDB's type for a blob, for comparison")
+p(packageVersion("RMariaDB"))
+p(dbDataType(RMariaDB::MariaDB(), blob::blob(as.raw(1:3))))

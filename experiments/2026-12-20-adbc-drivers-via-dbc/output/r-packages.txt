@@ -1,0 +1,3 @@
+Repository: https://packagemanager.posit.co/cran/__linux__/noble/2026-12-18
+Installed as binaries: 121 packages
+Installed from source: adbcpostgresql

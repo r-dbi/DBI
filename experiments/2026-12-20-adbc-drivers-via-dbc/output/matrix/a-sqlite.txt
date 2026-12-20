@@ -1,6 +1,6 @@
 Run: a-sqlite
 ADBI_TEST_BACKEND: sqlite
-adbi: 312cb97
+adbi: 86287f1
 Specs: 591
 Passed: 511
 Failed: 1

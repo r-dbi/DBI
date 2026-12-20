@@ -1,35 +1,131 @@
-From 6b794b04561f6b7ca5420c18fb016bc7072166d6 Mon Sep 17 00:00:00 2001
+From 48f45f370c6a665f5ec7700391fd540992f22b08 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sun, 20 Dec 2026 18:41:10 +0000
+Date: Sun, 20 Dec 2026 19:39:47 +0000
 Subject: [PATCH 2/2] test: Choose the backend of the DBItest suite with
  `ADBI_TEST_BACKEND`
 
-The DBItest suite ran against adbcsqlite only.
-`ADBI_TEST_BACKEND` now selects `adbcsqlite`, the default, or `adbcpostgresql`,
+The DBItest suite ran against adbcsqlite only, and still does by default.
+`ADBI_TEST_BACKEND` now selects `adbcsqlite` or `adbcpostgresql`,
 or the ADBC Driver Manager drivers `sqlite`, `duckdb`, `postgresql` and `mysql`, such as those that dbc installs.
 PostgreSQL and MySQL read their URI from `ADBI_TEST_POSTGRESQL_URI` and `ADBI_TEST_MYSQL_URI`.
 The placeholder patterns follow the backend, and the tweaks and the skip list stay as they were.
-The suite is skipped when the backend's package, driver or URI is not available.
+A backend that `ADBI_TEST_BACKEND` names but that cannot be used is an error, not a skip,
+so that a test run that has lost its driver or its database fails.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01LRq7jYNkfEvrcfituLLMnD
 ---
- tests/testthat/helper-DBItest.R | 124 ++++++++++++++++++++++++++------
- tests/testthat/test-DBItest.R   |   3 +-
- 2 files changed, 103 insertions(+), 24 deletions(-)
+ tests/testthat/helper-DBItest.R | 112 +++++++++++++++++++++++++++-----
+ tests/testthat/test-DBItest.R   |   6 +-
+ 2 files changed, 101 insertions(+), 17 deletions(-)
 
 diff --git a/tests/testthat/helper-DBItest.R b/tests/testthat/helper-DBItest.R
-index 81c8796..c93fb12 100644
+index 81c8796..ccfc548 100644
 --- a/tests/testthat/helper-DBItest.R
 +++ b/tests/testthat/helper-DBItest.R
-@@ -1,25 +1,103 @@
+@@ -1,25 +1,105 @@
 -if (
--  requireNamespace("DBItest", quietly = TRUE) &&
--    requireNamespace("adbcsqlite", quietly = TRUE)
--) {
--  DBItest::make_context(
--    adbi::adbi(pkg = "adbcsqlite"),
--    list(uri = tempfile("DBItest", fileext = ".sqlite")),
++# adbi's DBItest suite runs against adbcsqlite,
++# unless the environment variable ADBI_TEST_BACKEND names another backend.
++# `adbcsqlite` and `adbcpostgresql` load the driver of that R package.
++# `sqlite`, `duckdb`, `postgresql` and `mysql` load the ADBC Driver Manager
++# driver of that name, for example one installed with dbc.
++# PostgreSQL and MySQL connect to the URI
++# in ADBI_TEST_POSTGRESQL_URI or ADBI_TEST_MYSQL_URI.
++# A backend that ADBI_TEST_BACKEND names but that cannot be used is an error,
++# so that a test run without its driver or database fails instead of skipping.
++
++dbitest_tweaks <- function(placeholder_pattern) {
++  suppressWarnings(
++    DBItest::tweaks(
++      dbitest_version = "1.8.3",
++      constructor_relax_args = TRUE,
++      placeholder_pattern = placeholder_pattern,
++      date_cast = function(x) paste0("'", x, "'"),
++      time_cast = function(x) paste0("'", x, "'"),
++      timestamp_cast = function(x) paste0("'", x, "'"),
++      logical_return = function(x) as.integer(x),
++      date_typed = FALSE,
++      time_typed = FALSE,
++      timestamp_typed = FALSE,
++      strict_identifier = TRUE
++    )
++  )
++}
++
++# The driver, the arguments for `dbConnect()`
++# and the placeholder patterns of a backend that ADBI_TEST_BACKEND names
++dbitest_backend <- function(backend) {
++  uri <- function(var) {
++    value <- Sys.getenv(var)
++    if (!nzchar(value)) {
++      msg <- sprintf(
++        'ADBI_TEST_BACKEND is "%s", but %s is not set.',
++        backend,
++        var
++      )
++      stop(msg, call. = FALSE)
++    }
++    list(uri = value)
++  }
++
++  switch(
++    backend,
++    adbcsqlite = list(
++      driver = adbi::adbi(pkg = "adbcsqlite"),
++      args = list(uri = tempfile("DBItest", fileext = ".sqlite")),
++      placeholder_pattern = c("?", "$1", "$name", ":name")
++    ),
++    adbcpostgresql = list(
++      driver = adbi::adbi(pkg = "adbcpostgresql"),
++      args = uri("ADBI_TEST_POSTGRESQL_URI"),
++      placeholder_pattern = "$1"
++    ),
++    sqlite = list(
++      driver = adbi::adbi("sqlite"),
++      args = list(uri = tempfile("DBItest", fileext = ".sqlite")),
++      placeholder_pattern = c("?", "$1", "$name", ":name")
++    ),
++    duckdb = list(
++      driver = adbi::adbi("duckdb"),
++      args = list(path = tempfile("DBItest", fileext = ".duckdb")),
++      placeholder_pattern = c("?", "$1")
++    ),
++    postgresql = list(
++      driver = adbi::adbi("postgresql"),
++      args = uri("ADBI_TEST_POSTGRESQL_URI"),
++      placeholder_pattern = "$1"
++    ),
++    mysql = list(
++      driver = adbi::adbi("mysql"),
++      args = uri("ADBI_TEST_MYSQL_URI"),
++      placeholder_pattern = "?"
++    ),
++    stop(
++      "ADBI_TEST_BACKEND must be one of adbcsqlite, adbcpostgresql, sqlite, ",
++      sprintf('duckdb, postgresql or mysql, not "%s".', backend),
++      call. = FALSE
++    )
++  )
++}
++
++if (nzchar(Sys.getenv("ADBI_TEST_BACKEND"))) {
++  local({
++    backend <- dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND"))
++    DBItest::make_context(
++      backend$driver,
++      backend$args,
++      tweaks = dbitest_tweaks(backend$placeholder_pattern),
++      name = "adbi"
++    )
++  })
++} else if (
+   requireNamespace("DBItest", quietly = TRUE) &&
+     requireNamespace("adbcsqlite", quietly = TRUE)
+ ) {
+   DBItest::make_context(
+     adbi::adbi(pkg = "adbcsqlite"),
+     list(uri = tempfile("DBItest", fileext = ".sqlite")),
 -    tweaks = suppressWarnings(
 -      DBItest::tweaks(
 -        dbitest_version = "1.8.3",
@@ -45,119 +141,22 @@ index 81c8796..c93fb12 100644
 -        strict_identifier = TRUE
 -      )
 -    ),
--    name = "adbi"
-+# The backend that adbi's DBItest suite runs against, chosen with the
-+# environment variable ADBI_TEST_BACKEND.
-+# `adbcsqlite` (the default) and `adbcpostgresql` load the driver of that R
-+# package, while `sqlite`, `duckdb`, `postgresql` and `mysql` load the ADBC
-+# Driver Manager driver of that name, for example one installed with dbc.
-+# PostgreSQL and MySQL connect to the URI in ADBI_TEST_POSTGRESQL_URI and
-+# ADBI_TEST_MYSQL_URI.
-+# Returns the driver, the arguments for `dbConnect()` and the placeholder
-+# patterns, or only `skip`, which says why the backend is not available.
-+dbitest_backend <- function(backend = Sys.getenv("ADBI_TEST_BACKEND")) {
-+  if (!nzchar(backend)) {
-+    backend <- "adbcsqlite"
-+  }
-+
-+  uri_var <- switch(
-+    backend,
-+    adbcpostgresql = ,
-+    postgresql = "ADBI_TEST_POSTGRESQL_URI",
-+    mysql = "ADBI_TEST_MYSQL_URI",
-+    NULL
-+  )
-+
-+  args <- switch(
-+    backend,
-+    adbcsqlite = ,
-+    sqlite = list(uri = tempfile("DBItest", fileext = ".sqlite")),
-+    duckdb = list(path = tempfile("DBItest", fileext = ".duckdb")),
-+    adbcpostgresql = ,
-+    postgresql = ,
-+    mysql = list(uri = Sys.getenv(uri_var)),
-+    stop(
-+      "ADBI_TEST_BACKEND must be one of adbcsqlite, adbcpostgresql, sqlite, ",
-+      "duckdb, postgresql or mysql, not \"",
-+      backend,
-+      "\".",
-+      call. = FALSE
-+    )
-+  )
-+
-+  placeholder_pattern <- switch(
-+    backend,
-+    adbcpostgresql = ,
-+    postgresql = "$1",
-+    mysql = "?",
-+    duckdb = c("?", "$1"),
-+    c("?", "$1", "$name", ":name")
-+  )
-+
-+  if (!is.null(uri_var) && !nzchar(args$uri)) {
-+    return(list(skip = paste(uri_var, "is not set")))
-+  }
-+
-+  pkg <- switch(backend, adbcsqlite = , adbcpostgresql = backend, NULL)
-+  if (!is.null(pkg) && !requireNamespace(pkg, quietly = TRUE)) {
-+    return(list(skip = paste(pkg, "is not installed")))
-+  }
-+
-+  driver <- tryCatch(
-+    if (is.null(pkg)) adbi::adbi(backend) else adbi::adbi(pkg = pkg),
-+    error = function(e) conditionMessage(e)
++    tweaks = dbitest_tweaks(c("?", "$1", "$name", ":name")),
+     name = "adbi"
    )
-+  if (is.character(driver)) {
-+    return(list(skip = paste0("No driver for ", backend, ": ", driver)))
-+  }
-+
-+  list(
-+    driver = driver,
-+    args = args,
-+    placeholder_pattern = placeholder_pattern
-+  )
-+}
-+
-+if (requireNamespace("DBItest", quietly = TRUE)) {
-+  # Why test-DBItest.R is skipped, or NULL if it runs
-+  dbitest_skip <- local({
-+    backend <- dbitest_backend()
-+
-+    if (is.null(backend$skip)) {
-+      DBItest::make_context(
-+        backend$driver,
-+        backend$args,
-+        tweaks = suppressWarnings(
-+          DBItest::tweaks(
-+            dbitest_version = "1.8.3",
-+            constructor_relax_args = TRUE,
-+            placeholder_pattern = backend$placeholder_pattern,
-+            date_cast = function(x) paste0("'", x, "'"),
-+            time_cast = function(x) paste0("'", x, "'"),
-+            timestamp_cast = function(x) paste0("'", x, "'"),
-+            logical_return = function(x) as.integer(x),
-+            date_typed = FALSE,
-+            time_typed = FALSE,
-+            timestamp_typed = FALSE,
-+            strict_identifier = TRUE
-+          )
-+        ),
-+        name = "adbi"
-+      )
-+    }
-+
-+    backend$skip
-+  })
  }
 diff --git a/tests/testthat/test-DBItest.R b/tests/testthat/test-DBItest.R
-index 6f5c87b..3c2829f 100644
+index 6f5c87b..098cc8e 100644
 --- a/tests/testthat/test-DBItest.R
 +++ b/tests/testthat/test-DBItest.R
-@@ -1,5 +1,6 @@
+@@ -1,5 +1,9 @@
  skip_if_not_installed("DBItest")
 -skip_if_not_installed("adbcsqlite")
-+# The backend comes from ADBI_TEST_BACKEND, see helper-DBItest.R.
-+skip_if(!is.null(dbitest_skip), dbitest_skip)
++# A backend that ADBI_TEST_BACKEND names needs no adbcsqlite,
++# see helper-DBItest.R.
++if (!nzchar(Sys.getenv("ADBI_TEST_BACKEND"))) {
++  skip_if_not_installed("adbcsqlite")
++}
  
  if (
    identical(Sys.getenv("NOT_CRAN"), "true") &&

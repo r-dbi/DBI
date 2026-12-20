@@ -10,32 +10,36 @@ And what each of the two changes to adbi in [`patches/`](patches/) does.
 2026-12-20, Ubuntu 24.04.5 on x86_64, R 4.5.3.
 dbc 0.3.1 with the drivers postgresql 1.13.0, mysql 0.9.0, sqlite 1.13.0 and duckdb 2.0.1, and also mysql 0.6.1 and mariadb 0.2.0.
 PostgreSQL 16.16 and MariaDB 10.11.14 from Ubuntu's archive.
-adbi at r-dbi/adbi@ac5d329 with the patches, DBItest 1.9.1, and adbcdrivermanager, adbcsqlite and adbcpostgresql 0.25.0 as binaries.
+adbi at r-dbi/adbi@ac5d329 with the patches, DBItest 1.9.1, and adbcdrivermanager, adbcsqlite and adbcpostgresql 0.25.0.
+The R packages come from Posit Package Manager's snapshot of CRAN of 2026-12-18.
 [`output/versions.txt`](output/versions.txt) has all versions.
 
 *What it supports:*
-the proposal in [#812](https://github.com/r-dbi/DBI/pull/812) that R users install ADBC drivers with dbc,
-through one CRAN package that wraps it rather than one R package per driver.
-It also supports the two adbi changes in [`patches/`](patches/), and it checks the findings listed in #812.
-DBI has no handbook, so no leaf cites this record yet.
+the findings and the proposal of [#812](https://github.com/r-dbi/DBI/pull/812).
+The proposal is that R users install ADBC drivers with dbc, through one CRAN package that wraps it, rather than one R package per driver.
+The record also supports the two adbi changes in [`patches/`](patches/).
 
 ## Method
 
 [`run-all.sh`](run-all.sh) takes a fresh container to every file in [`output/`](output/).
 Each R step runs in a fresh `Rscript` process.
+A step that fails stops the script, after its output is written.
+Only the steps whose failure is the finding are allowed to fail, and their outputs give the exit status.
 
-1. It installs PostgreSQL, MariaDB and `libpq-dev` with apt, adds `ANSI_QUOTES` to MariaDB's `sql_mode`, and starts both servers.
-2. It installs dbc with its official script, `curl -LsSf https://dbc.columnar.tech/install.sh | sh`.
-   Then it runs `dbc install` for `postgresql`, `mysql`, `sqlite` and `duckdb`.
-   It also installs `mysql=0.6.1` and `mariadb` with `ADBC_DRIVER_PATH`, each into a directory of its own.
+1. It installs the tools it uses, PostgreSQL and MariaDB with apt.
+   It adds `ANSI_QUOTES` to MariaDB's `sql_mode` and starts both servers.
+2. It installs dbc 0.3.1 with its official script, `curl -LsSf https://dbc.columnar.tech/install.sh | sh -s -- --version 0.3.1`.
+   Then it runs `dbc install postgresql=1.13.0`, and likewise for `mysql`, `sqlite` and `duckdb`.
+   It also installs `mysql=0.6.1` and `mariadb=0.2.0` with `ADBC_DRIVER_PATH`, each into a directory of its own.
    It records the manifests, the files, and how the PostgreSQL driver links libpq.
-3. It installs the missing R packages from the configured repository.
+3. It installs the R packages from the snapshot into a library of its own, which R uses instead of the user's library.
 4. It creates a role on each server, with a password generated at run time and kept outside the record.
 5. It clones adbi and makes three checkouts of `ac5d329`, applying the patches with `git am`.
    `adbi-1` has the first patch, `adbi-a` the second only, and `adbi-b` both.
    Each goes into a private library that comes first in `R_LIBS`.
 6. It runs `devtools::test()` and `lintr::lint_package()` on `adbi-1` and `adbi-b`, and `R CMD check --no-manual` on `adbi-b`.
-   It also runs the test of the first patch without its fix, and the DBItest suite with a URI missing.
+   It also runs the test of the first patch without its fix.
+   And it runs the DBItest suite with backends that cannot be used.
 7. [`smoke.R`](smoke.R) connects through each Driver Manager name, with `adbi-a` and with `adbi-b`.
    It runs `SELECT 1`, writes, overwrites and reads back a table, and asks for the type of a blob and of a double.
    [`numeric.R`](numeric.R) shows how `1.5` arrives from PostgreSQL through both PostgreSQL drivers.
@@ -48,41 +52,60 @@ Each R step runs in a fresh `Rscript` process.
 
 The two patches apply with `git am` to `ac5d329` in order, and the second also applies alone.
 
-- [`patches/0001-fix-Blob-type-for-DuckDB-and-MySQL-connections.patch`](patches/0001-fix-Blob-type-for-DuckDB-and-MySQL-connections.patch)
-  maps the vendor names `duckdb` and `MySQL` to the blob type `BLOB`, with a test and a NEWS bullet.
+- [`patches/0001-fix-Blob-type-for-DuckDB-MySQL-and-MariaDB-connectio.patch`](patches/0001-fix-Blob-type-for-DuckDB-MySQL-and-MariaDB-connectio.patch)
+  maps the vendor names `duckdb`, `MySQL` and `MariaDB` to the blob type `BLOB`, with a test and a NEWS bullet.
+  RMariaDB 1.4.0 uses `BLOB` too.
 - [`patches/0002-test-Choose-the-backend-of-the-DBItest-suite-with-AD.patch`](patches/0002-test-Choose-the-backend-of-the-DBItest-suite-with-AD.patch)
   lets `ADBI_TEST_BACKEND` choose the backend of adbi's DBItest suite.
-  The choices are `adbcsqlite`, the default, `adbcpostgresql`, and the Driver Manager names `sqlite`, `duckdb`, `postgresql` and `mysql`.
-  PostgreSQL and MySQL read their URI from `ADBI_TEST_POSTGRESQL_URI` and `ADBI_TEST_MYSQL_URI`, and the suite is skipped without it.
+  The choices are `adbcsqlite` and `adbcpostgresql`, and the Driver Manager names `sqlite`, `duckdb`, `postgresql` and `mysql`.
+  PostgreSQL and MySQL read their URI from `ADBI_TEST_POSTGRESQL_URI` and `ADBI_TEST_MYSQL_URI`.
+  A backend that `ADBI_TEST_BACKEND` names but that cannot be used is an error, not a skip.
+  Without `ADBI_TEST_BACKEND`, the suite runs against adbcsqlite as on `main`, and is skipped if DBItest or adbcsqlite is missing.
   The placeholders are `$1` for PostgreSQL, `?` for MySQL, `?` and `$1` for DuckDB, and adbi's four otherwise.
   adbi's tweaks and skip list stay as they are.
 
 A spec counts as an error if it stopped with an error, as failed if an expectation failed, and as skipped if it called `skip()`.
 DBItest reports the specs on adbi's skip list in one block per group, which is not counted.
 The scripts replace the password by `<password>`, the scratch directory by `<work>` and the private libraries by `<lib>`.
-They replace the adbi checkouts by `<adbi checkout>` and the home directory by `~`.
+They replace the adbi checkouts by `<adbi checkout>`, the DBI checkout by `<DBI checkout>`, and the home directory by `~`.
 They strip trailing spaces and the addresses that `ldd` prints.
 The script fails if the record holds the password, a URI with credentials, or a path of the machine.
+What R steps write to standard error is in [`output/stderr/`](output/stderr/).
+
+What is pinned:
+
+- adbi's base commit and the patches.
+- The dbc binary and every driver, by version.
+- The R packages, by the date of the snapshot.
+
+What is not:
+
+- R itself and its base and recommended packages, which come with the container.
+- The packages from Ubuntu's archive, including PostgreSQL and MariaDB.
+- dbc's install script, which the script fetches as it is and asks for dbc 0.3.1.
 
 ## Findings
 
 ### Installation
 
-From [`output/dbc-install.txt`](output/dbc-install.txt), [`output/driver-files.txt`](output/driver-files.txt)
-and [`output/postgresql-driver-linking.txt`](output/postgresql-driver-linking.txt).
+From [`output/dbc-install.txt`](output/dbc-install.txt) and [`output/driver-files.txt`](output/driver-files.txt).
+The last two items are from [`output/postgresql-driver-linking.txt`](output/postgresql-driver-linking.txt)
+and [`output/r-packages.txt`](output/r-packages.txt).
 
 - The official script installed dbc 0.3.1 to `~/.local/bin` in about a second.
   #812 had 0.3.0 on 2026-09-20.
 - `dbc install` took one or two seconds per driver.
-  It installed postgresql 1.13.0, mysql 0.9.0, sqlite 1.13.0 and duckdb 2.0.1, where #812 had 1.12.0, 0.6.1, 1.12.0 and 1.5.5.
-  `dbc install mysql=0.6.1` installed the older version on request.
+  The latest versions are postgresql 1.13.0, mysql 0.9.0, sqlite 1.13.0 and duckdb 2.0.1, where #812 had 1.12.0, 0.6.1, 1.12.0 and 1.5.5.
+  `dbc install mysql=0.6.1` installs an older version on request.
 - Each driver is a shared library with a `.sig` file and its license, in `~/.config/adbc/drivers/<name>_linux_amd64_v<version>/`.
   Next to it is a manifest `<name>.toml` that names the library by its absolute path for `linux_amd64`.
   The libraries take 96.5 MB for DuckDB, 46.5 MB for MySQL, 10.6 MB for PostgreSQL and 4.2 MB for SQLite.
 - dbc also keeps `~/.config/columnar/dbc/uid.uuid`.
   With `ADBC_DRIVER_PATH` set, it installs into that directory and writes a `.gitignore` there.
 - `ldd` of the PostgreSQL driver lists no libpq, and the library defines `PQconnectdb`, `PQexec` and `PQlibVersion` as local symbols.
-  So libpq is linked in statically, while the binary of adbcpostgresql 0.25.0 links `libpq.so.5` dynamically.
+  So libpq is linked in statically.
+- The snapshot has binaries of 121 packages, but adbcpostgresql only as source.
+  Building it needs `libpq-dev`, and the result links `libpq.so.5` dynamically.
 
 ### Drivers by name, with no R package
 
@@ -94,10 +117,9 @@ From [`output/smoke-a.txt`](output/smoke-a.txt) and [`output/smoke-b.txt`](outpu
   Its vendor name, which needs no statement, is `MySQL`.
 - mysql 0.6.1, loaded by the path of its manifest, works against MariaDB and also reports `MySQL`.
 - The mariadb driver 0.2.0 works with a `mariadb://` URI and reports `MariaDB`.
-  adbi has no blob type for that name, with or without the first patch.
-- Without the first patch, `dbDataType()` for a blob fails on DuckDB and MySQL connections.
+- Without the first patch, `dbDataType()` for a blob fails on DuckDB, MySQL and MariaDB connections.
   So does `dbCreateTable()` with a blob column.
-  With the patch, both use `BLOB`.
+  With the patch, both use `BLOB`, as RMariaDB does.
 - `dbDataType(con, 1.5)` is `DOUBLE` with every driver, because adbi takes all types but the blob from DBI's `ANSI()`.
   PostgreSQL has no such type, so `dbCreateTable()` with a double column fails there.
 - With `ANSI_QUOTES` removed from the session's `sql_mode`, `dbWriteTable()` and `dbExistsTable()` still work.
@@ -108,8 +130,10 @@ From [`output/smoke-a.txt`](output/smoke-a.txt) and [`output/smoke-b.txt`](outpu
 ### The DBItest suite
 
 From [`output/summary.txt`](output/summary.txt) and the runs in [`output/matrix/`](output/matrix/).
-Each run has 591 specs, of which adbi's tweaks skip 79.
-The numbers are the specs that failed and those that stopped with an error.
+Each run has 591 specs, of which 79 are skipped.
+adbi's tweaks skip 72 of them, and DBItest skips seven by itself.
+Of those seven, six say "Internal: Need to enhance test_arrow_roundtrip()" and one says "No schemas available".
+The numbers below are the specs that failed and those that stopped with an error.
 
 - adbcsqlite: 0 and 0, in both conditions.
 - sqlite (dbc): 1 and 0, in both conditions.
@@ -133,8 +157,8 @@ The first patch changes these specs between (a) and (b), and no others.
 
 ### Causes, with both patches
 
-From the last section of [`output/summary.txt`](output/summary.txt),
-and from [`output/numeric-postgresql.txt`](output/numeric-postgresql.txt) for PostgreSQL's `numeric`.
+From the last section of [`output/summary.txt`](output/summary.txt).
+The cause for PostgreSQL's `numeric` is also shown in [`output/numeric-postgresql.txt`](output/numeric-postgresql.txt).
 
 - PostgreSQL has three causes for 131 specs that do not pass, of 139 with the driver from dbc and 138 with adbcpostgresql.
   - 68: a `numeric` value arrives as character.
@@ -150,8 +174,8 @@ and from [`output/numeric-postgresql.txt`](output/numeric-postgresql.txt) for Po
     And four specs that write a table with Arrow and then find no such table.
 - DuckDB, 25:
   - 10: binding several rows at once is not implemented.
-  - 10, on closed or invalid connections, stop with DuckDB's `Serialization Error: Failed to deserialize`,
-    outside the call that they expect to fail.
+  - 10 specs on closed or invalid connections stop with DuckDB's `Serialization Error: Failed to deserialize`.
+    The error comes from outside the call that they expect to fail.
   - The other five are `data_type_driver`, an incompatible append that succeeds, and logical values that come back as logical.
     Then an append with its columns in another order than the table's, which puts the values into the wrong columns.
     And a table written with Arrow that a second connection does not see.
@@ -169,15 +193,14 @@ and from [`output/numeric-postgresql.txt`](output/numeric-postgresql.txt) for Po
 
 ### adbi's own checks
 
-From [`output/adbi-checks-1.txt`](output/adbi-checks-1.txt) and [`output/adbi-checks-b.txt`](output/adbi-checks-b.txt),
-and the other files named below.
+The first item is from [`output/adbi-checks-1.txt`](output/adbi-checks-1.txt) and [`output/adbi-checks-b.txt`](output/adbi-checks-b.txt).
 
 - With the first patch, and with both, `devtools::test()` has no failure and `lintr::lint_package()` reports no lints.
+  There `ADBI_TEST_BACKEND` is unset, and the DBItest suite runs against adbcsqlite.
 - The test that the first patch adds fails without its fix, with `dbDataType for blob objects unknown for type foo`
   ([`output/adbi-checks-1-without-fix.txt`](output/adbi-checks-1-without-fix.txt)).
-- With the second patch, the suite is skipped with a reason if `ADBI_TEST_POSTGRESQL_URI` or `ADBI_TEST_MYSQL_URI` is missing.
-  An unknown `ADBI_TEST_BACKEND` stops with an error that lists the backends
-  ([`output/adbi-checks-backend-unavailable.txt`](output/adbi-checks-backend-unavailable.txt)).
+- With the second patch, a named backend whose URI is not set, whose driver is not installed, or whose name is unknown stops the run.
+  The error says which ([`output/adbi-checks-backend-errors.txt`](output/adbi-checks-backend-errors.txt)).
 - `R CMD check --no-manual` with both patches ends with `Status: OK` ([`output/r-cmd-check-b.txt`](output/r-cmd-check-b.txt)).
   `NOT_CRAN` is unset there, so the DBItest suite is skipped.
 
@@ -199,7 +222,7 @@ and the other files named below.
 - A MySQL server; MariaDB stood in for it.
 - The mariadb driver in the DBItest suite, as the second patch offers no backend for it.
 - `dbc sync`, `dbc.toml` and `dbc.lock`, and the telemetry and registry terms that #812 quotes from dbc's documentation.
-- Building adbcpostgresql from source, with or without `libpq-dev`.
+- Building adbcpostgresql without `libpq-dev`.
 
 ## Replicate
 
@@ -207,9 +230,12 @@ and the other files named below.
 experiments/2026-12-20-adbc-drivers-via-dbc/run-all.sh
 ```
 
-It needs Ubuntu with R and `sudo`, and access to Ubuntu's archive, dbc.columnar.tech, GitHub and a CRAN-like repository.
+It needs Ubuntu 24.04 with R 4.5, bash and `sudo`.
+It installs the other tools it uses with apt: curl, git, OpenSSL, Perl, and binutils for `nm`.
+It also installs g++, make, pkg-config and `libpq-dev`, which building adbcpostgresql needs.
+It needs access to Ubuntu's archive, dbc.columnar.tech, GitHub and packagemanager.posit.co.
 It installs into the system, dbc into `~/.local/bin` and the drivers into `~/.config/adbc/drivers`.
 So it is meant for a disposable container.
 It keeps clones, libraries, logs and the password in `$WORK`, by default `${TMPDIR:-/tmp}/adbc-drivers-via-dbc`, which it empties first.
-`ADBI_REPO`, `ADBI_REF` and `MYSQL_OLD` choose adbi's repository, its base commit and the older mysql driver.
-It took about twelve minutes, and it rewrites [`output/`](output/).
+Variables at the top of the script choose adbi's repository and base commit, the versions of dbc and the drivers, and the snapshot.
+It took about ten minutes, and it rewrites [`output/`](output/).

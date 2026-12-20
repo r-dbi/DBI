@@ -18,6 +18,23 @@ Specs that failed, or stopped with an error, are counted once.
           b-mysql   591    171      3    338      79
       b-mysql-old   591    483     21      8      79
 
+## Skipped specs, by the tweaks of adbi's suite and by DBItest itself
+
+a-adbcsqlite: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+a-sqlite: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+a-duckdb: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+a-adbcpostgresql: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+a-postgresql: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+a-mysql: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+a-mysql-old: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+b-adbcsqlite: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+b-sqlite: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+b-duckdb: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+b-adbcpostgresql: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+b-postgresql: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+b-mysql: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+b-mysql-old: 72 by tweaks, 7 by DBItest (6 x Reason: Internal: Need to enhance test_arrow_roundtrip(), 1 x Reason: No schemas available)
+
 ## Specs that failed or stopped with an error, by name
 
 ### a-sqlite and a-adbcsqlite

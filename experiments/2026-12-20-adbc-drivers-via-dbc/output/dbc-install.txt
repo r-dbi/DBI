@@ -1,5 +1,5 @@
-$ curl -LsSf https://dbc.columnar.tech/install.sh | sh
-Downloading dbc (latest) for x86_64-unknown-linux-gnu
+$ curl -LsSf https://dbc.columnar.tech/install.sh | sh -s -- --version 0.3.1
+Downloading dbc (0.3.1) for x86_64-unknown-linux-gnu
 Installing to ~/.local/bin:
   + dbc
 Successfully installed dbc!
@@ -8,25 +8,25 @@ Successfully installed dbc!
 $ dbc --version
 v0.3.1
 
-$ dbc install postgresql
+$ dbc install postgresql=1.13.0
 
 Installed postgresql 1.13.0 to ~/.config/adbc/drivers
 
 (took 1 s)
 
-$ dbc install mysql
+$ dbc install mysql=0.9.0
 
 Installed mysql 0.9.0 to ~/.config/adbc/drivers
 
-(took 2 s)
+(took 1 s)
 
-$ dbc install sqlite
+$ dbc install sqlite=1.13.0
 
 Installed sqlite 1.13.0 to ~/.config/adbc/drivers
 
 (took 1 s)
 
-$ dbc install duckdb
+$ dbc install duckdb=2.0.1
 
 Installed duckdb 2.0.1 to ~/.config/adbc/drivers
 
@@ -49,6 +49,6 @@ $ ADBC_DRIVER_PATH=<work>/drivers-mysql-old dbc install mysql=0.6.1
 
 Installed mysql 0.6.1 to <work>/drivers-mysql-old
 
-$ ADBC_DRIVER_PATH=<work>/drivers-mariadb dbc install mariadb
+$ ADBC_DRIVER_PATH=<work>/drivers-mariadb dbc install mariadb=0.2.0
 
 Installed mariadb 0.2.0 to <work>/drivers-mariadb

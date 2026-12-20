@@ -77,6 +77,29 @@ totals <- data.frame(
 )
 print(totals, row.names = FALSE)
 
+cat(
+  "\n## Skipped specs, by the tweaks of adbi's suite and by DBItest itself\n\n"
+)
+for (run in names(runs)) {
+  specs <- runs[[run]]$specs
+  reasons <- specs$message[specs$outcome == "skipped"]
+  by_tweak <- grepl("tweak", reasons)
+  other <- table(reasons[!by_tweak])
+  cat(
+    run,
+    ": ",
+    sum(by_tweak),
+    " by tweaks, ",
+    sum(!by_tweak),
+    " by DBItest",
+    if (length(other) > 0L) {
+      paste0(" (", paste0(other, " x ", names(other), collapse = ", "), ")")
+    },
+    "\n",
+    sep = ""
+  )
+}
+
 cat("\n## Specs that failed or stopped with an error, by name\n")
 compare <- function(x, y) {
   nx <- not_passed(x)$spec

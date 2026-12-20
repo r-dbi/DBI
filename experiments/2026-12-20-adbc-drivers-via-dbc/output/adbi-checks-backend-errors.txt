@@ -1,0 +1,209 @@
+## ADBI_TEST_BACKEND=adbcpostgresql, with no URI set
+
+Error in `source_dir()`:
+! Failed to evaluate
+  '<adbi checkout>/tests/testthat/helper-DBItest.R'.
+Caused by error:
+! ADBI_TEST_BACKEND is "adbcpostgresql", but ADBI_TEST_POSTGRESQL_URI is not set.
+Backtrace:
+     ▆
+  1. ├─testthat::test_local(...)
+  2. │ └─testthat::test_dir(...)
+  3. │   └─testthat:::test_files(...)
+  4. │     └─testthat:::test_files_serial(...)
+  5. │       └─testthat:::test_files_setup_env(...)
+  6. │         └─pkgload::load_all(...)
+  7. │           └─pkgload:::populate_pkg_env(...)
+  8. │             └─testthat (local) testthat_source_test_helpers(find_test_dir(path), env = pkg_env)
+  9. │               └─testthat::source_dir(path, "^helper.*\\.[rR]$", env = env, wrap = FALSE)
+ 10. │                 └─base::lapply(...)
+ 11. │                   └─testthat (local) FUN(X[[i]], ...)
+ 12. │                     └─testthat::source_file(...)
+ 13. │                       ├─base::withCallingHandlers(...)
+ 14. │                       └─base::eval(exprs, env)
+ 15. │                         └─base::eval(exprs, env)
+ 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:86:3
+ 17. │                           │ └─base::eval.parent(substitute(eval(quote(expr), envir)))
+ 18. │                           │   └─base::eval(expr, p)
+ 19. │                           │     └─base::eval(expr, p)
+ 20. │                           └─base::eval(...)
+ 21. │                             └─base::eval(...)
+ 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:87:5
+ 23. │                                 └─uri("ADBI_TEST_POSTGRESQL_URI") at tests/testthat/helper-DBItest.R:45:3
+ 24. │                                   └─base::stop(msg, call. = FALSE) at tests/testthat/helper-DBItest.R:40:7
+ 25. └─base::.handleSimpleError(...)
+ 26.   └─testthat (local) h(simpleError(msg, call))
+ 27.     └─cli::cli_abort(...)
+ 28.       └─rlang::abort(...)
+Execution halted
+Exit status: 1
+
+## ADBI_TEST_BACKEND=postgresql, with no URI set
+
+Error in `source_dir()`:
+! Failed to evaluate
+  '<adbi checkout>/tests/testthat/helper-DBItest.R'.
+Caused by error:
+! ADBI_TEST_BACKEND is "postgresql", but ADBI_TEST_POSTGRESQL_URI is not set.
+Backtrace:
+     ▆
+  1. ├─testthat::test_local(...)
+  2. │ └─testthat::test_dir(...)
+  3. │   └─testthat:::test_files(...)
+  4. │     └─testthat:::test_files_serial(...)
+  5. │       └─testthat:::test_files_setup_env(...)
+  6. │         └─pkgload::load_all(...)
+  7. │           └─pkgload:::populate_pkg_env(...)
+  8. │             └─testthat (local) testthat_source_test_helpers(find_test_dir(path), env = pkg_env)
+  9. │               └─testthat::source_dir(path, "^helper.*\\.[rR]$", env = env, wrap = FALSE)
+ 10. │                 └─base::lapply(...)
+ 11. │                   └─testthat (local) FUN(X[[i]], ...)
+ 12. │                     └─testthat::source_file(...)
+ 13. │                       ├─base::withCallingHandlers(...)
+ 14. │                       └─base::eval(exprs, env)
+ 15. │                         └─base::eval(exprs, env)
+ 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:86:3
+ 17. │                           │ └─base::eval.parent(substitute(eval(quote(expr), envir)))
+ 18. │                           │   └─base::eval(expr, p)
+ 19. │                           │     └─base::eval(expr, p)
+ 20. │                           └─base::eval(...)
+ 21. │                             └─base::eval(...)
+ 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:87:5
+ 23. │                                 └─uri("ADBI_TEST_POSTGRESQL_URI") at tests/testthat/helper-DBItest.R:45:3
+ 24. │                                   └─base::stop(msg, call. = FALSE) at tests/testthat/helper-DBItest.R:40:7
+ 25. └─base::.handleSimpleError(...)
+ 26.   └─testthat (local) h(simpleError(msg, call))
+ 27.     └─cli::cli_abort(...)
+ 28.       └─rlang::abort(...)
+Execution halted
+Exit status: 1
+
+## ADBI_TEST_BACKEND=mysql, with no URI set
+
+Error in `source_dir()`:
+! Failed to evaluate
+  '<adbi checkout>/tests/testthat/helper-DBItest.R'.
+Caused by error:
+! ADBI_TEST_BACKEND is "mysql", but ADBI_TEST_MYSQL_URI is not set.
+Backtrace:
+     ▆
+  1. ├─testthat::test_local(...)
+  2. │ └─testthat::test_dir(...)
+  3. │   └─testthat:::test_files(...)
+  4. │     └─testthat:::test_files_serial(...)
+  5. │       └─testthat:::test_files_setup_env(...)
+  6. │         └─pkgload::load_all(...)
+  7. │           └─pkgload:::populate_pkg_env(...)
+  8. │             └─testthat (local) testthat_source_test_helpers(find_test_dir(path), env = pkg_env)
+  9. │               └─testthat::source_dir(path, "^helper.*\\.[rR]$", env = env, wrap = FALSE)
+ 10. │                 └─base::lapply(...)
+ 11. │                   └─testthat (local) FUN(X[[i]], ...)
+ 12. │                     └─testthat::source_file(...)
+ 13. │                       ├─base::withCallingHandlers(...)
+ 14. │                       └─base::eval(exprs, env)
+ 15. │                         └─base::eval(exprs, env)
+ 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:86:3
+ 17. │                           │ └─base::eval.parent(substitute(eval(quote(expr), envir)))
+ 18. │                           │   └─base::eval(expr, p)
+ 19. │                           │     └─base::eval(expr, p)
+ 20. │                           └─base::eval(...)
+ 21. │                             └─base::eval(...)
+ 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:87:5
+ 23. │                                 └─uri("ADBI_TEST_MYSQL_URI") at tests/testthat/helper-DBItest.R:45:3
+ 24. │                                   └─base::stop(msg, call. = FALSE) at tests/testthat/helper-DBItest.R:40:7
+ 25. └─base::.handleSimpleError(...)
+ 26.   └─testthat (local) h(simpleError(msg, call))
+ 27.     └─cli::cli_abort(...)
+ 28.       └─rlang::abort(...)
+Execution halted
+Exit status: 1
+
+## ADBI_TEST_BACKEND=unknown, with no URI set
+
+Error in `source_dir()`:
+! Failed to evaluate
+  '<adbi checkout>/tests/testthat/helper-DBItest.R'.
+Caused by error:
+! ADBI_TEST_BACKEND must be one of adbcsqlite, adbcpostgresql, sqlite, duckdb, postgresql or mysql, not "unknown".
+Backtrace:
+     ▆
+  1. ├─testthat::test_local(...)
+  2. │ └─testthat::test_dir(...)
+  3. │   └─testthat:::test_files(...)
+  4. │     └─testthat:::test_files_serial(...)
+  5. │       └─testthat:::test_files_setup_env(...)
+  6. │         └─pkgload::load_all(...)
+  7. │           └─pkgload:::populate_pkg_env(...)
+  8. │             └─testthat (local) testthat_source_test_helpers(find_test_dir(path), env = pkg_env)
+  9. │               └─testthat::source_dir(path, "^helper.*\\.[rR]$", env = env, wrap = FALSE)
+ 10. │                 └─base::lapply(...)
+ 11. │                   └─testthat (local) FUN(X[[i]], ...)
+ 12. │                     └─testthat::source_file(...)
+ 13. │                       ├─base::withCallingHandlers(...)
+ 14. │                       └─base::eval(exprs, env)
+ 15. │                         └─base::eval(exprs, env)
+ 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:86:3
+ 17. │                           │ └─base::eval.parent(substitute(eval(quote(expr), envir)))
+ 18. │                           │   └─base::eval(expr, p)
+ 19. │                           │     └─base::eval(expr, p)
+ 20. │                           └─base::eval(...)
+ 21. │                             └─base::eval(...)
+ 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:87:5
+ 23. │                                 └─base::stop(...) at tests/testthat/helper-DBItest.R:45:3
+ 24. └─base::.handleSimpleError(...)
+ 25.   └─testthat (local) h(simpleError(msg, call))
+ 26.     └─cli::cli_abort(...)
+ 27.       └─rlang::abort(...)
+Execution halted
+Exit status: 1
+
+## ADBI_TEST_BACKEND=sqlite, with XDG_CONFIG_HOME naming an empty directory, so that no driver is installed
+
+Error in `source_dir()`:
+! Failed to evaluate
+  '<adbi checkout>/tests/testthat/helper-DBItest.R'.
+Caused by error in `adbcdrivermanager::adbc_driver()`:
+! NOT_FOUND: [Driver Manager] Could not load `sqlite`: dlopen() failed: sqlite: cannot open shared object file: No such file or directory
+dlopen() failed: libsqlite.so: cannot open shared object file: No such file or directory
+Also searched these paths for manifests:
+	not set: ADBC_DRIVER_PATH
+	not enabled at build time: Conda prefix
+	does not exist: <work>/empty-config/adbc/drivers
+	does not exist: /etc/adbc/drivers
+No installed R package `sqlite` provides an ADBC driver either.
+Backtrace:
+     ▆
+  1. ├─testthat::test_local(...)
+  2. │ └─testthat::test_dir(...)
+  3. │   └─testthat:::test_files(...)
+  4. │     └─testthat:::test_files_serial(...)
+  5. │       └─testthat:::test_files_setup_env(...)
+  6. │         └─pkgload::load_all(...)
+  7. │           └─pkgload:::populate_pkg_env(...)
+  8. │             └─testthat (local) testthat_source_test_helpers(find_test_dir(path), env = pkg_env)
+  9. │               └─testthat::source_dir(path, "^helper.*\\.[rR]$", env = env, wrap = FALSE)
+ 10. │                 └─base::lapply(...)
+ 11. │                   └─testthat (local) FUN(X[[i]], ...)
+ 12. │                     └─testthat::source_file(...)
+ 13. │                       ├─base::withCallingHandlers(...)
+ 14. │                       └─base::eval(exprs, env)
+ 15. │                         └─base::eval(exprs, env)
+ 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:86:3
+ 17. │                           │ └─base::eval.parent(substitute(eval(quote(expr), envir)))
+ 18. │                           │   └─base::eval(expr, p)
+ 19. │                           │     └─base::eval(expr, p)
+ 20. │                           └─base::eval(...)
+ 21. │                             └─base::eval(...)
+ 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:87:5
+ 23. │                                 └─adbi::adbi("sqlite") at tests/testthat/helper-DBItest.R:45:3
+ 24. │                                   └─adbi:::adbi_manager_driver(driver) at adbi-b/R/AdbiDriver.R:124:7
+ 25. │                                     └─base::tryCatch(...) at adbi-b/R/AdbiDriver.R:149:3
+ 26. │                                       └─base (local) tryCatchList(expr, classes, parentenv, handlers)
+ 27. │                                         └─base (local) tryCatchOne(expr, names, parentenv, handlers[[1L]])
+ 28. │                                           └─value[[3L]](cond)
+ 29. │                                             └─base::stop(e) at adbi-b/R/AdbiDriver.R:158:7
+ 30. └─testthat (local) `<fn>`(`<adbc_s__>`)
+ 31.   └─cli::cli_abort(...)
+ 32.     └─rlang::abort(...)
+Execution halted
+Exit status: 1

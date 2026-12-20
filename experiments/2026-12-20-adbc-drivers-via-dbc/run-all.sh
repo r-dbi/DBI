@@ -1,49 +1,65 @@
-#!/bin/sh
-# Takes a fresh Ubuntu container with R and sudo to every file in output/:
-# installs PostgreSQL and MariaDB, dbc and its drivers, and the R packages,
-# checks adbi with the patches in patches/, smoke-tests each driver,
+#!/usr/bin/env bash
+# Takes a fresh Ubuntu 24.04 container with R and sudo to every file in output/.
+# Installs PostgreSQL and MariaDB, dbc and its drivers, and the R packages, all at pinned versions where they can be pinned.
+# Checks adbi with the patches in patches/, smoke-tests each driver,
 # and runs adbi's DBItest suite against each backend, with and without the first patch.
 # Usage: run-all.sh
-# ADBI_REPO and ADBI_REF name adbi's repository and base commit, MYSQL_OLD an older mysql driver,
-# and WORK the scratch directory, emptied first, which also holds the generated database password.
-# dbc goes to ~/.local/bin and its drivers to ~/.config/adbc/drivers, as dbc puts them by default.
-set -eu
+# The variables below choose the versions; WORK is the scratch directory, emptied first,
+# which also holds the generated database password.
+# dbc goes to ~/.local/bin and its drivers to ~/.config/adbc/drivers, where dbc puts them by default.
+# Any step that fails stops the script, except the steps whose failure is the finding, which say so.
+set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
+DBI_CHECKOUT=$(cd "$HERE/../.." && pwd)
 ADBI_REPO=${ADBI_REPO:-https://github.com/r-dbi/adbi}
 ADBI_REF=${ADBI_REF:-ac5d3294597c453c8cb1c278b9536cd9afb3eae2}
+DBC_VERSION=${DBC_VERSION:-0.3.1}
+POSTGRESQL_VERSION=${POSTGRESQL_VERSION:-1.13.0}
+MYSQL_VERSION=${MYSQL_VERSION:-0.9.0}
+SQLITE_VERSION=${SQLITE_VERSION:-1.13.0}
+DUCKDB_VERSION=${DUCKDB_VERSION:-2.0.1}
 MYSQL_OLD=${MYSQL_OLD:-0.6.1}
+MARIADB_VERSION=${MARIADB_VERSION:-0.2.0}
+# A dated snapshot of CRAN, with binaries for Ubuntu 24.04 where Posit Package Manager has them
+CRAN_SNAPSHOT=${CRAN_SNAPSHOT:-https://packagemanager.posit.co/cran/__linux__/noble/2026-12-18}
 WORK=${WORK:-${TMPDIR:-/tmp}/adbc-drivers-via-dbc}
 OUT=$HERE/output
+DEPS=$WORK/deps
 DBC=$HOME/.local/bin/dbc
 DRIVERS=$HOME/.config/adbc/drivers
 
 rm -rf "$WORK"
-mkdir -p "$WORK/logs" "$WORK/secrets" "$WORK/src" "$WORK/check" "$OUT/matrix"
+mkdir -p "$WORK/logs" "$WORK/secrets" "$WORK/src" "$WORK/check" "$DEPS" "$OUT/matrix" "$OUT/stderr"
 chmod 700 "$WORK/secrets"
-rm -f "$OUT"/*.txt "$OUT"/matrix/*.txt
+rm -f "$OUT"/*.txt "$OUT"/matrix/*.txt "$OUT"/stderr/*.txt
 
 # The checks and the smoke tests run against adbcsqlite unless a step says otherwise.
-unset ADBI_TEST_BACKEND ADBI_TEST_POSTGRESQL_URI ADBI_TEST_MYSQL_URI ADBC_DRIVER_PATH || true
+unset ADBI_TEST_BACKEND ADBI_TEST_POSTGRESQL_URI ADBI_TEST_MYSQL_URI ADBC_DRIVER_PATH
 
-R_USER_LIB=$(Rscript -e 'cat(path.expand(Sys.getenv("R_LIBS_USER")))')
+USER_LIB=$(Rscript -e 'cat(path.expand(Sys.getenv("R_LIBS_USER")))')
 R_HOME_DIR=$(Rscript -e 'cat(R.home())')
+R_TMP_ROOT=$(Rscript -e 'cat(dirname(tempdir()))')
+# R sees only the private libraries and its own, not the user's library.
+export R_LIBS_USER=$WORK/user-library R_LIBS_SITE=$WORK/site-library
 
 # Replaces the password and the paths of this machine by placeholders, matched as fixed strings,
-# strips the load addresses that ldd prints, and the trailing spaces that R and dbc print.
+# and strips the load addresses that ldd prints and the trailing spaces that R and dbc print.
 redact() {
   REDACT_PASSWORD=$(cat "$WORK/secrets/password" 2>/dev/null || true) REDACT_WORK=$WORK \
-    REDACT_USER_LIB=$R_USER_LIB REDACT_R_HOME=$R_HOME_DIR REDACT_HOME=$HOME \
+    REDACT_USER_LIB=$USER_LIB REDACT_R_HOME=$R_HOME_DIR REDACT_R_TMP=$R_TMP_ROOT \
+    REDACT_DBI=$DBI_CHECKOUT REDACT_HOME=$HOME \
     perl -pe '
-      BEGIN { $w = quotemeta($ENV{REDACT_WORK}); }
+      BEGIN { $w = quotemeta($ENV{REDACT_WORK}); $t = quotemeta($ENV{REDACT_R_TMP}); }
       s/\Q$ENV{REDACT_PASSWORD}\E/<password>/g if length $ENV{REDACT_PASSWORD};
       s{$w/lib-\w+}{<lib>}g;
       s{$w/adbi-\w+}{<adbi checkout>}g;
       s{$w}{<work>}g;
+      s{$t/Rtmp\w*}{<tempdir>}g;
       s/\Q$ENV{REDACT_USER_LIB}\E/<user library>/g;
       s/\Q$ENV{REDACT_R_HOME}\E/<R home>/g;
+      s/\Q$ENV{REDACT_DBI}\E/<DBI checkout>/g;
       s/\Q$ENV{REDACT_HOME}\E/~/g;
-      s{/tmp/Rtmp[A-Za-z0-9]*}{<tempdir>}g;
       s{ \(0x[0-9a-f]+\)$}{};
       s{[ \t]+$}{};
     '
@@ -58,6 +74,37 @@ step() {
   log "$1"
 }
 
+# Runs a command and writes its output, redacted, to the file given first.
+# Its standard error goes, redacted, to output/stderr/ if there is any.
+# A command that fails stops the script, after both are written.
+record() {
+  local out=$1
+  shift
+  local name=${out#"$OUT"/}
+  name=${name%.txt}
+  name=${name//\//-}
+  local status=0
+  "$@" >"$WORK/logs/$name.stdout" 2>"$WORK/logs/$name.stderr" || status=$?
+  redact <"$WORK/logs/$name.stdout" >"$out"
+  if [[ -s "$WORK/logs/$name.stderr" ]]; then
+    redact <"$WORK/logs/$name.stderr" >"$OUT/stderr/$name.txt"
+  fi
+  if [[ $status -ne 0 ]]; then
+    echo "$name failed with status $status, see $out and $OUT/stderr/$name.txt." >&2
+    exit "$status"
+  fi
+  log "Wrote ${out#"$HERE"/}."
+}
+
+# Runs a command whose failure is the finding, with its standard error in its output,
+# and prints its exit status; succeeds only if the command fails.
+expect_failure() {
+  local status=0
+  "$@" 2>&1 || status=$?
+  echo "Exit status: $status"
+  [[ $status -ne 0 ]]
+}
+
 # Prints a command, then runs it, for the outputs that show what dbc did.
 show() {
   echo "\$ $*"
@@ -65,9 +112,12 @@ show() {
   echo
 }
 
-step "Step 1: PostgreSQL, MariaDB and libpq-dev from Ubuntu's archive, and both servers started."
+step "Step 1: the tools, PostgreSQL and MariaDB from Ubuntu's archive, and both servers started."
 sudo apt-get update -qq >"$WORK/logs/apt-update.txt" 2>&1
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql mariadb-server libpq-dev \
+# libpq-dev and pkg-config are for adbcpostgresql, which the snapshot has only as source.
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+  ca-certificates curl git openssl perl binutils g++ make pkg-config \
+  postgresql mariadb-server libpq-dev \
   >"$WORK/logs/apt-install.txt" 2>&1
 # adbi quotes identifiers with double quotes, which MariaDB reads as strings unless sql_mode has ANSI_QUOTES.
 # The other modes are MariaDB's defaults.
@@ -78,16 +128,16 @@ sudo service postgresql start >"$WORK/logs/postgresql-start.txt" 2>&1
 sudo service mariadb restart >"$WORK/logs/mariadb-start.txt" 2>&1
 log "Installed $(dpkg-query -W -f '${Package} ${Version}, ' postgresql mariadb-server libpq-dev | sed 's/, $//')."
 
-step "Step 2: dbc with its official script, then the drivers."
+step "Step 2: dbc $DBC_VERSION with its official script, then the drivers."
 start=$(date +%s)
-curl -LsSf https://dbc.columnar.tech/install.sh | sh >"$WORK/logs/dbc-install-sh.txt" 2>&1
+curl -LsSf https://dbc.columnar.tech/install.sh | sh -s -- --version "$DBC_VERSION" >"$WORK/logs/dbc-install-sh.txt" 2>&1
 {
-  echo '$ curl -LsSf https://dbc.columnar.tech/install.sh | sh'
+  echo "\$ curl -LsSf https://dbc.columnar.tech/install.sh | sh -s -- --version $DBC_VERSION"
   cat "$WORK/logs/dbc-install-sh.txt"
   echo "(took $(($(date +%s) - start)) s)"
   echo
   show "$DBC" --version
-  for driver in postgresql mysql sqlite duckdb; do
+  for driver in "postgresql=$POSTGRESQL_VERSION" "mysql=$MYSQL_VERSION" "sqlite=$SQLITE_VERSION" "duckdb=$DUCKDB_VERSION"; do
     start=$(date +%s)
     show "$DBC" install "$driver"
     echo "(took $(($(date +%s) - start)) s)"
@@ -95,17 +145,17 @@ curl -LsSf https://dbc.columnar.tech/install.sh | sh >"$WORK/logs/dbc-install-sh
   done
   show "$DBC" list
   echo "# Files that dbc keeps outside the driver directories, by name only"
-  find "$HOME/.config/columnar" -type f 2>&1 | sort
+  { find "$HOME/.config/columnar" -type f 2>&1 || true; } | sort
   echo
   echo "# An older mysql driver and the mariadb driver, each in a directory of its own,"
   echo "# where adbcdrivermanager looks first if ADBC_DRIVER_PATH names it."
   echo "\$ ADBC_DRIVER_PATH=<work>/drivers-mysql-old dbc install mysql=$MYSQL_OLD"
   ADBC_DRIVER_PATH=$WORK/drivers-mysql-old "$DBC" install "mysql=$MYSQL_OLD" 2>&1
   echo
-  echo "\$ ADBC_DRIVER_PATH=<work>/drivers-mariadb dbc install mariadb"
-  ADBC_DRIVER_PATH=$WORK/drivers-mariadb "$DBC" install mariadb 2>&1
+  echo "\$ ADBC_DRIVER_PATH=<work>/drivers-mariadb dbc install mariadb=$MARIADB_VERSION"
+  ADBC_DRIVER_PATH=$WORK/drivers-mariadb "$DBC" install "mariadb=$MARIADB_VERSION" 2>&1
 } | sed 's/^\$ [^ ]*\/dbc /$ dbc /' | redact >"$OUT/dbc-install.txt"
-log "Installed $("$DBC" --version) and the drivers, see output/dbc-install.txt."
+log "Installed dbc $("$DBC" --version) and the drivers, see output/dbc-install.txt."
 
 {
   for dir in "$DRIVERS" "$WORK/drivers-mysql-old" "$WORK/drivers-mariadb"; do
@@ -139,21 +189,31 @@ POSTGRESQL_SO=$(ls "$DRIVERS"/postgresql_*/libadbc_driver_postgresql.so)
   nm "$POSTGRESQL_SO" | grep -E ' (PQconnectdb|PQexec|PQlibVersion)$'
 } 2>&1 | redact >"$OUT/postgresql-driver-linking.txt"
 
-step "Step 3: the R packages, as binaries where the repository has them."
+step "Step 3: the R packages from the CRAN snapshot, into <work>/deps."
 Rscript -e '
   pkgs <- c(
-    "adbcdrivermanager", "adbcsqlite", "adbcpostgresql", "DBItest", "arrow", "bit64", "blob",
-    "withr", "testthat", "devtools", "lintr", "covr", "nanoarrow"
+    "adbcdrivermanager", "adbcsqlite", "adbcpostgresql", "DBI", "DBItest", "nanoarrow", "arrow",
+    "bit64", "blob", "withr", "testthat", "pkgload", "devtools", "lintr", "roxygen2", "commonmark",
+    "xml2", "covr", "RMariaDB"
   )
-  install.packages(setdiff(pkgs, rownames(installed.packages())))
-' >"$WORK/logs/install-packages.txt" 2>&1
+  args <- commandArgs(TRUE)
+  install.packages(pkgs, lib = args[[1]], repos = args[[2]], Ncpus = 4L)
+  missing <- setdiff(pkgs, rownames(installed.packages(args[[1]])))
+  if (length(missing) > 0L) stop("Not installed: ", toString(missing))
+' "$DEPS" "$CRAN_SNAPSHOT" >"$WORK/logs/install-packages.txt" 2>&1
+{
+  echo "Repository: $CRAN_SNAPSHOT"
+  echo "Installed as binaries: $(grep -c '^\* installing \*binary\* package' "$WORK/logs/install-packages.txt") packages"
+  echo "Installed from source: $(sed -n 's/^\* installing \*source\* package .\(.*\). \.\.\.$/\1/p' "$WORK/logs/install-packages.txt" |
+    sort | paste -sd ' ' -)"
+} | redact >"$OUT/r-packages.txt"
 {
   echo
   echo "## ldd of adbcpostgresql's shared library, for comparison"
   echo
-  ldd "$(Rscript -e 'cat(system.file("libs", "adbcpostgresql.so", package = "adbcpostgresql"))')"
+  ldd "$DEPS/adbcpostgresql/libs/adbcpostgresql.so"
 } 2>&1 | redact >>"$OUT/postgresql-driver-linking.txt"
-log "Installed the missing R packages."
+log "Installed the R packages, see output/r-packages.txt."
 
 step "Step 4: a role on each server, with a password generated now and kept in <work>/secrets."
 openssl rand -hex 16 >"$WORK/secrets/password"
@@ -183,20 +243,22 @@ git clone -q "$ADBI_REPO" "$WORK/adbi-src"
 # installed into a private library with the commit as RemoteSha.
 # Committing with a fixed name and the author's date gives the same commits on every run.
 adbi_checkout() {
-  name=$1
+  local name=$1
   shift
-  dir=$WORK/adbi-$name
+  local dir=$WORK/adbi-$name
   git clone -q "$WORK/adbi-src" "$dir"
   git -C "$dir" checkout -q -B experiment "$ADBI_REF"
-  if [ $# -gt 0 ]; then
+  if [[ $# -gt 0 ]]; then
     git -C "$dir" -c user.name="adbc experiment" -c user.email="experiment@example.invalid" \
       am -q --committer-date-is-author-date "$@"
   fi
+  local sha
   sha=$(git -C "$dir" rev-parse HEAD)
   mkdir -p "$WORK/src/adbi-$name" "$WORK/lib-$name"
   git -C "$dir" archive HEAD | tar -x -C "$WORK/src/adbi-$name"
   echo "RemoteSha: $sha" >>"$WORK/src/adbi-$name/DESCRIPTION"
-  R CMD INSTALL --no-docs -l "$WORK/lib-$name" "$WORK/src/adbi-$name" >"$WORK/logs/install-adbi-$name.txt" 2>&1
+  R_LIBS=$DEPS R CMD INSTALL --no-docs -l "$WORK/lib-$name" "$WORK/src/adbi-$name" \
+    >"$WORK/logs/install-adbi-$name.txt" 2>&1
   log "adbi-$name: $(git -C "$dir" log --first-parent --reverse --format='%h %s' "$ADBI_REF^..HEAD" | paste -sd ';' | sed 's/;/; /g')."
 }
 
@@ -208,42 +270,51 @@ adbi_checkout b "$PATCH_1" "$PATCH_2"
 
 step "Step 6: adbi's tests and linters with the first patch, then with both, and R CMD check with both."
 for name in 1 b; do
-  R_LIBS=$WORK/lib-$name Rscript "$HERE/adbi-checks.R" "$WORK/adbi-$name" 2>&1 | redact >"$OUT/adbi-checks-$name.txt"
-  log "Wrote output/adbi-checks-$name.txt."
+  record "$OUT/adbi-checks-$name.txt" env R_LIBS="$WORK/lib-$name:$DEPS" Rscript "$HERE/adbi-checks.R" "$WORK/adbi-$name"
 done
-# The test that the first patch adds, run without the fix it tests
+
+# The test that the first patch adds, without the fix that it tests: its failure is the finding.
 git clone -q "$WORK/adbi-1" "$WORK/adbi-nofix"
 git -C "$WORK/adbi-nofix" checkout -q "$ADBI_REF" -- R/utils.R
-{
+without_fix() (
   echo "## adbi-1 with R/utils.R as in $(echo "$ADBI_REF" | cut -c1-7), test-utils.R"
   echo
-  (cd "$WORK/adbi-nofix" && R_LIBS=$WORK/lib-1 Rscript -e '
+  cd "$WORK/adbi-nofix"
+  expect_failure env R_LIBS="$WORK/lib-1:$DEPS" Rscript -e '
     pkgload::load_all(quiet = TRUE)
-    testthat::test_file("tests/testthat/test-utils.R", reporter = "summary")
-  ') 2>&1 || true
-} | redact >"$OUT/adbi-checks-1-without-fix.txt"
-log "Wrote output/adbi-checks-1-without-fix.txt."
-{
+    testthat::test_file("tests/testthat/test-utils.R", reporter = "summary", stop_on_failure = TRUE)
+  '
+)
+record "$OUT/adbi-checks-1-without-fix.txt" without_fix
+
+# A backend that ADBI_TEST_BACKEND names but that cannot be used: each failure is the finding.
+backend_errors() {
+  local backend
   for backend in adbcpostgresql postgresql mysql unknown; do
     echo "## ADBI_TEST_BACKEND=$backend, with no URI set"
     echo
-    ADBI_TEST_BACKEND=$backend NOT_CRAN=true R_LIBS=$WORK/lib-b \
-      Rscript -e 'testthat::test_local(commandArgs(TRUE)[[1]], filter = "DBItest", reporter = "summary")' \
-      "$WORK/adbi-b" 2>&1 || true
+    expect_failure env ADBI_TEST_BACKEND="$backend" NOT_CRAN=true R_LIBS="$WORK/lib-b:$DEPS" \
+      Rscript -e 'testthat::test_local(commandArgs(TRUE)[[1]], filter = "DBItest", reporter = "summary")' "$WORK/adbi-b"
     echo
   done
-} | redact >"$OUT/adbi-checks-backend-unavailable.txt"
-log "Wrote output/adbi-checks-backend-unavailable.txt."
-(
+  echo "## ADBI_TEST_BACKEND=sqlite, with XDG_CONFIG_HOME naming an empty directory, so that no driver is installed"
+  echo
+  mkdir -p "$WORK/empty-config"
+  expect_failure env ADBI_TEST_BACKEND=sqlite XDG_CONFIG_HOME="$WORK/empty-config" NOT_CRAN=true R_LIBS="$WORK/lib-b:$DEPS" \
+    Rscript -e 'testthat::test_local(commandArgs(TRUE)[[1]], filter = "DBItest", reporter = "summary")' "$WORK/adbi-b"
+}
+record "$OUT/adbi-checks-backend-errors.txt" backend_errors
+
+(cd "$WORK/check" && R_LIBS=$DEPS R CMD build "$WORK/adbi-b" >"$WORK/logs/build-adbi-b.txt" 2>&1)
+check_b() (
   cd "$WORK/check"
-  R CMD build "$WORK/adbi-b" >"$WORK/logs/build-adbi-b.txt" 2>&1
-  R CMD check --no-manual adbi_*.tar.gz >"$WORK/logs/check-adbi-b.txt" 2>&1 || true
+  R_LIBS=$DEPS R CMD check --no-manual adbi_*.tar.gz
 )
-redact <"$WORK/logs/check-adbi-b.txt" >"$OUT/r-cmd-check-b.txt"
-log "Wrote output/r-cmd-check-b.txt: $(grep '^Status:' "$OUT/r-cmd-check-b.txt")."
+record "$OUT/r-cmd-check-b.txt" check_b
+log "R CMD check: $(grep '^Status:' "$OUT/r-cmd-check-b.txt")."
 
 step "Step 7: versions."
-{
+versions() {
   echo "## System"
   echo
   . /etc/os-release && echo "$PRETTY_NAME, $(uname -m)"
@@ -260,59 +331,59 @@ step "Step 7: versions."
   echo
   echo "## R and R packages, with the library of adbi-b first"
   echo
-  R_LIBS=$WORK/lib-b Rscript "$HERE/versions.R"
-} 2>&1 | redact >"$OUT/versions.txt"
-log "Wrote output/versions.txt."
+  R_LIBS="$WORK/lib-b:$DEPS" Rscript "$HERE/versions.R"
+}
+record "$OUT/versions.txt" versions
 
 step "Step 8: smoke tests through the Driver Manager names, with adbi-a and adbi-b."
 for name in a b; do
   fresh_db adbi_smoke
-  ADBI_TEST_POSTGRESQL_URI="postgresql://adbi:$PASSWORD@localhost:5432/adbi_smoke" \
+  record "$OUT/smoke-$name.txt" env \
+    ADBI_TEST_POSTGRESQL_URI="postgresql://adbi:$PASSWORD@localhost:5432/adbi_smoke" \
     ADBI_TEST_MYSQL_URI="mysql://adbi:$PASSWORD@localhost:3306/adbi_smoke" \
     SMOKE_MARIADB_URI="mariadb://adbi:$PASSWORD@localhost:3306/adbi_smoke" \
-    SMOKE_MYSQL_OLD_MANIFEST=$WORK/drivers-mysql-old/mysql.toml \
-    SMOKE_MARIADB_MANIFEST=$WORK/drivers-mariadb/mariadb.toml \
-    R_LIBS=$WORK/lib-$name Rscript "$HERE/smoke.R" 2>&1 | redact >"$OUT/smoke-$name.txt"
-  log "Wrote output/smoke-$name.txt."
+    SMOKE_MYSQL_OLD_MANIFEST="$WORK/drivers-mysql-old/mysql.toml" \
+    SMOKE_MARIADB_MANIFEST="$WORK/drivers-mariadb/mariadb.toml" \
+    R_LIBS="$WORK/lib-$name:$DEPS" Rscript "$HERE/smoke.R"
 done
 fresh_db adbi_numeric
-ADBI_TEST_POSTGRESQL_URI="postgresql://adbi:$PASSWORD@localhost:5432/adbi_numeric" \
-  R_LIBS=$WORK/lib-b Rscript "$HERE/numeric.R" 2>&1 | redact >"$OUT/numeric-postgresql.txt"
-log "Wrote output/numeric-postgresql.txt."
+record "$OUT/numeric-postgresql.txt" env \
+  ADBI_TEST_POSTGRESQL_URI="postgresql://adbi:$PASSWORD@localhost:5432/adbi_numeric" \
+  R_LIBS="$WORK/lib-b:$DEPS" Rscript "$HERE/numeric.R"
 
 step "Step 9: adbi's DBItest suite against each backend, one after the other, each in an empty database."
+# Failing specs, such as all of mysql 0.9.0 against MariaDB, are the findings and do not stop the script.
 for name in a b; do
   for backend in adbcsqlite sqlite duckdb adbcpostgresql postgresql mysql mysql-old; do
-    db=adbi_${name}_$(echo "$backend" | tr - _)
+    db=adbi_${name}_${backend//-/_}
     fresh_db "$db"
-    if [ "$backend" = mysql-old ]; then
-      driver_path=$WORK/drivers-mysql-old
-    else
-      driver_path=
+    driver_path=()
+    if [[ $backend == mysql-old ]]; then
+      driver_path=(ADBC_DRIVER_PATH="$WORK/drivers-mysql-old")
     fi
-    env ADBI_TEST_BACKEND="${backend%-old}" \
+    record "$OUT/matrix/$name-$backend.txt" env "${driver_path[@]}" \
+      ADBI_TEST_BACKEND="${backend%-old}" \
       ADBI_TEST_POSTGRESQL_URI="postgresql://adbi:$PASSWORD@localhost:5432/$db" \
       ADBI_TEST_MYSQL_URI="mysql://adbi:$PASSWORD@localhost:3306/$db" \
-      ${driver_path:+ADBC_DRIVER_PATH=$driver_path} \
-      NOT_CRAN=true R_LIBS=$WORK/lib-$name \
-      Rscript "$HERE/dbitest.R" "$WORK/adbi-$name" "$name-$backend" \
-      2>"$WORK/logs/matrix-$name-$backend.txt" | redact >"$OUT/matrix/$name-$backend.txt"
-    log "Wrote output/matrix/$name-$backend.txt: $(sed -n 's/^\(Failed\|Errors\): //p' "$OUT/matrix/$name-$backend.txt" |
-      paste -sd / -) failed/errors."
+      NOT_CRAN=true R_LIBS="$WORK/lib-$name:$DEPS" \
+      Rscript "$HERE/dbitest.R" "$WORK/adbi-$name" "$name-$backend"
+    log "  $(sed -n 's/^\(Failed\|Errors\): //p' "$OUT/matrix/$name-$backend.txt" | paste -sd / -) failed/errors."
   done
 done
 
 step "Step 10: the summary."
-Rscript "$HERE/summary.R" "$OUT/matrix" | redact >"$OUT/summary.txt"
-log "Wrote output/summary.txt."
+record "$OUT/summary.txt" env R_LIBS="$DEPS" Rscript "$HERE/summary.R" "$OUT/matrix"
 
 # Nothing in the record may hold the password, a URI with credentials, or a path of this machine.
-if grep -rqF -e "$PASSWORD" -e "$HOME/" -e "$WORK" "$HERE"; then
-  echo "The record holds the password or a path of this machine:" >&2
-  grep -rlF -e "$PASSWORD" -e "$HOME/" -e "$WORK" "$HERE" >&2
+if grep -rlF -e "$PASSWORD" "$HERE" >&2; then
+  echo "The record holds the password." >&2
   exit 1
 fi
-if grep -rqE '(postgresql|mysql|mariadb)://[^<]*@|@tcp\(' "$OUT"; then
+if grep -rlF -e "$HOME/" -e "$WORK" -e "$USER_LIB" -e "$R_HOME_DIR" -e "$R_TMP_ROOT/Rtmp" -e "$DBI_CHECKOUT" "$OUT" >&2; then
+  echo "The record holds a path of this machine." >&2
+  exit 1
+fi
+if grep -rlE '(postgresql|mysql|mariadb)://[^<]*@|@tcp\(' "$OUT" >&2; then
   echo "The record holds a URI with credentials." >&2
   exit 1
 fi

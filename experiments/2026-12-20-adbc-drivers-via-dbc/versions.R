@@ -23,7 +23,10 @@ pkgs <- c(
   "testthat",
   "pkgload",
   "devtools",
-  "lintr"
+  "lintr",
+  "roxygen2",
+  "covr",
+  "RMariaDB"
 )
 for (pkg in pkgs) {
   desc <- suppressWarnings(packageDescription(pkg))
