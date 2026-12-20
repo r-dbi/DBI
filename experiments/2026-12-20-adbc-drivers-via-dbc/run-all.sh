@@ -7,8 +7,10 @@
 # The variables below choose the versions; WORK is the scratch directory, emptied first,
 # which also holds the generated database password.
 # dbc goes to ~/.local/bin and its drivers to ~/.config/adbc/drivers, where dbc puts them by default.
-# Any step that fails stops the script, except the steps whose failure is the finding, which say so.
+# Any command that fails stops the script, except in the steps whose failure is the finding, which say so.
+# Whether the script finishes or stops, it then checks output/ for the password, URIs with credentials and paths.
 set -euo pipefail
+shopt -s inherit_errexit
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 DBI_CHECKOUT=$(cd "$HERE/../.." && pwd)
@@ -43,6 +45,42 @@ R_TMP_ROOT=$(Rscript -e 'cat(dirname(tempdir()))')
 # R sees only the private libraries and its own, not the user's library.
 export R_LIBS_USER=$WORK/user-library R_LIBS_SITE=$WORK/site-library
 
+# Checks output/ for the paths of this machine and for URIs with credentials,
+# and the whole record for the password.
+leak_check() {
+  local password found=0
+  password=$(cat "$WORK/secrets/password" 2>/dev/null || true)
+  if [[ -n $password ]] && grep -rlF -e "$password" "$HERE" >&2; then
+    echo "The record holds the password." >&2
+    found=1
+  fi
+  local roots=() root
+  for root in "$HOME/" "$WORK" "$USER_LIB" "$R_HOME_DIR" "$R_TMP_ROOT/Rtmp" "$DBI_CHECKOUT"; do
+    if [[ -n $root ]]; then
+      roots+=(-e "$root")
+    fi
+  done
+  if grep -rlF "${roots[@]}" "$OUT" >&2; then
+    echo "The record holds a path of this machine." >&2
+    found=1
+  fi
+  if grep -rlE '(postgresql|mysql|mariadb)://[^<]*@|@tcp\(' "$OUT" >&2; then
+    echo "The record holds a URI with credentials." >&2
+    found=1
+  fi
+  return "$found"
+}
+
+on_exit() {
+  local status=$?
+  set +e
+  if ! leak_check; then
+    status=1
+  fi
+  exit "$status"
+}
+trap on_exit EXIT
+
 # Replaces the password and the paths of this machine by placeholders, matched as fixed strings,
 # and strips the load addresses that ldd prints and the trailing spaces that R and dbc print.
 redact() {
@@ -74,26 +112,53 @@ step() {
   log "$1"
 }
 
-# Runs a command and writes its output, redacted, to the file given first.
-# Its standard error goes, redacted, to output/stderr/ if there is any.
-# A command that fails stops the script, after both are written.
+# Runs a step, a command or a function, in a subshell in which any failing command stops it.
+# bash ignores errexit in a function or subshell that runs as part of an || or && list,
+# so the step runs with errexit off in this shell and on in the subshell, and its status is kept in STEP_STATUS.
+# Its standard output goes to <work>/logs/<name>.stdout,
+# and its standard error, redacted, to output/stderr/<name>.txt if there is any.
+run_step() {
+  local name=$1
+  shift
+  set +e
+  (
+    set -e
+    "$@"
+  ) >"$WORK/logs/$name.stdout" 2>"$WORK/logs/$name.stderr"
+  STEP_STATUS=$?
+  set -e
+  if [[ -s "$WORK/logs/$name.stderr" ]]; then
+    redact <"$WORK/logs/$name.stderr" >"$OUT/stderr/$name.txt"
+  fi
+}
+
+stop_if_failed() {
+  if [[ $STEP_STATUS -ne 0 ]]; then
+    echo "$1 failed with status $STEP_STATUS, see $2 and $OUT/stderr/$1.txt." >&2
+    exit "$STEP_STATUS"
+  fi
+}
+
+# Runs a step and writes its output, redacted, to the file given first.
+# A step that fails stops the script, after its output is written.
 record() {
   local out=$1
   shift
   local name=${out#"$OUT"/}
   name=${name%.txt}
   name=${name//\//-}
-  local status=0
-  "$@" >"$WORK/logs/$name.stdout" 2>"$WORK/logs/$name.stderr" || status=$?
+  run_step "$name" "$@"
   redact <"$WORK/logs/$name.stdout" >"$out"
-  if [[ -s "$WORK/logs/$name.stderr" ]]; then
-    redact <"$WORK/logs/$name.stderr" >"$OUT/stderr/$name.txt"
-  fi
-  if [[ $status -ne 0 ]]; then
-    echo "$name failed with status $status, see $out and $OUT/stderr/$name.txt." >&2
-    exit "$status"
-  fi
+  stop_if_failed "$name" "$out"
   log "Wrote ${out#"$HERE"/}."
+}
+
+# Runs a step whose output stays in <work>/logs; only its standard error goes into the record.
+record_stderr() {
+  local name=$1
+  shift
+  run_step "$name" "$@"
+  stop_if_failed "$name" "$WORK/logs/$name.stdout"
 }
 
 # Runs a command whose failure is the finding, with its standard error in its output,
@@ -112,12 +177,13 @@ show() {
   echo
 }
 
-step "Step 1: the tools, PostgreSQL and MariaDB from Ubuntu's archive, and both servers started."
+step "Step 1: the tools that the script uses, and PostgreSQL and MariaDB, from Ubuntu's archive; both servers started."
 sudo apt-get update -qq >"$WORK/logs/apt-update.txt" 2>&1
-# libpq-dev and pkg-config are for adbcpostgresql, which the snapshot has only as source.
+# g++, make and pkg-config are for adbcpostgresql, which the snapshot has only as source.
+# Its libpq-dev comes in step 3, after a build without it.
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
   ca-certificates curl git openssl perl binutils g++ make pkg-config \
-  postgresql mariadb-server libpq-dev \
+  postgresql mariadb-server \
   >"$WORK/logs/apt-install.txt" 2>&1
 # adbi quotes identifiers with double quotes, which MariaDB reads as strings unless sql_mode has ANSI_QUOTES.
 # The other modes are MariaDB's defaults.
@@ -126,7 +192,7 @@ printf '[mariadbd]\nsql_mode = %s\n' \
   sudo tee /etc/mysql/mariadb.conf.d/99-adbi-ansi-quotes.cnf >/dev/null
 sudo service postgresql start >"$WORK/logs/postgresql-start.txt" 2>&1
 sudo service mariadb restart >"$WORK/logs/mariadb-start.txt" 2>&1
-log "Installed $(dpkg-query -W -f '${Package} ${Version}, ' postgresql mariadb-server libpq-dev | sed 's/, $//')."
+log "Installed $(dpkg-query -W -f '${Package} ${Version}, ' postgresql mariadb-server | sed 's/, $//')."
 
 step "Step 2: dbc $DBC_VERSION with its official script, then the drivers."
 start=$(date +%s)
@@ -156,6 +222,16 @@ curl -LsSf https://dbc.columnar.tech/install.sh | sh -s -- --version "$DBC_VERSI
   ADBC_DRIVER_PATH=$WORK/drivers-mariadb "$DBC" install "mariadb=$MARIADB_VERSION" 2>&1
 } | sed 's/^\$ [^ ]*\/dbc /$ dbc /' | redact >"$OUT/dbc-install.txt"
 log "Installed dbc $("$DBC" --version) and the drivers, see output/dbc-install.txt."
+
+# What the registry offers now, whatever versions the script installs
+{
+  echo "# Asked on $(date -u +%Y-%m-%d)"
+  echo
+  for driver in postgresql mysql sqlite duckdb mariadb; do
+    show "$DBC" info "$driver"
+  done
+} | sed 's/^\$ [^ ]*\/dbc /$ dbc /' | redact >"$OUT/dbc-registry.txt"
+log "Wrote output/dbc-registry.txt."
 
 {
   for dir in "$DRIVERS" "$WORK/drivers-mysql-old" "$WORK/drivers-mariadb"; do
@@ -190,22 +266,43 @@ POSTGRESQL_SO=$(ls "$DRIVERS"/postgresql_*/libadbc_driver_postgresql.so)
 } 2>&1 | redact >"$OUT/postgresql-driver-linking.txt"
 
 step "Step 3: the R packages from the CRAN snapshot, into <work>/deps."
-Rscript -e '
-  pkgs <- c(
-    "adbcdrivermanager", "adbcsqlite", "adbcpostgresql", "DBI", "DBItest", "nanoarrow", "arrow",
-    "bit64", "blob", "withr", "testthat", "pkgload", "devtools", "lintr", "roxygen2", "commonmark",
-    "xml2", "covr", "RMariaDB"
-  )
-  args <- commandArgs(TRUE)
-  install.packages(pkgs, lib = args[[1]], repos = args[[2]], Ncpus = 4L)
-  missing <- setdiff(pkgs, rownames(installed.packages(args[[1]])))
-  if (length(missing) > 0L) stop("Not installed: ", toString(missing))
-' "$DEPS" "$CRAN_SNAPSHOT" >"$WORK/logs/install-packages.txt" 2>&1
+install_packages() {
+  Rscript -e '
+    args <- commandArgs(TRUE)
+    pkgs <- args[-(1:2)]
+    install.packages(pkgs, lib = args[[1]], repos = args[[2]], Ncpus = 4L)
+    missing <- setdiff(pkgs, rownames(installed.packages(args[[1]])))
+    if (length(missing) > 0L) stop("Not installed: ", toString(missing))
+  ' "$DEPS" "$CRAN_SNAPSHOT" "$@"
+}
+record_stderr install-packages install_packages \
+  adbcdrivermanager adbcsqlite DBI DBItest nanoarrow arrow bit64 blob withr testthat pkgload devtools \
+  lintr roxygen2 commonmark xml2 covr RMariaDB
+
+# adbcpostgresql, which the snapshot has only as source, built once without libpq-dev:
+# its failure is the finding, unless libpq-dev was installed before the script ran.
+mkdir -p "$WORK/adbcpostgresql-source" "$WORK/lib-nolibpq"
+Rscript -e 'download.packages("adbcpostgresql", commandArgs(TRUE)[[1]], repos = commandArgs(TRUE)[[2]])' \
+  "$WORK/adbcpostgresql-source" "$CRAN_SNAPSHOT" >"$WORK/logs/download-adbcpostgresql.txt" 2>&1
+without_libpq_dev() {
+  echo "## R CMD INSTALL $(basename "$WORK"/adbcpostgresql-source/adbcpostgresql_*.tar.gz), without libpq-dev"
+  echo
+  if dpkg-query -W -f '${Status}\n' libpq-dev 2>/dev/null | grep -q '^install ok installed$'; then
+    echo "libpq-dev was installed before the script ran, so the build without it was not measured."
+  else
+    expect_failure env R_LIBS="$DEPS" R CMD INSTALL -l "$WORK/lib-nolibpq" "$WORK"/adbcpostgresql-source/adbcpostgresql_*.tar.gz
+  fi
+}
+record "$OUT/adbcpostgresql-without-libpq-dev.txt" without_libpq_dev
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libpq-dev >"$WORK/logs/apt-install-libpq-dev.txt" 2>&1
+record_stderr install-adbcpostgresql install_packages adbcpostgresql
+
 {
   echo "Repository: $CRAN_SNAPSHOT"
-  echo "Installed as binaries: $(grep -c '^\* installing \*binary\* package' "$WORK/logs/install-packages.txt") packages"
-  echo "Installed from source: $(sed -n 's/^\* installing \*source\* package .\(.*\). \.\.\.$/\1/p' "$WORK/logs/install-packages.txt" |
-    sort | paste -sd ' ' -)"
+  echo "Installed as binaries: $(cat "$WORK"/logs/install-packages.std* "$WORK"/logs/install-adbcpostgresql.std* |
+    grep -c '^\* installing \*binary\* package') packages"
+  echo "Installed from source: $(cat "$WORK"/logs/install-packages.std* "$WORK"/logs/install-adbcpostgresql.std* |
+    sed -n 's/^\* installing \*source\* package .\(.*\). \.\.\.$/\1/p' | sort | paste -sd ' ' -)"
 } | redact >"$OUT/r-packages.txt"
 {
   echo
@@ -213,7 +310,7 @@ Rscript -e '
   echo
   ldd "$DEPS/adbcpostgresql/libs/adbcpostgresql.so"
 } 2>&1 | redact >>"$OUT/postgresql-driver-linking.txt"
-log "Installed the R packages, see output/r-packages.txt."
+log "Installed $(dpkg-query -W -f '${Package} ${Version}' libpq-dev) and the R packages, see output/r-packages.txt."
 
 step "Step 4: a role on each server, with a password generated now and kept in <work>/secrets."
 openssl rand -hex 16 >"$WORK/secrets/password"
@@ -257,8 +354,7 @@ adbi_checkout() {
   mkdir -p "$WORK/src/adbi-$name" "$WORK/lib-$name"
   git -C "$dir" archive HEAD | tar -x -C "$WORK/src/adbi-$name"
   echo "RemoteSha: $sha" >>"$WORK/src/adbi-$name/DESCRIPTION"
-  R_LIBS=$DEPS R CMD INSTALL --no-docs -l "$WORK/lib-$name" "$WORK/src/adbi-$name" \
-    >"$WORK/logs/install-adbi-$name.txt" 2>&1
+  record_stderr "install-adbi-$name" env R_LIBS="$DEPS" R CMD INSTALL --no-docs -l "$WORK/lib-$name" "$WORK/src/adbi-$name"
   log "adbi-$name: $(git -C "$dir" log --first-parent --reverse --format='%h %s' "$ADBI_REF^..HEAD" | paste -sd ';' | sed 's/;/; /g')."
 }
 
@@ -305,7 +401,11 @@ backend_errors() {
 }
 record "$OUT/adbi-checks-backend-errors.txt" backend_errors
 
-(cd "$WORK/check" && R_LIBS=$DEPS R CMD build "$WORK/adbi-b" >"$WORK/logs/build-adbi-b.txt" 2>&1)
+build_b() (
+  cd "$WORK/check"
+  R_LIBS=$DEPS R CMD build "$WORK/adbi-b"
+)
+record_stderr build-adbi-b build_b
 check_b() (
   cd "$WORK/check"
   R_LIBS=$DEPS R CMD check --no-manual adbi_*.tar.gz
@@ -317,7 +417,8 @@ step "Step 7: versions."
 versions() {
   echo "## System"
   echo
-  . /etc/os-release && echo "$PRETTY_NAME, $(uname -m)"
+  . /etc/os-release
+  echo "$PRETTY_NAME, $(uname -m)"
   dpkg-query -W -f '${Package} ${Version}\n' postgresql postgresql-16 mariadb-server libpq-dev
   echo
   echo "## Servers"
@@ -352,7 +453,8 @@ record "$OUT/numeric-postgresql.txt" env \
   R_LIBS="$WORK/lib-b:$DEPS" Rscript "$HERE/numeric.R"
 
 step "Step 9: adbi's DBItest suite against each backend, one after the other, each in an empty database."
-# Failing specs, such as all of mysql 0.9.0 against MariaDB, are the findings and do not stop the script.
+# Failing specs, such as all of mysql 0.9.0 against MariaDB, are the findings:
+# dbitest.R records them and exits with status 0, and fails only if the suite cannot run.
 for name in a b; do
   for backend in adbcsqlite sqlite duckdb adbcpostgresql postgresql mysql mysql-old; do
     db=adbi_${name}_${backend//-/_}
@@ -374,18 +476,5 @@ done
 step "Step 10: the summary."
 record "$OUT/summary.txt" env R_LIBS="$DEPS" Rscript "$HERE/summary.R" "$OUT/matrix"
 
-# Nothing in the record may hold the password, a URI with credentials, or a path of this machine.
-if grep -rlF -e "$PASSWORD" "$HERE" >&2; then
-  echo "The record holds the password." >&2
-  exit 1
-fi
-if grep -rlF -e "$HOME/" -e "$WORK" -e "$USER_LIB" -e "$R_HOME_DIR" -e "$R_TMP_ROOT/Rtmp" -e "$DBI_CHECKOUT" "$OUT" >&2; then
-  echo "The record holds a path of this machine." >&2
-  exit 1
-fi
-if grep -rlE '(postgresql|mysql|mariadb)://[^<]*@|@tcp\(' "$OUT" >&2; then
-  echo "The record holds a URI with credentials." >&2
-  exit 1
-fi
 log ""
 log "Done."

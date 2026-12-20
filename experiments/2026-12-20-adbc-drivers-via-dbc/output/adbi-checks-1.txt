@@ -1,5 +1,5 @@
 adbi:
-544a3e7 fix: Blob type for DuckDB, MySQL and MariaDB connections
+cb6d6d4 fix: Blob type for DuckDB, MySQL and MariaDB connections
 ac5d329 Merge pull request #126 from r-dbi/111-strict-bigint
 1ff8dbd Merge pull request #125 from r-dbi/123-repeat-clear
 ADBI_TEST_BACKEND: (unset)

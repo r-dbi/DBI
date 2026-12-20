@@ -1,0 +1,70 @@
+# Asked on 2026-12-20
+
+$ dbc info postgresql
+Driver: postgresql
+Version: 1.13.0
+Title: ASF PostgreSQL Driver
+License: Apache-2.0
+Description: An ADBC driver for PostgreSQL developed under the Apache Software Foundation
+Available Packages:
+   - macos_amd64
+   - macos_arm64
+   - linux_arm64
+   - linux_amd64
+   - windows_amd64
+   - windows_arm64
+
+$ dbc info mysql
+Driver: mysql
+Version: 0.9.0
+Title: ADBC Driver Foundry Driver for MySQL
+License: Apache-2.0
+Description: An ADBC Driver for MySQL developed by the ADBC Driver Foundry
+Available Packages:
+   - linux_amd64
+   - linux_arm64
+   - macos_arm64
+   - windows_amd64
+   - windows_arm64
+
+$ dbc info sqlite
+Driver: sqlite
+Version: 1.13.0
+Title: ASF SQLite Driver
+License: Apache-2.0
+Description: An ADBC driver for SQLite developed under the Apache Software Foundation
+Available Packages:
+   - macos_amd64
+   - macos_arm64
+   - linux_arm64
+   - linux_amd64
+   - windows_amd64
+   - windows_arm64
+
+$ dbc info duckdb
+Driver: duckdb
+Version: 2.0.1
+Title: DuckDB Driver
+License: MIT
+Description: An ADBC driver for DuckDB developed by the DuckDB Foundation
+Available Packages:
+   - linux_amd64
+   - linux_arm64
+   - macos_amd64
+   - macos_arm64
+   - windows_amd64
+   - windows_arm64
+
+$ dbc info mariadb
+Driver: mariadb
+Version: 0.2.0
+Title: ADBC Driver Foundry Driver for MariaDB
+License: Apache-2.0
+Description: An ADBC Driver for MariaDB developed by the ADBC Driver Foundry
+Available Packages:
+   - linux_amd64
+   - linux_arm64
+   - macos_arm64
+   - windows_amd64
+   - windows_arm64
+

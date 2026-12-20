@@ -1,20 +1,22 @@
 
-Step 1: the tools, PostgreSQL and MariaDB from Ubuntu's archive, and both servers started.
-Installed libpq-dev 16.16-0ubuntu0.24.04.1, mariadb-server 1:10.11.14-0ubuntu0.24.04.1, postgresql 16+257build1.1.
+Step 1: the tools that the script uses, and PostgreSQL and MariaDB, from Ubuntu's archive; both servers started.
+Installed mariadb-server 1:10.11.14-0ubuntu0.24.04.1, postgresql 16+257build1.1.
 
 Step 2: dbc 0.3.1 with its official script, then the drivers.
 Installed dbc v0.3.1 and the drivers, see output/dbc-install.txt.
+Wrote output/dbc-registry.txt.
 
 Step 3: the R packages from the CRAN snapshot, into <work>/deps.
-Installed the R packages, see output/r-packages.txt.
+Wrote output/adbcpostgresql-without-libpq-dev.txt.
+Installed libpq-dev 16.16-0ubuntu0.24.04.1 and the R packages, see output/r-packages.txt.
 
 Step 4: a role on each server, with a password generated now and kept in <work>/secrets.
 Created the role adbi on PostgreSQL and the user adbi on MariaDB.
 
 Step 5: adbi at ac5d329 with patches, each in a checkout and a private library.
-adbi-1: ac5d329 Merge pull request #126 from r-dbi/111-strict-bigint; 544a3e7 fix: Blob type for DuckDB, MySQL and MariaDB connections.
-adbi-a: ac5d329 Merge pull request #126 from r-dbi/111-strict-bigint; 86287f1 test: Choose the backend of the DBItest suite with `ADBI_TEST_BACKEND`.
-adbi-b: ac5d329 Merge pull request #126 from r-dbi/111-strict-bigint; 544a3e7 fix: Blob type for DuckDB, MySQL and MariaDB connections; 09402b1 test: Choose the backend of the DBItest suite with `ADBI_TEST_BACKEND`.
+adbi-1: ac5d329 Merge pull request #126 from r-dbi/111-strict-bigint; cb6d6d4 fix: Blob type for DuckDB, MySQL and MariaDB connections.
+adbi-a: ac5d329 Merge pull request #126 from r-dbi/111-strict-bigint; 45833e2 test: Choose the backend of the DBItest suite with `ADBI_TEST_BACKEND`.
+adbi-b: ac5d329 Merge pull request #126 from r-dbi/111-strict-bigint; cb6d6d4 fix: Blob type for DuckDB, MySQL and MariaDB connections; 912976d test: Choose the backend of the DBItest suite with `ADBI_TEST_BACKEND`.
 
 Step 6: adbi's tests and linters with the first patch, then with both, and R CMD check with both.
 Wrote output/adbi-checks-1.txt.

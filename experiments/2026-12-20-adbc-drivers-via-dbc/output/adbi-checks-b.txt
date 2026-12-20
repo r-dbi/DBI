@@ -1,6 +1,6 @@
 adbi:
-09402b1 test: Choose the backend of the DBItest suite with `ADBI_TEST_BACKEND`
-544a3e7 fix: Blob type for DuckDB, MySQL and MariaDB connections
+912976d test: Choose the backend of the DBItest suite with `ADBI_TEST_BACKEND`
+cb6d6d4 fix: Blob type for DuckDB, MySQL and MariaDB connections
 ac5d329 Merge pull request #126 from r-dbi/111-strict-bigint
 ADBI_TEST_BACKEND: (unset)
 

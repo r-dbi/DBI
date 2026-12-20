@@ -22,15 +22,15 @@ Backtrace:
  13. │                       ├─base::withCallingHandlers(...)
  14. │                       └─base::eval(exprs, env)
  15. │                         └─base::eval(exprs, env)
- 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:86:3
+ 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:87:3
  17. │                           │ └─base::eval.parent(substitute(eval(quote(expr), envir)))
  18. │                           │   └─base::eval(expr, p)
  19. │                           │     └─base::eval(expr, p)
  20. │                           └─base::eval(...)
  21. │                             └─base::eval(...)
- 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:87:5
- 23. │                                 └─uri("ADBI_TEST_POSTGRESQL_URI") at tests/testthat/helper-DBItest.R:45:3
- 24. │                                   └─base::stop(msg, call. = FALSE) at tests/testthat/helper-DBItest.R:40:7
+ 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:88:5
+ 23. │                                 └─uri("ADBI_TEST_POSTGRESQL_URI") at tests/testthat/helper-DBItest.R:46:3
+ 24. │                                   └─base::stop(msg, call. = FALSE) at tests/testthat/helper-DBItest.R:41:7
  25. └─base::.handleSimpleError(...)
  26.   └─testthat (local) h(simpleError(msg, call))
  27.     └─cli::cli_abort(...)
@@ -62,15 +62,15 @@ Backtrace:
  13. │                       ├─base::withCallingHandlers(...)
  14. │                       └─base::eval(exprs, env)
  15. │                         └─base::eval(exprs, env)
- 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:86:3
+ 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:87:3
  17. │                           │ └─base::eval.parent(substitute(eval(quote(expr), envir)))
  18. │                           │   └─base::eval(expr, p)
  19. │                           │     └─base::eval(expr, p)
  20. │                           └─base::eval(...)
  21. │                             └─base::eval(...)
- 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:87:5
- 23. │                                 └─uri("ADBI_TEST_POSTGRESQL_URI") at tests/testthat/helper-DBItest.R:45:3
- 24. │                                   └─base::stop(msg, call. = FALSE) at tests/testthat/helper-DBItest.R:40:7
+ 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:88:5
+ 23. │                                 └─uri("ADBI_TEST_POSTGRESQL_URI") at tests/testthat/helper-DBItest.R:46:3
+ 24. │                                   └─base::stop(msg, call. = FALSE) at tests/testthat/helper-DBItest.R:41:7
  25. └─base::.handleSimpleError(...)
  26.   └─testthat (local) h(simpleError(msg, call))
  27.     └─cli::cli_abort(...)
@@ -102,15 +102,15 @@ Backtrace:
  13. │                       ├─base::withCallingHandlers(...)
  14. │                       └─base::eval(exprs, env)
  15. │                         └─base::eval(exprs, env)
- 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:86:3
+ 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:87:3
  17. │                           │ └─base::eval.parent(substitute(eval(quote(expr), envir)))
  18. │                           │   └─base::eval(expr, p)
  19. │                           │     └─base::eval(expr, p)
  20. │                           └─base::eval(...)
  21. │                             └─base::eval(...)
- 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:87:5
- 23. │                                 └─uri("ADBI_TEST_MYSQL_URI") at tests/testthat/helper-DBItest.R:45:3
- 24. │                                   └─base::stop(msg, call. = FALSE) at tests/testthat/helper-DBItest.R:40:7
+ 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:88:5
+ 23. │                                 └─uri("ADBI_TEST_MYSQL_URI") at tests/testthat/helper-DBItest.R:46:3
+ 24. │                                   └─base::stop(msg, call. = FALSE) at tests/testthat/helper-DBItest.R:41:7
  25. └─base::.handleSimpleError(...)
  26.   └─testthat (local) h(simpleError(msg, call))
  27.     └─cli::cli_abort(...)
@@ -142,14 +142,14 @@ Backtrace:
  13. │                       ├─base::withCallingHandlers(...)
  14. │                       └─base::eval(exprs, env)
  15. │                         └─base::eval(exprs, env)
- 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:86:3
+ 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:87:3
  17. │                           │ └─base::eval.parent(substitute(eval(quote(expr), envir)))
  18. │                           │   └─base::eval(expr, p)
  19. │                           │     └─base::eval(expr, p)
  20. │                           └─base::eval(...)
  21. │                             └─base::eval(...)
- 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:87:5
- 23. │                                 └─base::stop(...) at tests/testthat/helper-DBItest.R:45:3
+ 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:88:5
+ 23. │                                 └─base::stop(...) at tests/testthat/helper-DBItest.R:46:3
  24. └─base::.handleSimpleError(...)
  25.   └─testthat (local) h(simpleError(msg, call))
  26.     └─cli::cli_abort(...)
@@ -188,14 +188,14 @@ Backtrace:
  13. │                       ├─base::withCallingHandlers(...)
  14. │                       └─base::eval(exprs, env)
  15. │                         └─base::eval(exprs, env)
- 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:86:3
+ 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:87:3
  17. │                           │ └─base::eval.parent(substitute(eval(quote(expr), envir)))
  18. │                           │   └─base::eval(expr, p)
  19. │                           │     └─base::eval(expr, p)
  20. │                           └─base::eval(...)
  21. │                             └─base::eval(...)
- 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:87:5
- 23. │                                 └─adbi::adbi("sqlite") at tests/testthat/helper-DBItest.R:45:3
+ 22. │                               └─dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND")) at tests/testthat/helper-DBItest.R:88:5
+ 23. │                                 └─adbi::adbi("sqlite") at tests/testthat/helper-DBItest.R:46:3
  24. │                                   └─adbi:::adbi_manager_driver(driver) at adbi-b/R/AdbiDriver.R:124:7
  25. │                                     └─base::tryCatch(...) at adbi-b/R/AdbiDriver.R:149:3
  26. │                                       └─base (local) tryCatchList(expr, classes, parentenv, handlers)

@@ -4,7 +4,7 @@
 > packageVersion("adbi")
 [1] ‘0.1.4’
 > substr(packageDescription("adbi")$RemoteSha, 1, 7)
-[1] "09402b1"
+[1] "912976d"
 
 ## sqlite
 

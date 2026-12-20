@@ -1,6 +1,6 @@
 Run: b-adbcsqlite
 ADBI_TEST_BACKEND: adbcsqlite
-adbi: 09402b1
+adbi: 912976d
 Specs: 591
 Passed: 512
 Failed: 0

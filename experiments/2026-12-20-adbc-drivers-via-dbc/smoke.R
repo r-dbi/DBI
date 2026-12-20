@@ -3,8 +3,8 @@
 # and asks for the type of a blob and of a double,
 # directly and through dbCreateTable().
 # Then the same for two drivers that dbc installed outside the default location,
-# loaded by the path of their manifest,
-# A check of why MariaDB needs ANSI_QUOTES in sql_mode,
+# loaded by the path of their manifest.
+# Then a check of why MariaDB needs ANSI_QUOTES in sql_mode,
 # and the type that RMariaDB uses for a blob.
 # Usage: Rscript smoke.R
 # Reads the URIs from ADBI_TEST_POSTGRESQL_URI, ADBI_TEST_MYSQL_URI

@@ -26,13 +26,15 @@ Each R step runs in a fresh `Rscript` process.
 A step that fails stops the script, after its output is written.
 Only the steps whose failure is the finding are allowed to fail, and their outputs give the exit status.
 
-1. It installs the tools it uses, PostgreSQL and MariaDB with apt.
+1. It installs with apt the tools that it uses, and PostgreSQL and MariaDB.
    It adds `ANSI_QUOTES` to MariaDB's `sql_mode` and starts both servers.
 2. It installs dbc 0.3.1 with its official script, `curl -LsSf https://dbc.columnar.tech/install.sh | sh -s -- --version 0.3.1`.
    Then it runs `dbc install postgresql=1.13.0`, and likewise for `mysql`, `sqlite` and `duckdb`.
    It also installs `mysql=0.6.1` and `mariadb=0.2.0` with `ADBC_DRIVER_PATH`, each into a directory of its own.
    It records the manifests, the files, and how the PostgreSQL driver links libpq.
+   It also records what the registry offers for each driver, with `dbc info`.
 3. It installs the R packages from the snapshot into a library of its own, which R uses instead of the user's library.
+   It builds adbcpostgresql, which the snapshot has only as source, once without `libpq-dev`, and then installs `libpq-dev`.
 4. It creates a role on each server, with a password generated at run time and kept outside the record.
 5. It clones adbi and makes three checkouts of `ac5d329`, applying the patches with `git am`.
    `adbi-1` has the first patch, `adbi-a` the second only, and `adbi-b` both.
@@ -55,12 +57,14 @@ The two patches apply with `git am` to `ac5d329` in order, and the second also a
 - [`patches/0001-fix-Blob-type-for-DuckDB-MySQL-and-MariaDB-connectio.patch`](patches/0001-fix-Blob-type-for-DuckDB-MySQL-and-MariaDB-connectio.patch)
   maps the vendor names `duckdb`, `MySQL` and `MariaDB` to the blob type `BLOB`, with a test and a NEWS bullet.
   RMariaDB 1.4.0 uses `BLOB` too.
+  In MySQL and MariaDB, `BLOB` holds at most 65,535 bytes, while `LONGBLOB` would hold up to 4 GB.
 - [`patches/0002-test-Choose-the-backend-of-the-DBItest-suite-with-AD.patch`](patches/0002-test-Choose-the-backend-of-the-DBItest-suite-with-AD.patch)
   lets `ADBI_TEST_BACKEND` choose the backend of adbi's DBItest suite.
   The choices are `adbcsqlite` and `adbcpostgresql`, and the Driver Manager names `sqlite`, `duckdb`, `postgresql` and `mysql`.
   PostgreSQL and MySQL read their URI from `ADBI_TEST_POSTGRESQL_URI` and `ADBI_TEST_MYSQL_URI`.
   A backend that `ADBI_TEST_BACKEND` names but that cannot be used is an error, not a skip.
-  Without `ADBI_TEST_BACKEND`, the suite runs against adbcsqlite as on `main`, and is skipped if DBItest or adbcsqlite is missing.
+  The error also stops `load_all()`, which sources the helper that makes the context; this is intended.
+  Without `ADBI_TEST_BACKEND`, the suite runs against adbcsqlite as at `ac5d329`, and is skipped if DBItest or adbcsqlite is missing.
   The placeholders are `$1` for PostgreSQL, `?` for MySQL, `?` and `$1` for DuckDB, and adbi's four otherwise.
   adbi's tweaks and skip list stay as they are.
 
@@ -69,8 +73,8 @@ DBItest reports the specs on adbi's skip list in one block per group, which is n
 The scripts replace the password by `<password>`, the scratch directory by `<work>` and the private libraries by `<lib>`.
 They replace the adbi checkouts by `<adbi checkout>`, the DBI checkout by `<DBI checkout>`, and the home directory by `~`.
 They strip trailing spaces and the addresses that `ldd` prints.
-The script fails if the record holds the password, a URI with credentials, or a path of the machine.
-What R steps write to standard error is in [`output/stderr/`](output/stderr/).
+When the script ends or stops, it fails if the record holds the password, a URI with credentials, or a path of the machine.
+What R steps, `R CMD INSTALL` and `R CMD build` write to standard error is in [`output/stderr/`](output/stderr/).
 
 What is pinned:
 
@@ -88,14 +92,17 @@ What is not:
 
 ### Installation
 
-From [`output/dbc-install.txt`](output/dbc-install.txt) and [`output/driver-files.txt`](output/driver-files.txt).
+From [`output/dbc-install.txt`](output/dbc-install.txt), [`output/dbc-registry.txt`](output/dbc-registry.txt)
+and [`output/driver-files.txt`](output/driver-files.txt).
 The last two items are from [`output/postgresql-driver-linking.txt`](output/postgresql-driver-linking.txt)
 and [`output/r-packages.txt`](output/r-packages.txt).
+The build without `libpq-dev` is in [`output/adbcpostgresql-without-libpq-dev.txt`](output/adbcpostgresql-without-libpq-dev.txt).
 
 - The official script installed dbc 0.3.1 to `~/.local/bin` in about a second.
   #812 had 0.3.0 on 2026-09-20.
 - `dbc install` took one or two seconds per driver.
-  The latest versions are postgresql 1.13.0, mysql 0.9.0, sqlite 1.13.0 and duckdb 2.0.1, where #812 had 1.12.0, 0.6.1, 1.12.0 and 1.5.5.
+  On the day of the run, `dbc info` gives postgresql 1.13.0, mysql 0.9.0, sqlite 1.13.0, duckdb 2.0.1 and mariadb 0.2.0 as current.
+  #812 had postgresql 1.12.0, mysql 0.6.1, sqlite 1.12.0 and duckdb 1.5.5.
   `dbc install mysql=0.6.1` installs an older version on request.
 - Each driver is a shared library with a `.sig` file and its license, in `~/.config/adbc/drivers/<name>_linux_amd64_v<version>/`.
   Next to it is a manifest `<name>.toml` that names the library by its absolute path for `linux_amd64`.
@@ -104,8 +111,9 @@ and [`output/r-packages.txt`](output/r-packages.txt).
   With `ADBC_DRIVER_PATH` set, it installs into that directory and writes a `.gitignore` there.
 - `ldd` of the PostgreSQL driver lists no libpq, and the library defines `PQconnectdb`, `PQexec` and `PQlibVersion` as local symbols.
   So libpq is linked in statically.
-- The snapshot has binaries of 121 packages, but adbcpostgresql only as source.
-  Building it needs `libpq-dev`, and the result links `libpq.so.5` dynamically.
+- Of the R packages, 121 were installed as binaries, and adbcpostgresql from source, as the snapshot has no binary of it.
+  Without `libpq-dev`, its build fails because `libpq-fe.h` is missing.
+  With it, the build succeeds, and the result links `libpq.so.5` dynamically.
 
 ### Drivers by name, with no R package
 
@@ -200,6 +208,7 @@ The first item is from [`output/adbi-checks-1.txt`](output/adbi-checks-1.txt) an
 - The test that the first patch adds fails without its fix, with `dbDataType for blob objects unknown for type foo`
   ([`output/adbi-checks-1-without-fix.txt`](output/adbi-checks-1-without-fix.txt)).
 - With the second patch, a named backend whose URI is not set, whose driver is not installed, or whose name is unknown stops the run.
+  The run stops while `load_all()` sources the helpers.
   The error says which ([`output/adbi-checks-backend-errors.txt`](output/adbi-checks-backend-errors.txt)).
 - `R CMD check --no-manual` with both patches ends with `Status: OK` ([`output/r-cmd-check-b.txt`](output/r-cmd-check-b.txt)).
   `NOT_CRAN` is unset there, so the DBItest suite is skipped.
@@ -222,7 +231,6 @@ The first item is from [`output/adbi-checks-1.txt`](output/adbi-checks-1.txt) an
 - A MySQL server; MariaDB stood in for it.
 - The mariadb driver in the DBItest suite, as the second patch offers no backend for it.
 - `dbc sync`, `dbc.toml` and `dbc.lock`, and the telemetry and registry terms that #812 quotes from dbc's documentation.
-- Building adbcpostgresql without `libpq-dev`.
 
 ## Replicate
 
@@ -233,6 +241,7 @@ experiments/2026-12-20-adbc-drivers-via-dbc/run-all.sh
 It needs Ubuntu 24.04 with R 4.5, bash and `sudo`.
 It installs the other tools it uses with apt: curl, git, OpenSSL, Perl, and binutils for `nm`.
 It also installs g++, make, pkg-config and `libpq-dev`, which building adbcpostgresql needs.
+It measures the build without `libpq-dev` only if `libpq-dev` was not installed before.
 It needs access to Ubuntu's archive, dbc.columnar.tech, GitHub and packagemanager.posit.co.
 It installs into the system, dbc into `~/.local/bin` and the drivers into `~/.config/adbc/drivers`.
 So it is meant for a disposable container.

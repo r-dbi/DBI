@@ -18,13 +18,13 @@ $ dbc install mysql=0.9.0
 
 Installed mysql 0.9.0 to ~/.config/adbc/drivers
 
-(took 1 s)
+(took 2 s)
 
 $ dbc install sqlite=1.13.0
 
 Installed sqlite 1.13.0 to ~/.config/adbc/drivers
 
-(took 1 s)
+(took 0 s)
 
 $ dbc install duckdb=2.0.1
 

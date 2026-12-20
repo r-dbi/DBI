@@ -1,29 +1,29 @@
-From 48f45f370c6a665f5ec7700391fd540992f22b08 Mon Sep 17 00:00:00 2001
+From b37aa7ba958249738d215e46ed13cfd22a287bbc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:39:47 +0000
 Subject: [PATCH 2/2] test: Choose the backend of the DBItest suite with
  `ADBI_TEST_BACKEND`
 
 The DBItest suite ran against adbcsqlite only, and still does by default.
-`ADBI_TEST_BACKEND` now selects `adbcsqlite` or `adbcpostgresql`,
-or the ADBC Driver Manager drivers `sqlite`, `duckdb`, `postgresql` and `mysql`, such as those that dbc installs.
+`ADBI_TEST_BACKEND` now selects one of the R packages adbcsqlite and adbcpostgresql.
+Or it selects one of the ADBC Driver Manager drivers `sqlite`, `duckdb`, `postgresql` and `mysql`, such as those that dbc installs.
 PostgreSQL and MySQL read their URI from `ADBI_TEST_POSTGRESQL_URI` and `ADBI_TEST_MYSQL_URI`.
 The placeholder patterns follow the backend, and the tweaks and the skip list stay as they were.
-A backend that `ADBI_TEST_BACKEND` names but that cannot be used is an error, not a skip,
-so that a test run that has lost its driver or its database fails.
+A backend that `ADBI_TEST_BACKEND` names but that cannot be used is an error, not a skip.
+So a test run that has lost its driver or its database fails, and so does `load_all()`, which sources the helper.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01LRq7jYNkfEvrcfituLLMnD
 ---
- tests/testthat/helper-DBItest.R | 112 +++++++++++++++++++++++++++-----
+ tests/testthat/helper-DBItest.R | 113 +++++++++++++++++++++++++++-----
  tests/testthat/test-DBItest.R   |   6 +-
- 2 files changed, 101 insertions(+), 17 deletions(-)
+ 2 files changed, 102 insertions(+), 17 deletions(-)
 
 diff --git a/tests/testthat/helper-DBItest.R b/tests/testthat/helper-DBItest.R
-index 81c8796..ccfc548 100644
+index 81c8796..54d63b8 100644
 --- a/tests/testthat/helper-DBItest.R
 +++ b/tests/testthat/helper-DBItest.R
-@@ -1,25 +1,105 @@
+@@ -1,25 +1,106 @@
 -if (
 +# adbi's DBItest suite runs against adbcsqlite,
 +# unless the environment variable ADBI_TEST_BACKEND names another backend.
@@ -34,6 +34,7 @@ index 81c8796..ccfc548 100644
 +# in ADBI_TEST_POSTGRESQL_URI or ADBI_TEST_MYSQL_URI.
 +# A backend that ADBI_TEST_BACKEND names but that cannot be used is an error,
 +# so that a test run without its driver or database fails instead of skipping.
++# The error also stops load_all(), which sources this file.
 +
 +dbitest_tweaks <- function(placeholder_pattern) {
 +  suppressWarnings(
