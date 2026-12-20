@@ -1,0 +1,69 @@
+From d13fed5fbb4d7834b467f6556f23a3e45a543673 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 18:37:57 +0000
+Subject: [PATCH 1/2] fix: Blob type for DuckDB and MySQL connections
+
+`dbDataType()` for a blob knew only the vendor names `SQLite` and `PostgreSQL`.
+The DuckDB driver reports `duckdb` and the MySQL driver reports `MySQL`, also against MariaDB,
+so `dbDataType()` failed for blobs on their connections, and `dbCreateTable()` failed for blob columns.
+Both store blobs as `BLOB`.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LRq7jYNkfEvrcfituLLMnD
+---
+ NEWS.md                     |  3 +++
+ R/utils.R                   |  2 ++
+ tests/testthat/test-utils.R | 10 ++++++++++
+ 3 files changed, 15 insertions(+)
+
+diff --git a/NEWS.md b/NEWS.md
+index 6c77df9..7706d95 100644
+--- a/NEWS.md
++++ b/NEWS.md
+@@ -62,6 +62,9 @@
+   neither `tryCatch()` nor `try()` caught as an error, and which
+   `suppressWarnings()` turned into `NA` or a rounded value (#111).
+ - Requires R >= 4.2.0 (#119).
++- `dbDataType()` now returns `"BLOB"` for blobs on connections whose driver reports the vendor name `duckdb` or `MySQL`,
++  such as the DuckDB and MySQL drivers that dbc installs.
++  It used to fail, and so did `dbCreateTable()` for a data frame with a blob column.
+ 
+ # adbi 0.1.3
+ 
+diff --git a/R/utils.R b/R/utils.R
+index 6c44344..6a1142c 100644
+--- a/R/utils.R
++++ b/R/utils.R
+@@ -88,6 +88,8 @@ db_data_type_blob <- function(drv, con = NULL) {
+     db_vendor_name(drv, con),
+     SQLite = "BLOB",
+     PostgreSQL = "bytea",
++    duckdb = "BLOB",
++    MySQL = "BLOB",
+     stop(
+       "dbDataType for blob objects unknown for type ",
+       paste0(class(drv), collapse = ", "),
+diff --git a/tests/testthat/test-utils.R b/tests/testthat/test-utils.R
+index c9e5a5c..e65c266 100644
+--- a/tests/testthat/test-utils.R
++++ b/tests/testthat/test-utils.R
+@@ -16,6 +16,16 @@ test_that("dbDataType for blob", {
+   expect_error(db_data_type_blob(structure(list(), class = "foo")))
+ })
+ 
++test_that("dbDataType for blob with DuckDB and MySQL connections", {
++  drv <- structure(list(), class = "foo")
++
++  local_mocked_bindings(db_vendor_name = function(...) "duckdb")
++  expect_identical(db_data_type_blob(drv), "BLOB")
++
++  local_mocked_bindings(db_vendor_name = function(...) "MySQL")
++  expect_identical(db_data_type_blob(drv), "BLOB")
++})
++
+ test_that("schema of temporary tables", {
+   expect_identical(
+     db_temp_schema(
+-- 
+2.56.1
+

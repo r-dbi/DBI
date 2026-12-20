@@ -1,0 +1,110 @@
+adbi:
+e738563 test: Choose the backend of the DBItest suite with `ADBI_TEST_BACKEND`
+b314ff9 fix: Blob type for DuckDB and MySQL connections
+ac5d329 Merge pull request #126 from r-dbi/111-strict-bigint
+ADBI_TEST_BACKEND: (unset)
+
+## devtools::test()
+
+ℹ Testing adbi
+[ FAIL 0 | WARN 0 | SKIP 85 | PASS 6991 ]
+
+══ Skipped tests (85) ══════════════════════════════════════════════════════════
+• !isTRUE(ctx$tweaks$date_typed) is TRUE (8): 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3'
+• !isTRUE(ctx$tweaks$time_typed) is TRUE (12): 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3'
+• !isTRUE(ctx$tweaks$timestamp_typed) is TRUE (8): 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3'
+• DBItest::run_tests(): by request: arrow_send_query_stale_warning,
+  arrow_send_query_only_one_result_set, arrow_read_table_arrow,
+  arrow_read_table_arrow_empty, arrow_write_table_arrow_value_subset,
+  arrow_write_table_arrow_value_shuffle_subset,
+  arrow_write_table_arrow_roundtrip_integer,
+  arrow_write_table_arrow_roundtrip_logical,
+  arrow_write_table_arrow_roundtrip_character,
+  arrow_write_table_arrow_roundtrip_blob,
+  arrow_write_table_arrow_roundtrip_mixed, arrow_create_table_arrow_name,
+  arrow_create_table_arrow_name_quoted, arrow_create_table_arrow_value_df,
+  arrow_create_table_arrow_value_array, arrow_create_table_arrow_value_stream,
+  arrow_create_table_arrow_value_schema, arrow_create_table_arrow_temporary_1,
+  arrow_create_table_arrow_visible_in_other_connection_1,
+  arrow_create_table_arrow_visible_in_other_connection_2,
+  arrow_create_table_arrow_visible_in_other_connection_3,
+  arrow_append_table_arrow_invalid_value,
+  arrow_append_table_arrow_roundtrip_integer,
+  arrow_append_table_arrow_roundtrip_logical,
+  arrow_append_table_arrow_roundtrip_character,
+  arrow_append_table_arrow_roundtrip_blob,
+  arrow_append_table_arrow_roundtrip_mixed,
+  arrow_append_table_arrow_value_subset,
+  arrow_append_table_arrow_value_shuffle_subset (1): 'test-DBItest.R:9:3'
+• DBItest::run_tests(): by request: begin_write_disconnect_1,
+  begin_write_disconnect_2 (1): 'test-DBItest.R:9:3'
+• DBItest::run_tests(): by request: bind_multi_row_zero_length,
+  arrow_bind_multi_row_zero_length, stream_bind_multi_row_zero_length,
+  arrow_stream_bind_multi_row_zero_length (1): 'test-DBItest.R:9:3'
+• DBItest::run_tests(): by request: package_name (1): 'test-DBItest.R:9:3'
+• DBItest::run_tests(): by request: quote_identifier_string, read_table_empty,
+  create_table_name, create_table_name_quoted, create_table_value_df,
+  create_table_value_array, create_table_temporary_1,
+  create_table_visible_in_other_connection_1,
+  create_table_visible_in_other_connection_2,
+  create_table_visible_in_other_connection_3, create_table_row_names_default,
+  create_table_row_names_null, append_table_invalid_value,
+  append_roundtrip_64_bit_numeric, append_roundtrip_64_bit_character,
+  append_roundtrip_64_bit_roundtrip, append_roundtrip_raw,
+  append_table_value_subset, append_table_value_shuffle_subset,
+  write_table_value_subset, write_table_value_shuffle_subset, append_table_new,
+  table_visible_in_other_connection_1, table_visible_in_other_connection_2,
+  table_visible_in_other_connection_3, roundtrip_64_bit_numeric,
+  roundtrip_64_bit_character, roundtrip_64_bit_roundtrip,
+  roundtrip_field_types, remove_table_other_con (1): 'test-DBItest.R:9:3'
+• DBItest::run_tests(): by request: send_query_stale_warning,
+  send_query_only_one_result_set, send_statement_stale_warning,
+  send_statement_only_one_result_set, data_64_bit_numeric,
+  data_64_bit_numeric_warning, data_64_bit_lossless (1): 'test-DBItest.R:9:3'
+• Internal: Need to enhance test_arrow_roundtrip() (6): 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3'
+• No schemas available (1): 'test-DBItest.R:9:3'
+• tweak: !date_typed (10): 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3'
+• tweak: !time_typed (4): 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3'
+• tweak: !timestamp_typed (10): 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3'
+• tweak: dbitest_version: required: 1.8.3.1, available: 1.8.3 (1):
+  'test-DBItest.R:9:3'
+• tweak: dbitest_version: required: 1.8.3.2, available: 1.8.3 (1):
+  'test-DBItest.R:9:3'
+• tweak: dbitest_version: required: 1.8.3.3, available: 1.8.3 (1):
+  'test-DBItest.R:9:3'
+• tweak: dbitest_version: required: 1.8.3.4, available: 1.8.3 (1):
+  'test-DBItest.R:9:3'
+• tweak: dbitest_version: required: 1.8.3.5, available: 1.8.3 (1):
+  'test-DBItest.R:9:3'
+• tweak: dbitest_version: required: 1.8.3.6, available: 1.8.3 (1):
+  'test-DBItest.R:9:3'
+• tweak: strict_identifier (14): 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3',
+  'test-DBItest.R:9:3', 'test-DBItest.R:9:3', 'test-DBItest.R:9:3'
+
+[ FAIL 0 | WARN 0 | SKIP 85 | PASS 6991 ]
+
+## lintr::lint_package()
+
+Lints: 0

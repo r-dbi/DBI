@@ -1,0 +1,15 @@
+## adbi-1 with R/utils.R as in ac5d329, test-utils.R
+
+utils: ...1.......
+
+══ Failed ══════════════════════════════════════════════════════════════════════
+── 1. Error ('test-utils.R:23:3'): dbDataType for blob with DuckDB and MySQL con
+Error: dbDataType for blob objects unknown for type foo
+Backtrace:
+    ▆
+ 1. ├─testthat::expect_identical(db_data_type_blob(drv), "BLOB") at test-utils.R:23:3
+ 2. │ └─testthat::quasi_label(enquo(object), label)
+ 3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
+ 4. └─adbi:::db_data_type_blob(drv)
+
+══ DONE ════════════════════════════════════════════════════════════════════════

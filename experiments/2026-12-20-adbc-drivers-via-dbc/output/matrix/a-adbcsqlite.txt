@@ -1,0 +1,96 @@
+Run: a-adbcsqlite
+ADBI_TEST_BACKEND: adbcsqlite
+adbi: 312cb97
+Specs: 591
+Passed: 512
+Failed: 0
+Errors: 0
+Skipped: 79
+
+## failed (0)
+
+
+## error (0)
+
+
+## skipped (79)
+
+data_date_typed: Reason: tweak: !date_typed
+data_date_current_typed: Reason: tweak: !date_typed
+data_timestamp_typed: Reason: tweak: !timestamp_typed
+data_timestamp_current_typed: Reason: tweak: !timestamp_typed
+quote_identifier_special: Reason: tweak: strict_identifier
+unquote_identifier_special: Reason: tweak: strict_identifier
+read_table_check_names: Reason: tweak: strict_identifier
+read_table_check_names_false: Reason: tweak: strict_identifier
+create_roundtrip_quotes: Reason: tweak: strict_identifier
+append_roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+append_roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+append_roundtrip_date: Reason: tweak: !date_typed
+append_roundtrip_date_extended: Reason: tweak: !date_typed
+append_roundtrip_time: Reason: tweak: !time_typed
+append_roundtrip_timestamp: Reason: tweak: !timestamp_typed
+append_roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed
+roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+roundtrip_date: Reason: tweak: !date_typed
+roundtrip_date_extended: Reason: tweak: !date_typed
+roundtrip_time: Reason: tweak: !time_typed
+roundtrip_timestamp: Reason: tweak: !timestamp_typed
+roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed
+list_objects_features: Reason: No schemas available
+bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+stream_bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+stream_bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+stream_bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+stream_bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+stream_bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+stream_bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+stream_bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_stream_bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_stream_bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_stream_bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_stream_bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_stream_bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_stream_bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_stream_bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_send_query_schema_stable: Reason: tweak: dbitest_version: required: 1.8.3.6, available: 1.8.3
+arrow_fetch_arrow_schema: Reason: tweak: dbitest_version: required: 1.8.3.1, available: 1.8.3
+arrow_fetch_arrow_chunk_schema: Reason: tweak: dbitest_version: required: 1.8.3.4, available: 1.8.3
+arrow_get_query_arrow_schema: Reason: tweak: dbitest_version: required: 1.8.3.2, available: 1.8.3
+arrow_get_query_arrow_schema_zero_rows: Reason: tweak: dbitest_version: required: 1.8.3.3, available: 1.8.3
+arrow_read_table_arrow_64_bit: Reason: tweak: dbitest_version: required: 1.8.3.5, available: 1.8.3
+arrow_write_table_arrow_roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+arrow_write_table_arrow_roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+arrow_write_table_arrow_roundtrip_64_bit_numeric: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_write_table_arrow_roundtrip_64_bit_character: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_write_table_arrow_roundtrip_64_bit_roundtrip: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_write_table_arrow_roundtrip_date: Reason: tweak: !date_typed
+arrow_write_table_arrow_roundtrip_date_extended: Reason: tweak: !date_typed
+arrow_write_table_arrow_roundtrip_time: Reason: tweak: !time_typed
+arrow_write_table_arrow_roundtrip_timestamp: Reason: tweak: !timestamp_typed
+arrow_write_table_arrow_roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed
+arrow_create_table_arrow_roundtrip_quotes: Reason: tweak: strict_identifier
+arrow_append_table_arrow_roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+arrow_append_table_arrow_roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+arrow_append_table_arrow_roundtrip_64_bit_numeric: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_append_table_arrow_roundtrip_64_bit_character: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_append_table_arrow_roundtrip_64_bit_roundtrip: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_append_table_arrow_roundtrip_date: Reason: tweak: !date_typed
+arrow_append_table_arrow_roundtrip_date_extended: Reason: tweak: !date_typed
+arrow_append_table_arrow_roundtrip_time: Reason: tweak: !time_typed
+arrow_append_table_arrow_roundtrip_timestamp: Reason: tweak: !timestamp_typed
+arrow_append_table_arrow_roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed

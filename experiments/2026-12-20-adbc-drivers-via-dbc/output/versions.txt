@@ -1,0 +1,91 @@
+## System
+
+Ubuntu 24.04.5 LTS, x86_64
+libpq-dev 16.16-0ubuntu0.24.04.1
+mariadb-server 1:10.11.14-0ubuntu0.24.04.1
+postgresql 16+257build1.1
+postgresql-16 16.16-0ubuntu0.24.04.1
+
+## Servers
+
+PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+10.11.14-MariaDB-0ubuntu0.24.04.1	ANSI_QUOTES,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION
+
+## dbc
+
+v0.3.1
+
+## R and R packages, with the library of adbi-b first
+
+R version 4.5.3 (2026-03-11)
+Ubuntu 24.04.5 LTS
+Platform: x86_64-pc-linux-gnu
+
+Libraries:
+  <lib>
+  <user library>
+  <R home>/library
+
+adbi 0.1.4
+  library: <lib>/adbi
+  RemoteSha: e738563
+  Built: R 4.5.3
+DBI 1.4.0
+  library: <user library>/DBI
+  Repository: RSPM
+  RemoteSha: 1.4.0
+  Built: R 4.5.0
+DBItest 1.9.1
+  library: <user library>/DBItest
+  Repository: RSPM
+  Built: R 4.5.0
+adbcdrivermanager 0.25.0
+  library: <user library>/adbcdrivermanager
+  Repository: RSPM
+  Built: R 4.5.0
+adbcsqlite 0.25.0
+  library: <user library>/adbcsqlite
+  Repository: RSPM
+  Built: R 4.5.0
+adbcpostgresql 0.25.0
+  library: <user library>/adbcpostgresql
+  Repository: RSPM
+  Built: R 4.5.3
+nanoarrow 0.10.0
+  library: <user library>/nanoarrow
+  Repository: RSPM
+  Built: R 4.5.0
+arrow 26.0.1.1
+  library: <user library>/arrow
+  Repository: RSPM
+  Built: R 4.5.0
+bit64 4.8.6
+  library: <user library>/bit64
+  Repository: RSPM
+  Built: R 4.5.0
+blob 1.3.0
+  library: <user library>/blob
+  Repository: RSPM
+  Built: R 4.5.0
+withr 3.0.3
+  library: <user library>/withr
+  Repository: RSPM
+  Built: R 4.5.0
+testthat 3.3.2
+  library: <user library>/testthat
+  Repository: RSPM
+  Built: R 4.5.0
+pkgload 1.5.3
+  library: <user library>/pkgload
+  Repository: RSPM
+  RemoteSha: 1.5.3
+  Built: R 4.5.0
+devtools 2.5.2
+  library: <user library>/devtools
+  Repository: RSPM
+  RemoteSha: 2.5.2
+  Built: R 4.5.0
+lintr 3.4.0
+  library: <user library>/lintr
+  Repository: RSPM
+  Built: R 4.5.0

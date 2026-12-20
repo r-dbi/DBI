@@ -1,0 +1,104 @@
+
+## postgresql (dbc)
+
+> con <- dbConnect(adbi::adbi("postgresql"), uri = Sys.getenv("ADBI_TEST_POSTGRESQL_URI"))
+(invisible, no error)
+> dbGetQuery(con, "SELECT pg_typeof(1.5)::text AS type")
+     type
+1 numeric
+> str(dbGetQuery(con, "SELECT 1.5 AS bare, 1.5::numeric(10, 2) AS typmod, 1.5::float8 AS float8"))
+Warning: bare: Converting unknown extension arrow.opaque{string} as storage type
+Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE)
+Warning: typmod: Converting unknown extension arrow.opaque{string} as storage type
+Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE)
+Warning: bare: Converting unknown extension arrow.opaque{string} as storage type
+Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE)
+Warning: typmod: Converting unknown extension arrow.opaque{string} as storage type
+Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE)
+'data.frame':	1 obs. of  3 variables:
+ $ bare  : chr "1.5"
+ $ typmod: chr "1.50"
+ $ float8: num 1.5
+(invisible, no error)
+> dbGetQueryArrow(con, "SELECT 1.5 AS bare, 1.5::float8 AS float8")$get_schema()
+<nanoarrow_schema struct>
+ $ format    : chr "+s"
+ $ name      : chr ""
+ $ metadata  : list()
+ $ flags     : int 2
+ $ children  :List of 2
+  ..$ bare  :<nanoarrow_schema arrow.opaque{string}>
+  .. ..$ format    : chr "u"
+  .. ..$ name      : chr "bare"
+  .. ..$ metadata  :List of 5
+  .. .. ..$ ADBC:postgresql:typname : chr "numeric"
+  .. .. ..$ ARROW:extension:name    : chr "arrow.opaque"
+  .. .. ..$ ARROW:extension:metadata: chr "{\"type_name\": \"numeric\", \"vendor_name\": \"PostgreSQL\"}"
+  .. .. ..$ POSTGRESQL:type         : chr "numeric"
+  .. .. ..$ POSTGRESQL:typmod       : chr "-1"
+  .. ..$ flags     : int 2
+  .. ..$ children  : list()
+  .. ..$ dictionary: NULL
+  ..$ float8:<nanoarrow_schema double>
+  .. ..$ format    : chr "g"
+  .. ..$ name      : chr "float8"
+  .. ..$ metadata  :List of 1
+  .. .. ..$ POSTGRESQL:type: chr "float8"
+  .. ..$ flags     : int 2
+  .. ..$ children  : list()
+  .. ..$ dictionary: NULL
+ $ dictionary: NULL
+> dbDisconnect(con)
+(invisible, no error)
+
+## adbcpostgresql
+
+> con <- dbConnect(adbi::adbi(pkg = "adbcpostgresql"), uri = Sys.getenv("ADBI_TEST_POSTGRESQL_URI"))
+(invisible, no error)
+> dbGetQuery(con, "SELECT pg_typeof(1.5)::text AS type")
+     type
+1 numeric
+> str(dbGetQuery(con, "SELECT 1.5 AS bare, 1.5::numeric(10, 2) AS typmod, 1.5::float8 AS float8"))
+Warning: bare: Converting unknown extension arrow.opaque{string} as storage type
+Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE)
+Warning: typmod: Converting unknown extension arrow.opaque{string} as storage type
+Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE)
+Warning: bare: Converting unknown extension arrow.opaque{string} as storage type
+Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE)
+Warning: typmod: Converting unknown extension arrow.opaque{string} as storage type
+Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE)
+'data.frame':	1 obs. of  3 variables:
+ $ bare  : chr "1.5"
+ $ typmod: chr "1.50"
+ $ float8: num 1.5
+(invisible, no error)
+> dbGetQueryArrow(con, "SELECT 1.5 AS bare, 1.5::float8 AS float8")$get_schema()
+<nanoarrow_schema struct>
+ $ format    : chr "+s"
+ $ name      : chr ""
+ $ metadata  : list()
+ $ flags     : int 2
+ $ children  :List of 2
+  ..$ bare  :<nanoarrow_schema arrow.opaque{string}>
+  .. ..$ format    : chr "u"
+  .. ..$ name      : chr "bare"
+  .. ..$ metadata  :List of 5
+  .. .. ..$ ADBC:postgresql:typname : chr "numeric"
+  .. .. ..$ ARROW:extension:name    : chr "arrow.opaque"
+  .. .. ..$ ARROW:extension:metadata: chr "{\"type_name\": \"numeric\", \"vendor_name\": \"PostgreSQL\"}"
+  .. .. ..$ POSTGRESQL:type         : chr "numeric"
+  .. .. ..$ POSTGRESQL:typmod       : chr "-1"
+  .. ..$ flags     : int 2
+  .. ..$ children  : list()
+  .. ..$ dictionary: NULL
+  ..$ float8:<nanoarrow_schema double>
+  .. ..$ format    : chr "g"
+  .. ..$ name      : chr "float8"
+  .. ..$ metadata  :List of 1
+  .. .. ..$ POSTGRESQL:type: chr "float8"
+  .. ..$ flags     : int 2
+  .. ..$ children  : list()
+  .. ..$ dictionary: NULL
+ $ dictionary: NULL
+> dbDisconnect(con)
+(invisible, no error)

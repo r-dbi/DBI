@@ -1,0 +1,173 @@
+## Totals
+
+Specs that failed, or stopped with an error, are counted once.
+
+              run Specs Passed Failed Errors Skipped
+     a-adbcsqlite   591    512      0      0      79
+         a-sqlite   591    511      1      0      79
+         a-duckdb   591    485      5     22      79
+ a-adbcpostgresql   591    374     71     67      79
+     a-postgresql   591    373     72     67      79
+          a-mysql   591    170      4    338      79
+      a-mysql-old   591    481     22      9      79
+     b-adbcsqlite   591    512      0      0      79
+         b-sqlite   591    511      1      0      79
+         b-duckdb   591    487      4     21      79
+ b-adbcpostgresql   591    374     71     67      79
+     b-postgresql   591    373     72     67      79
+          b-mysql   591    171      3    338      79
+      b-mysql-old   591    483     21      8      79
+
+## Specs that failed or stopped with an error, by name
+
+### a-sqlite and a-adbcsqlite
+
+In both: 0
+Only in a-sqlite: 1: data_type_driver
+Only in a-adbcsqlite: 0
+
+### a-postgresql and a-adbcpostgresql
+
+In both: 138 specs
+Only in a-postgresql: 1: data_type_driver
+Only in a-adbcpostgresql: 0
+
+### a-mysql and a-mysql-old
+
+In both: 31 specs
+Only in a-mysql: 311 specs
+Only in a-mysql-old: 0
+
+### b-sqlite and b-adbcsqlite
+
+In both: 0
+Only in b-sqlite: 1: data_type_driver
+Only in b-adbcsqlite: 0
+
+### b-postgresql and b-adbcpostgresql
+
+In both: 138 specs
+Only in b-postgresql: 1: data_type_driver
+Only in b-adbcpostgresql: 0
+
+### b-mysql and b-mysql-old
+
+In both: 29 specs
+Only in b-mysql: 312 specs
+Only in b-mysql-old: 0
+
+## Specs whose outcome differs between a and b
+
+a has the second patch only, b both patches.
+
+### adbcsqlite: 0
+
+### sqlite: 0
+
+### duckdb: 2
+
+data_type_connection: failed -> passed
+append_roundtrip_blob: error -> passed
+
+### adbcpostgresql: 0
+
+### postgresql: 0
+
+### mysql: 1
+
+data_type_connection: failed -> passed
+
+### mysql-old: 2
+
+data_type_connection: failed -> passed
+append_roundtrip_blob: error -> passed
+
+## Causes of the specs that failed or stopped with an error, in b
+
+Each spec counts for the first cause whose pattern its message matches.
+The others are listed with their messages.
+
+### b-adbcsqlite: 0
+
+
+### b-sqlite: 1
+
+- dbDataType() knows no blob type for the driver or connection: 1
+
+### b-duckdb: 25
+
+- binding several rows at once is not implemented: 10
+- dbDataType() knows no blob type for the driver or connection: 1
+- a spec on a closed or invalid connection stops with a serialization error: 10
+- other: 4
+  - write_table_append_incompatible: Expected `dbWriteTable(con, table_name, data.frame(b = 2L), append = TRUE)` to throw a error.
+  - write_table_value_shuffle: Expected `actual` to be identical to `expected`. / Differences: / Component “a”: Mean relative difference: 0.4 / Component “b”: Mean relative difference: 0.2857143 / Component “c”: Mean relative difference: 1.333333
+  - roundtrip_logical: Expected `actual` to be identical to `expected`. / Differences: / Modes: logical, numeric / target is logical, current is numeric
+  - arrow_write_table_arrow_visible_in_other_connection_2: INTERNAL: Catalog Error: Table with name dbit09 does not exist! / Did you mean "duckdb_types"? / LINE 1: SELECT * FROM "dbit09" / ^^^^^^^^
+
+### b-adbcpostgresql: 138
+
+- a numeric value arrives as character, as arrow.opaque{string}: 68
+- PostgreSQL has no type DOUBLE: 33
+- PostgreSQL cannot infer the type of a parameter: 30
+- other: 7
+  - data_time_current: Expected `value_or_testfun(rows[[1L]][1L])` to be TRUE. / Differences: / `actual`: FALSE / `expected`: TRUE
+  - roundtrip_logical: Expected `actual` to be identical to `expected`. / Differences: / Modes: logical, numeric / target is logical, current is numeric
+  - append_roundtrip_blob: INVALID_ARGUMENT: Failed to prepare query: ERROR: column "a" is of type bytea but expression is of type bit / LINE 4: (1, X'000102030405060708090a') / ^ / HINT: You will need to rewrite or cast the expression. / Query was: INSERT INTO "dbit<random>" / ("id", "a") / VALUES / (1, X'0001020304050607...
+  - arrow_write_table_arrow_overwrite_missing: NOT_FOUND: Failed to prepare query: ERROR: relation "dbit<random>" does not exist / LINE 1: SELECT * FROM "dbit<random>" / ^ / Query was: SELECT * FROM "dbit<random>"
+  - arrow_write_table_arrow_append_new: NOT_FOUND: Failed to prepare query: ERROR: relation "dbit<random>" does not exist / LINE 1: SELECT * FROM "dbit<random>" / ^ / Query was: SELECT * FROM "dbit<random>"
+  - arrow_write_table_arrow_visible_in_other_connection_2: NOT_FOUND: Failed to prepare query: ERROR: relation "dbit09" does not exist / LINE 1: SELECT * FROM "dbit09" / ^ / Query was: SELECT * FROM "dbit09"
+  - arrow_write_table_arrow_visible_in_other_connection_3: NOT_FOUND: Failed to prepare query: ERROR: relation "dbit09" does not exist / LINE 1: SELECT * FROM "dbit09" / ^ / Query was: SELECT * FROM "dbit09"
+
+### b-postgresql: 139
+
+- a numeric value arrives as character, as arrow.opaque{string}: 68
+- PostgreSQL has no type DOUBLE: 33
+- PostgreSQL cannot infer the type of a parameter: 30
+- dbDataType() knows no blob type for the driver or connection: 1
+- other: 7
+  - data_time_current: Expected `value_or_testfun(rows[[1L]][1L])` to be TRUE. / Differences: / `actual`: FALSE / `expected`: TRUE
+  - roundtrip_logical: Expected `actual` to be identical to `expected`. / Differences: / Modes: logical, numeric / target is logical, current is numeric
+  - append_roundtrip_blob: INVALID_ARGUMENT: Failed to prepare query: ERROR: column "a" is of type bytea but expression is of type bit / LINE 4: (1, X'000102030405060708090a') / ^ / HINT: You will need to rewrite or cast the expression. / Query was: INSERT INTO "dbit<random>" / ("id", "a") / VALUES / (1, X'0001020304050607...
+  - arrow_write_table_arrow_overwrite_missing: NOT_FOUND: Failed to prepare query: ERROR: relation "dbit<random>" does not exist / LINE 1: SELECT * FROM "dbit<random>" / ^ / Query was: SELECT * FROM "dbit<random>"
+  - arrow_write_table_arrow_append_new: NOT_FOUND: Failed to prepare query: ERROR: relation "dbit<random>" does not exist / LINE 1: SELECT * FROM "dbit<random>" / ^ / Query was: SELECT * FROM "dbit<random>"
+  - arrow_write_table_arrow_visible_in_other_connection_2: NOT_FOUND: Failed to prepare query: ERROR: relation "dbit09" does not exist / LINE 1: SELECT * FROM "dbit09" / ^ / Query was: SELECT * FROM "dbit09"
+  - arrow_write_table_arrow_visible_in_other_connection_3: NOT_FOUND: Failed to prepare query: ERROR: relation "dbit09" does not exist / LINE 1: SELECT * FROM "dbit09" / ^ / Query was: SELECT * FROM "dbit09"
+
+### b-mysql: 341
+
+- the driver asks for server_uuid, which MariaDB does not have: 340
+- dbDataType() knows no blob type for the driver or connection: 1
+
+### b-mysql-old: 29
+
+- dbDataType() knows no blob type for the driver or connection: 1
+- MariaDB rejects CAST(... AS SMALLINT): 1
+- other: 27
+  - append_roundtrip_quotes: Expected `actual` to be identical to `expected`. / Differences: / Component “i”: 1 string mismatch / Component “j”: 1 string mismatch / Component “k”: 1 string mismatch / Component “l”: 1 string mismatch / Component “m”: 1 string mismatch
+  - write_table_append_incompatible: Expected `dbWriteTable(con, table_name, data.frame(b = 2L), append = TRUE)` to throw a error.
+  - write_table_value_shuffle: Expected `actual` to be identical to `expected`. / Differences: / Component “a”: Mean relative difference: 0.4 / Component “b”: Mean relative difference: 0.2857143 / Component “c”: Mean relative difference: 1.333333
+  - list_tables_temporary: Expected `table_name %in% tables` to be TRUE. / Differences: / `actual`: FALSE / `expected`: TRUE
+  - exists_table_temporary: Expected `expect_visible(dbExistsTable(con, table_name))` to be TRUE. / Differences: / `actual`: FALSE / `expected`: TRUE
+  - remove_table_temporary: Expected `table_name %in% dbListTables(con)` to be TRUE. / Differences: / `actual`: FALSE / `expected`: TRUE
+  - list_objects_temporary: Expected `dbQuoteIdentifier(con, table_name) %in% quoted_tables` to be TRUE. / Differences: / `actual`: FALSE / `expected`: TRUE
+  - bind_too_many: Expected `dbBind(res, bind_values_patched)` to throw a error.
+  - bind_not_enough: Expected `dbBind(res, bind_values_patched)` to throw a error.
+  - bind_unnamed_param_named_placeholders: Expected `dbBind(res, bind_values_patched)` to throw a error.
+  - arrow_bind_too_many: Expected `dbBind(res, bind_values_patched)` to throw a error.
+  - arrow_bind_not_enough: Expected `dbBind(res, bind_values_patched)` to throw a error.
+  - arrow_bind_unnamed_param_named_placeholders: Expected `dbBind(res, bind_values_patched)` to throw a error.
+  - stream_bind_not_enough: Expected `dbBindArrow(res, nanoarrow::as_nanoarrow_array_stream(bind_values_patched))` to throw a error.
+  - stream_bind_unnamed_param_named_placeholders: Expected `dbBindArrow(res, nanoarrow::as_nanoarrow_array_stream(bind_values_patched))` to throw a error.
+  - arrow_stream_bind_not_enough: Expected `dbBindArrow(res, nanoarrow::as_nanoarrow_array_stream(bind_values_patched))` to throw a error.
+  - arrow_stream_bind_unnamed_param_named_placeholders: Expected `dbBindArrow(res, nanoarrow::as_nanoarrow_array_stream(bind_values_patched))` to throw a error.
+  - has_completed_statement: Expected `expect_visible(dbHasCompleted(res))` to be TRUE. / Differences: / `actual`: FALSE / `expected`: TRUE
+  - arrow_write_table_arrow_roundtrip_quotes: Expected `actual` to be identical to `expected`. / Differences: / Component “i”: 1 string mismatch / Component “j”: 1 string mismatch / Component “k”: 1 string mismatch / Component “l”: 1 string mismatch / Component “m”: 1 string mismatch
+  - arrow_append_table_arrow_roundtrip_quotes: Expected `actual` to be identical to `expected`. / Differences: / Component “i”: 1 string mismatch / Component “j”: 1 string mismatch / Component “k”: 1 string mismatch / Component “l”: 1 string mismatch / Component “m”: 1 string mismatch
+  - list_fields_temporary: no method for coercing this S4 class to a vector
+  - bind_return_value_statement: IO: [MySQL] failed to execute statement: sql: expected 1 arguments, got 0
+  - bind_character_escape: INVALID_ARGUMENT: [MySQL] failed to prepare statement: Error 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''\') THEN 1.5 ELSE 2.5 END AS i, CASE WHEN ((? IS NULL)) THEN 1.5 ELSE 2.5 EN...' at ...
+  - arrow_bind_character_escape: INVALID_ARGUMENT: [MySQL] failed to prepare statement: Error 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''\') THEN 1.5 ELSE 2.5 END AS i, CASE WHEN ((? IS NULL)) THEN 1.5 ELSE 2.5 EN...' at ...
+  - stream_bind_return_value_statement: IO: [MySQL] failed to execute statement: sql: expected 1 arguments, got 0
+  - stream_bind_character_escape: INVALID_ARGUMENT: [MySQL] failed to prepare statement: Error 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''\') THEN 1.5 ELSE 2.5 END AS i, CASE WHEN ((? IS NULL)) THEN 1.5 ELSE 2.5 EN...' at ...
+  - arrow_stream_bind_character_escape: INVALID_ARGUMENT: [MySQL] failed to prepare statement: Error 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''\') THEN 1.5 ELSE 2.5 END AS i, CASE WHEN ((? IS NULL)) THEN 1.5 ELSE 2.5 EN...' at ...

@@ -1,0 +1,65 @@
+## ADBI_TEST_BACKEND=adbcpostgresql, with no URI set
+
+DBItest: S
+
+══ Skipped ═════════════════════════════════════════════════════════════════════
+1. (code run outside of `test_that()`) ('test-DBItest.R:3:1') - Reason: ADBI_TEST_POSTGRESQL_URI is not set
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+## ADBI_TEST_BACKEND=postgresql, with no URI set
+
+DBItest: S
+
+══ Skipped ═════════════════════════════════════════════════════════════════════
+1. (code run outside of `test_that()`) ('test-DBItest.R:3:1') - Reason: ADBI_TEST_POSTGRESQL_URI is not set
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+## ADBI_TEST_BACKEND=mysql, with no URI set
+
+DBItest: S
+
+══ Skipped ═════════════════════════════════════════════════════════════════════
+1. (code run outside of `test_that()`) ('test-DBItest.R:3:1') - Reason: ADBI_TEST_MYSQL_URI is not set
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+## ADBI_TEST_BACKEND=unknown, with no URI set
+
+Error in `source_dir()`:
+! Failed to evaluate
+  '<adbi checkout>/tests/testthat/helper-DBItest.R'.
+Caused by error:
+! ADBI_TEST_BACKEND must be one of adbcsqlite, adbcpostgresql, sqlite, duckdb, postgresql or mysql, not "unknown".
+Backtrace:
+     ▆
+  1. ├─testthat::test_local(...)
+  2. │ └─testthat::test_dir(...)
+  3. │   └─testthat:::test_files(...)
+  4. │     └─testthat:::test_files_serial(...)
+  5. │       └─testthat:::test_files_setup_env(...)
+  6. │         └─pkgload::load_all(...)
+  7. │           └─pkgload:::populate_pkg_env(...)
+  8. │             └─testthat (local) testthat_source_test_helpers(find_test_dir(path), env = pkg_env)
+  9. │               └─testthat::source_dir(path, "^helper.*\\.[rR]$", env = env, wrap = FALSE)
+ 10. │                 └─base::lapply(...)
+ 11. │                   └─testthat (local) FUN(X[[i]], ...)
+ 12. │                     └─testthat::source_file(...)
+ 13. │                       ├─base::withCallingHandlers(...)
+ 14. │                       └─base::eval(exprs, env)
+ 15. │                         └─base::eval(exprs, env)
+ 16. │                           ├─base::local(...) at tests/testthat/helper-DBItest.R:75:3
+ 17. │                           │ └─base::eval.parent(substitute(eval(quote(expr), envir)))
+ 18. │                           │   └─base::eval(expr, p)
+ 19. │                           │     └─base::eval(expr, p)
+ 20. │                           └─base::eval(...)
+ 21. │                             └─base::eval(...)
+ 22. │                               └─dbitest_backend() at tests/testthat/helper-DBItest.R:76:5
+ 23. │                                 └─base::stop(...) at tests/testthat/helper-DBItest.R:23:3
+ 24. └─base::.handleSimpleError(...)
+ 25.   └─testthat (local) h(simpleError(msg, call))
+ 26.     └─cli::cli_abort(...)
+ 27.       └─rlang::abort(...)
+Execution halted
+

@@ -1,0 +1,437 @@
+Run: b-mysql
+ADBI_TEST_BACKEND: mysql
+adbi: e738563
+Specs: 591
+Passed: 171
+Failed: 3
+Errors: 338
+Skipped: 79
+
+## failed (3)
+
+data_type_driver: `check_data_type(...)` threw an error. / Message: dbDataType for blob objects unknown for type adbc_driver, adbc_xptr / Class: simpleError/error/condition
+data_type_create_table: `check_connection_data_type(FALSE)` threw an error. / Message: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid' / Class: adbc_status_unknown/adbc_status/simpleError/error/condition
+remove_table_missing_succeed: `dbRemoveTable(con, table_name, fail_if_missing = FALSE)` threw an error. / Message: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid' / Class: adbc_status_unknown/adbc_status/simpleError/error/condition
+
+## error (338)
+
+connect_bigint_integer: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+connect_bigint_numeric: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+connect_bigint_character: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+connect_bigint_integer64: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+send_query_trivial: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+send_query_result_valid: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+send_query_params: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+send_query_immediate: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_atomic: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_one_row: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_zero_rows: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_na_rows: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_closed: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_n_bad: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_n_good_after_bad: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_no_return_value: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_multi_row_single_column: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_multi_row_multi_column: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_n_progressive: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_n_multi_row_inf: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_n_more_rows: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_n_zero_rows: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_n_premature_close: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+fetch_row_names: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+clear_result_return_query: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+clear_result_return_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+clear_result_return_query_arrow: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+cannot_clear_result_twice_query: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+cannot_clear_result_twice_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+cannot_clear_result_twice_query_arrow: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_query_atomic: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_query_one_row: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_query_zero_rows: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_query_good_after_bad_n: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_query_row_names: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_query_multi_row_single_column: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_query_multi_row_multi_column: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_query_n_multi_row_inf: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_query_n_more_rows: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_query_n_zero_rows: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_query_n_incomplete: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_query_params: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_query_immediate: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+send_statement_trivial: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+send_statement_result_valid: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+send_statement_params: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+send_statement_immediate: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+execute_atomic: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+execute_params: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+execute_immediate: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+data_integer: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+data_numeric: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+data_logical: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+data_character: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+data_raw: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+data_date: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+data_date_current: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+data_time: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+data_time_current: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+data_timestamp: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+data_timestamp_current: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+quote_string_roundtrip: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+quote_string_na: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+quote_string_na_is_null: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+quote_literal_roundtrip: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+quote_literal_na: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+quote_literal_na_is_null: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+quote_identifier: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+read_table: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+read_table_row_names_false: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+read_table_row_names_true_exists: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+read_table_row_names_true_missing: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+read_table_row_names_na_exists: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+read_table_row_names_na_missing: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+read_table_row_names_string_exists: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+read_table_row_names_string_missing: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+read_table_row_names_default: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+read_table_closed_connection: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+read_table_invalid_connection: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+read_table_error: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+read_table_name: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+create_table_return: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+create_table_overwrite: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+create_roundtrip_keywords: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_table_return: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_table_append_incompatible: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_roundtrip_keywords: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_roundtrip_quotes: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_roundtrip_integer: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_roundtrip_numeric: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_roundtrip_logical: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_roundtrip_null: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_roundtrip_character: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_roundtrip_character_native: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_roundtrip_character_empty: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_roundtrip_character_empty_after: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_roundtrip_factor: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_roundtrip_blob: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_roundtrip_mixed: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_table_name: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_table_name_quoted: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_table_row_names_false: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_table_row_names_ignore: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_table_row_names_non_null: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_table_value_df: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_table_value_shuffle: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_return: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_overwrite: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_append_incompatible: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_error: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_name: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_name_quoted: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_value_df: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_value_shuffle: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+overwrite_table: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+overwrite_table_missing: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+append_table: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+temporary_table_1: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_keywords: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_quotes: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_integer: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_numeric: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_logical: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_null: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_character: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_character_native: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_character_empty: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_character_empty_after: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_factor: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_raw: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_blob: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+roundtrip_mixed: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_row_names_false: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_row_names_true_exists: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_row_names_true_missing: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_row_names_na_exists: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_row_names_na_missing: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_row_names_string_exists: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_row_names_string_missing: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+write_table_row_names_default: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+list_tables_1: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+list_tables_temporary: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+list_tables_quote: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+exists_table_1: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+exists_table_temporary: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+exists_table_error: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+exists_table_name: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+exists_table_list: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+remove_table_return: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+remove_table_closed_connection: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+remove_table_invalid_connection: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+remove_table_error: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+remove_table_temporary_arg: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+remove_table_list: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+remove_table_temporary: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+remove_table_name: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+remove_table_name_quoted: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+list_objects_1: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+list_objects_temporary: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+list_objects_quote: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+list_fields: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+list_fields_temporary: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+list_fields_quoted: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+list_fields_object: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+list_fields_row_names: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_empty: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_return_value: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_return_value_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_too_many: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_not_enough: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_multi_row_unequal_length: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_unnamed_param_named_placeholders: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_premature_clear: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_multi_row: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_multi_row_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_repeated: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_repeated_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_repeated_untouched: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_repeated_untouched_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_integer: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_numeric: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_logical: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_character: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_character_escape: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_factor: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_raw: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+bind_blob: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_return_value: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_too_many: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_not_enough: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_multi_row_unequal_length: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_unnamed_param_named_placeholders: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_premature_clear: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_multi_row: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_repeated: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_repeated_untouched: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_integer: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_numeric: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_logical: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_character: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_character_escape: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_factor: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_raw: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_bind_blob: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_return_value: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_return_value_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_too_many: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_not_enough: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_unnamed_param_named_placeholders: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_premature_clear: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_multi_row: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_multi_row_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_repeated: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_repeated_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_repeated_untouched: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_repeated_untouched_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_integer: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_numeric: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_logical: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_character: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_character_escape: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_factor: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+stream_bind_blob: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_return_value: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_too_many: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_not_enough: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_unnamed_param_named_placeholders: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_premature_clear: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_multi_row: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_repeated: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_repeated_untouched: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_integer: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_numeric: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_logical: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_character: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_character_escape: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_factor: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_stream_bind_blob: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+is_valid_result_query: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+is_valid_result_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+has_completed_query: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+has_completed_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+has_completed_error: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+has_completed_query_spec: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+has_completed_query_spec_partial: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_statement_query: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_statement_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_statement_error: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+column_info: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+column_info_closed: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+column_info_row_names: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+column_info_consistent: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+column_info_consistent_unnamed: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+column_info_consistent_keywords: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+row_count_query: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+row_count_query_limited: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+row_count_query_empty: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+row_count_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_row_count_error: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+rows_affected_statement: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+rows_affected_query: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_rows_affected_error: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+get_info_result: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+begin_write_commit_1: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+begin_write_commit_2: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+begin_write_rollback: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+with_transaction_success: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+with_transaction_failure: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+with_transaction_break: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_send_query_trivial: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_send_query_result_valid: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_send_query_params: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_send_query_immediate: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_atomic: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_one_row: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_zero_rows: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_closed: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_multi_row_single_column: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_multi_row_multi_column: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_record_batch_reader: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_chunk_atomic: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_chunk_one_row: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_chunk_zero_rows: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_chunk_closed: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_chunk_multi_row_single_column: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_chunk_multi_row_multi_column: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_fetch_arrow_chunk_array: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_get_query_arrow_atomic: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_get_query_arrow_one_row: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_get_query_arrow_zero_rows: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_get_query_arrow_record_batch_reader: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_get_query_arrow_params: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_get_query_arrow_immediate: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_read_table_arrow_closed_connection: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_read_table_arrow_invalid_connection: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_read_table_arrow_error: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_read_table_arrow_name: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_return: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_error_overwrite: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_append_incompatible: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_error: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_name: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_name_quoted: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_value_df: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_value_shuffle: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_overwrite: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_overwrite_missing: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_append: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_append_new: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_temporary_1: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_visible_in_other_connection_1: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_visible_in_other_connection_2: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_visible_in_other_connection_3: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_roundtrip_keywords: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_roundtrip_quotes: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_roundtrip_numeric: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_roundtrip_null: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_roundtrip_character_native: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_roundtrip_character_empty: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_roundtrip_character_empty_after: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_write_table_arrow_roundtrip_factor: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_create_table_arrow_return: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_create_table_arrow_overwrite: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_create_table_arrow_roundtrip_keywords: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_return: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_append_incompatible: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_roundtrip_keywords: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_roundtrip_quotes: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_roundtrip_numeric: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_roundtrip_null: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_roundtrip_character_native: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_roundtrip_character_empty: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_roundtrip_character_empty_after: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_roundtrip_factor: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_name: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_name_quoted: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_value_df: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+arrow_append_table_arrow_value_shuffle: UNKNOWN: [mysql] Error 1193 (HY000): Unknown system variable 'server_uuid'
+
+## skipped (79)
+
+data_date_typed: Reason: tweak: !date_typed
+data_date_current_typed: Reason: tweak: !date_typed
+data_timestamp_typed: Reason: tweak: !timestamp_typed
+data_timestamp_current_typed: Reason: tweak: !timestamp_typed
+quote_identifier_special: Reason: tweak: strict_identifier
+unquote_identifier_special: Reason: tweak: strict_identifier
+read_table_check_names: Reason: tweak: strict_identifier
+read_table_check_names_false: Reason: tweak: strict_identifier
+create_roundtrip_quotes: Reason: tweak: strict_identifier
+append_roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+append_roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+append_roundtrip_date: Reason: tweak: !date_typed
+append_roundtrip_date_extended: Reason: tweak: !date_typed
+append_roundtrip_time: Reason: tweak: !time_typed
+append_roundtrip_timestamp: Reason: tweak: !timestamp_typed
+append_roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed
+roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+roundtrip_date: Reason: tweak: !date_typed
+roundtrip_date_extended: Reason: tweak: !date_typed
+roundtrip_time: Reason: tweak: !time_typed
+roundtrip_timestamp: Reason: tweak: !timestamp_typed
+roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed
+list_objects_features: Reason: No schemas available
+bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+stream_bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+stream_bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+stream_bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+stream_bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+stream_bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+stream_bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+stream_bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_stream_bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_stream_bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_stream_bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_stream_bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_stream_bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_stream_bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_stream_bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_send_query_schema_stable: Reason: tweak: dbitest_version: required: 1.8.3.6, available: 1.8.3
+arrow_fetch_arrow_schema: Reason: tweak: dbitest_version: required: 1.8.3.1, available: 1.8.3
+arrow_fetch_arrow_chunk_schema: Reason: tweak: dbitest_version: required: 1.8.3.4, available: 1.8.3
+arrow_get_query_arrow_schema: Reason: tweak: dbitest_version: required: 1.8.3.2, available: 1.8.3
+arrow_get_query_arrow_schema_zero_rows: Reason: tweak: dbitest_version: required: 1.8.3.3, available: 1.8.3
+arrow_read_table_arrow_64_bit: Reason: tweak: dbitest_version: required: 1.8.3.5, available: 1.8.3
+arrow_write_table_arrow_roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+arrow_write_table_arrow_roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+arrow_write_table_arrow_roundtrip_64_bit_numeric: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_write_table_arrow_roundtrip_64_bit_character: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_write_table_arrow_roundtrip_64_bit_roundtrip: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_write_table_arrow_roundtrip_date: Reason: tweak: !date_typed
+arrow_write_table_arrow_roundtrip_date_extended: Reason: tweak: !date_typed
+arrow_write_table_arrow_roundtrip_time: Reason: tweak: !time_typed
+arrow_write_table_arrow_roundtrip_timestamp: Reason: tweak: !timestamp_typed
+arrow_write_table_arrow_roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed
+arrow_create_table_arrow_roundtrip_quotes: Reason: tweak: strict_identifier
+arrow_append_table_arrow_roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+arrow_append_table_arrow_roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+arrow_append_table_arrow_roundtrip_64_bit_numeric: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_append_table_arrow_roundtrip_64_bit_character: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_append_table_arrow_roundtrip_64_bit_roundtrip: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_append_table_arrow_roundtrip_date: Reason: tweak: !date_typed
+arrow_append_table_arrow_roundtrip_date_extended: Reason: tweak: !date_typed
+arrow_append_table_arrow_roundtrip_time: Reason: tweak: !time_typed
+arrow_append_table_arrow_roundtrip_timestamp: Reason: tweak: !timestamp_typed
+arrow_append_table_arrow_roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed

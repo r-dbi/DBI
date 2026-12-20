@@ -1,0 +1,159 @@
+## ~/.config/adbc/drivers
+
+### duckdb.toml
+
+manifest_version = 1
+name = 'DuckDB'
+publisher = 'DuckDB Foundation'
+license = 'MIT'
+version = '2.0.1'
+source = 'dbc'
+
+[ADBC]
+version = '1.1.0'
+
+[Driver]
+entrypoint = 'duckdb_adbc_init'
+
+[Driver.shared]
+linux_amd64 = '~/.config/adbc/drivers/duckdb_linux_amd64_v2.0.1/libduckdb.so'
+
+### mysql.toml
+
+manifest_version = 1
+name = 'ADBC Driver Foundry Driver for MySQL'
+publisher = 'ADBC Drivers Contributors'
+license = 'Apache-2.0'
+version = '0.9.0'
+source = 'dbc'
+
+[ADBC]
+version = '1.1.0'
+
+[Driver]
+[Driver.shared]
+linux_amd64 = '~/.config/adbc/drivers/mysql_linux_amd64_v0.9.0/libadbc_driver_mysql.so'
+
+### postgresql.toml
+
+manifest_version = 1
+name = 'ASF PostgreSQL Driver'
+publisher = 'Apache Software Foundation'
+license = 'Apache-2.0'
+version = '1.13.0'
+source = 'dbc'
+
+[ADBC]
+version = '1.1.0'
+
+[Driver]
+[Driver.shared]
+linux_amd64 = '~/.config/adbc/drivers/postgresql_linux_amd64_v1.13.0/libadbc_driver_postgresql.so'
+
+### sqlite.toml
+
+manifest_version = 1
+name = 'ASF SQLite Driver'
+publisher = 'Apache Software Foundation'
+license = 'Apache-2.0'
+version = '1.13.0'
+source = 'dbc'
+
+[ADBC]
+version = '1.1.0'
+
+[Driver]
+[Driver.shared]
+linux_amd64 = '~/.config/adbc/drivers/sqlite_linux_amd64_v1.13.0/libadbc_driver_sqlite.so'
+
+### Files, with their sizes in bytes
+
+duckdb.toml 285
+duckdb_linux_amd64_v2.0.1/LICENSE 1072
+duckdb_linux_amd64_v2.0.1/libduckdb.so 96530664
+duckdb_linux_amd64_v2.0.1/libduckdb.so.sig 119
+mysql.toml 307
+mysql_linux_amd64_v0.9.0/LICENSE 257391
+mysql_linux_amd64_v0.9.0/NOTICE 170
+mysql_linux_amd64_v0.9.0/libadbc_driver_mysql.so 46546584
+mysql_linux_amd64_v0.9.0/libadbc_driver_mysql.so.sig 119
+postgresql.toml 305
+postgresql_linux_amd64_v1.13.0/LICENSE.txt 22811
+postgresql_linux_amd64_v1.13.0/NOTICE.txt 171
+postgresql_linux_amd64_v1.13.0/libadbc_driver_postgresql.so 10606320
+postgresql_linux_amd64_v1.13.0/libadbc_driver_postgresql.so.sig 119
+sqlite.toml 293
+sqlite_linux_amd64_v1.13.0/LICENSE.txt 18586
+sqlite_linux_amd64_v1.13.0/NOTICE.txt 171
+sqlite_linux_amd64_v1.13.0/libadbc_driver_sqlite.so 4168080
+sqlite_linux_amd64_v1.13.0/libadbc_driver_sqlite.so.sig 119
+
+### SHA-256 of the shared libraries
+
+8c21ed8e6016bda56658332f00cc3c36c9fe37950a18ce5fd25d963d848e2b8b  duckdb_linux_amd64_v2.0.1/libduckdb.so
+a5830e83a1cfc56e6d71bf7b233bea41774b14675f76c750e0660c1b5ac7e132  mysql_linux_amd64_v0.9.0/libadbc_driver_mysql.so
+ed01a9150f36c2c9bf7f05e9e5f6188ef9389cfad2a22dafa557a41c7a16e12f  postgresql_linux_amd64_v1.13.0/libadbc_driver_postgresql.so
+f51fd5e809c0521e8179ec95ae6912d7ae91483a855f5bacf33923fe7f914432  sqlite_linux_amd64_v1.13.0/libadbc_driver_sqlite.so
+
+## <work>/drivers-mysql-old
+
+### mysql.toml
+
+manifest_version = 1
+name = 'ADBC Driver Foundry Driver for MySQL'
+publisher = 'ADBC Drivers Contributors'
+license = 'Apache-2.0'
+version = '0.6.1'
+source = 'dbc'
+
+[ADBC]
+version = '1.1.0'
+
+[Driver]
+[Driver.shared]
+linux_amd64 = '<work>/drivers-mysql-old/mysql_linux_amd64_v0.6.1/libadbc_driver_mysql.so'
+
+### Files, with their sizes in bytes
+
+.gitignore 2
+mysql.toml 359
+mysql_linux_amd64_v0.6.1/LICENSE 245408
+mysql_linux_amd64_v0.6.1/NOTICE 170
+mysql_linux_amd64_v0.6.1/libadbc_driver_mysql.so 41896720
+mysql_linux_amd64_v0.6.1/libadbc_driver_mysql.so.sig 119
+
+### SHA-256 of the shared libraries
+
+b1f5e410a66e5e93a17bc60e2ec909cd826c121070951583f2a04d4e1eb5792e  mysql_linux_amd64_v0.6.1/libadbc_driver_mysql.so
+
+## <work>/drivers-mariadb
+
+### mariadb.toml
+
+manifest_version = 1
+name = 'ADBC Driver Foundry Driver for MariaDB'
+publisher = 'ADBC Drivers Contributors'
+license = 'Apache-2.0'
+version = '0.2.0'
+source = 'dbc'
+
+[ADBC]
+version = '1.1.0'
+
+[Driver]
+[Driver.shared]
+linux_amd64 = '<work>/drivers-mariadb/mariadb_linux_amd64_v0.2.0/libadbc_driver_mariadb.so'
+
+### Files, with their sizes in bytes
+
+.gitignore 2
+mariadb.toml 363
+mariadb_linux_amd64_v0.2.0/LICENSE 257061
+mariadb_linux_amd64_v0.2.0/NOTICE 167
+mariadb_linux_amd64_v0.2.0/libadbc_driver_mariadb.so 45285784
+mariadb_linux_amd64_v0.2.0/libadbc_driver_mariadb.so.sig 119
+
+### SHA-256 of the shared libraries
+
+d48d67a1153ae022de3e23674436dabf455c49d6e654b646f961858a6b6dbc93  mariadb_linux_amd64_v0.2.0/libadbc_driver_mariadb.so
+
