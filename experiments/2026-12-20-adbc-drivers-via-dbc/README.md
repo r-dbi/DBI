@@ -22,6 +22,10 @@ The record also supports the two adbi changes in [`patches/`](patches/).
 ## Method
 
 [`run-all.sh`](run-all.sh) takes a fresh container to every file in [`output/`](output/).
+The recorded run reused the container of earlier runs, in which PostgreSQL and MariaDB were already installed and configured.
+dbc, its drivers and `libpq-dev` were removed by hand before it.
+The builds went through ccache, which that container's `~/.R/Makevars` sets for `R CMD INSTALL`.
+On a reused container where `libpq-dev` is installed, the script does not measure the build without it, so remove `libpq-dev` first.
 Each R step runs in a fresh `Rscript` process.
 A step that fails stops the script, after its output is written.
 Only the steps whose failure is the finding are allowed to fail, and their outputs give the exit status.
@@ -64,7 +68,8 @@ The two patches apply with `git am` to `ac5d329` in order, and the second also a
   PostgreSQL and MySQL read their URI from `ADBI_TEST_POSTGRESQL_URI` and `ADBI_TEST_MYSQL_URI`.
   A backend that `ADBI_TEST_BACKEND` names but that cannot be used is an error, not a skip.
   The error also stops `load_all()`, which sources the helper that makes the context; this is intended.
-  Without `ADBI_TEST_BACKEND`, the suite runs against adbcsqlite as at `ac5d329`, and is skipped if DBItest or adbcsqlite is missing.
+  Without `ADBI_TEST_BACKEND`, the suite runs against adbcsqlite as it does at `ac5d329`.
+  It is then skipped if DBItest or adbcsqlite is missing.
   The placeholders are `$1` for PostgreSQL, `?` for MySQL, `?` and `$1` for DuckDB, and adbi's four otherwise.
   adbi's tweaks and skip list stay as they are.
 
@@ -75,6 +80,7 @@ They replace the adbi checkouts by `<adbi checkout>`, the DBI checkout by `<DBI 
 They strip trailing spaces and the addresses that `ldd` prints.
 When the script ends or stops, it fails if the record holds the password, a URI with credentials, or a path of the machine.
 What R steps, `R CMD INSTALL` and `R CMD build` write to standard error is in [`output/stderr/`](output/stderr/).
+Only the `download.packages()` call that fetches adbcpostgresql's source keeps its standard error in `<work>/logs`.
 
 What is pinned:
 
@@ -92,15 +98,15 @@ What is not:
 
 ### Installation
 
-From [`output/dbc-install.txt`](output/dbc-install.txt), [`output/dbc-registry.txt`](output/dbc-registry.txt)
-and [`output/driver-files.txt`](output/driver-files.txt).
-The last two items are from [`output/postgresql-driver-linking.txt`](output/postgresql-driver-linking.txt)
-and [`output/r-packages.txt`](output/r-packages.txt).
+From [`output/dbc-install.txt`](output/dbc-install.txt) and [`output/dbc-registry.txt`](output/dbc-registry.txt).
+The files that each driver ships are in [`output/driver-files.txt`](output/driver-files.txt).
+How the PostgreSQL drivers link libpq is in [`output/postgresql-driver-linking.txt`](output/postgresql-driver-linking.txt).
+The R packages are in [`output/r-packages.txt`](output/r-packages.txt).
 The build without `libpq-dev` is in [`output/adbcpostgresql-without-libpq-dev.txt`](output/adbcpostgresql-without-libpq-dev.txt).
 
 - The official script installed dbc 0.3.1 to `~/.local/bin` in about a second.
   #812 had 0.3.0 on 2026-09-20.
-- `dbc install` took one or two seconds per driver.
+- `dbc install` took at most two seconds per driver, counted in whole seconds.
   On the day of the run, `dbc info` gives postgresql 1.13.0, mysql 0.9.0, sqlite 1.13.0, duckdb 2.0.1 and mariadb 0.2.0 as current.
   #812 had postgresql 1.12.0, mysql 0.6.1, sqlite 1.12.0 and duckdb 1.5.5.
   `dbc install mysql=0.6.1` installs an older version on request.

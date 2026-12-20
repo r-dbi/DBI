@@ -8,7 +8,9 @@
 # which also holds the generated database password.
 # dbc goes to ~/.local/bin and its drivers to ~/.config/adbc/drivers, where dbc puts them by default.
 # Any command that fails stops the script, except in the steps whose failure is the finding, which say so.
-# Whether the script finishes or stops, it then checks output/ for the password, URIs with credentials and paths.
+# A failing command inside a $(...) that only builds a log line, a heading or a count does not stop it.
+# Whether the script finishes or stops, it then checks the whole record for the password,
+# and output/ for URIs with credentials and paths of this machine.
 set -euo pipefail
 shopt -s inherit_errexit
 
@@ -45,13 +47,24 @@ R_TMP_ROOT=$(Rscript -e 'cat(dirname(tempdir()))')
 # R sees only the private libraries and its own, not the user's library.
 export R_LIBS_USER=$WORK/user-library R_LIBS_SITE=$WORK/site-library
 
+# Runs grep, printing the files it names, and succeeds if it found something or could not read everything,
+# that is with grep's status 0 or 2 and above.
+grep_finds() {
+  local status=0
+  grep "$@" >&2 || status=$?
+  if [[ $status -ge 2 ]]; then
+    echo "grep failed with status $status, so the check is incomplete." >&2
+  fi
+  [[ $status -ne 1 ]]
+}
+
 # Checks output/ for the paths of this machine and for URIs with credentials,
 # and the whole record for the password.
 leak_check() {
   local password found=0
   password=$(cat "$WORK/secrets/password" 2>/dev/null || true)
-  if [[ -n $password ]] && grep -rlF -e "$password" "$HERE" >&2; then
-    echo "The record holds the password." >&2
+  if [[ -n $password ]] && grep_finds -rlF -e "$password" "$HERE"; then
+    echo "The record holds the password, or could not be checked for it." >&2
     found=1
   fi
   local roots=() root
@@ -60,12 +73,12 @@ leak_check() {
       roots+=(-e "$root")
     fi
   done
-  if grep -rlF "${roots[@]}" "$OUT" >&2; then
-    echo "The record holds a path of this machine." >&2
+  if grep_finds -rlF "${roots[@]}" "$OUT"; then
+    echo "The record holds a path of this machine, or could not be checked for one." >&2
     found=1
   fi
-  if grep -rlE '(postgresql|mysql|mariadb)://[^<]*@|@tcp\(' "$OUT" >&2; then
-    echo "The record holds a URI with credentials." >&2
+  if grep_finds -rlE '(postgresql|mysql|mariadb)://[^<]*@|@tcp\(' "$OUT"; then
+    echo "The record holds a URI with credentials, or could not be checked for one." >&2
     found=1
   fi
   return "$found"
