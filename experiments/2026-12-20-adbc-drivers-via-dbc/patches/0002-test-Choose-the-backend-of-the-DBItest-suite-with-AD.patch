@@ -1,0 +1,166 @@
+From b37aa7ba958249738d215e46ed13cfd22a287bbc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 19:39:47 +0000
+Subject: [PATCH 2/2] test: Choose the backend of the DBItest suite with
+ `ADBI_TEST_BACKEND`
+
+The DBItest suite ran against adbcsqlite only, and still does by default.
+`ADBI_TEST_BACKEND` now selects one of the R packages adbcsqlite and adbcpostgresql.
+Or it selects one of the ADBC Driver Manager drivers `sqlite`, `duckdb`, `postgresql` and `mysql`, such as those that dbc installs.
+PostgreSQL and MySQL read their URI from `ADBI_TEST_POSTGRESQL_URI` and `ADBI_TEST_MYSQL_URI`.
+The placeholder patterns follow the backend, and the tweaks and the skip list stay as they were.
+A backend that `ADBI_TEST_BACKEND` names but that cannot be used is an error, not a skip.
+So a test run that has lost its driver or its database fails, and so does `load_all()`, which sources the helper.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01LRq7jYNkfEvrcfituLLMnD
+---
+ tests/testthat/helper-DBItest.R | 113 +++++++++++++++++++++++++++-----
+ tests/testthat/test-DBItest.R   |   6 +-
+ 2 files changed, 102 insertions(+), 17 deletions(-)
+
+diff --git a/tests/testthat/helper-DBItest.R b/tests/testthat/helper-DBItest.R
+index 81c8796..54d63b8 100644
+--- a/tests/testthat/helper-DBItest.R
++++ b/tests/testthat/helper-DBItest.R
+@@ -1,25 +1,106 @@
+-if (
++# adbi's DBItest suite runs against adbcsqlite,
++# unless the environment variable ADBI_TEST_BACKEND names another backend.
++# `adbcsqlite` and `adbcpostgresql` load the driver of that R package.
++# `sqlite`, `duckdb`, `postgresql` and `mysql` load the ADBC Driver Manager
++# driver of that name, for example one installed with dbc.
++# PostgreSQL and MySQL connect to the URI
++# in ADBI_TEST_POSTGRESQL_URI or ADBI_TEST_MYSQL_URI.
++# A backend that ADBI_TEST_BACKEND names but that cannot be used is an error,
++# so that a test run without its driver or database fails instead of skipping.
++# The error also stops load_all(), which sources this file.
++
++dbitest_tweaks <- function(placeholder_pattern) {
++  suppressWarnings(
++    DBItest::tweaks(
++      dbitest_version = "1.8.3",
++      constructor_relax_args = TRUE,
++      placeholder_pattern = placeholder_pattern,
++      date_cast = function(x) paste0("'", x, "'"),
++      time_cast = function(x) paste0("'", x, "'"),
++      timestamp_cast = function(x) paste0("'", x, "'"),
++      logical_return = function(x) as.integer(x),
++      date_typed = FALSE,
++      time_typed = FALSE,
++      timestamp_typed = FALSE,
++      strict_identifier = TRUE
++    )
++  )
++}
++
++# The driver, the arguments for `dbConnect()`
++# and the placeholder patterns of a backend that ADBI_TEST_BACKEND names
++dbitest_backend <- function(backend) {
++  uri <- function(var) {
++    value <- Sys.getenv(var)
++    if (!nzchar(value)) {
++      msg <- sprintf(
++        'ADBI_TEST_BACKEND is "%s", but %s is not set.',
++        backend,
++        var
++      )
++      stop(msg, call. = FALSE)
++    }
++    list(uri = value)
++  }
++
++  switch(
++    backend,
++    adbcsqlite = list(
++      driver = adbi::adbi(pkg = "adbcsqlite"),
++      args = list(uri = tempfile("DBItest", fileext = ".sqlite")),
++      placeholder_pattern = c("?", "$1", "$name", ":name")
++    ),
++    adbcpostgresql = list(
++      driver = adbi::adbi(pkg = "adbcpostgresql"),
++      args = uri("ADBI_TEST_POSTGRESQL_URI"),
++      placeholder_pattern = "$1"
++    ),
++    sqlite = list(
++      driver = adbi::adbi("sqlite"),
++      args = list(uri = tempfile("DBItest", fileext = ".sqlite")),
++      placeholder_pattern = c("?", "$1", "$name", ":name")
++    ),
++    duckdb = list(
++      driver = adbi::adbi("duckdb"),
++      args = list(path = tempfile("DBItest", fileext = ".duckdb")),
++      placeholder_pattern = c("?", "$1")
++    ),
++    postgresql = list(
++      driver = adbi::adbi("postgresql"),
++      args = uri("ADBI_TEST_POSTGRESQL_URI"),
++      placeholder_pattern = "$1"
++    ),
++    mysql = list(
++      driver = adbi::adbi("mysql"),
++      args = uri("ADBI_TEST_MYSQL_URI"),
++      placeholder_pattern = "?"
++    ),
++    stop(
++      "ADBI_TEST_BACKEND must be one of adbcsqlite, adbcpostgresql, sqlite, ",
++      sprintf('duckdb, postgresql or mysql, not "%s".', backend),
++      call. = FALSE
++    )
++  )
++}
++
++if (nzchar(Sys.getenv("ADBI_TEST_BACKEND"))) {
++  local({
++    backend <- dbitest_backend(Sys.getenv("ADBI_TEST_BACKEND"))
++    DBItest::make_context(
++      backend$driver,
++      backend$args,
++      tweaks = dbitest_tweaks(backend$placeholder_pattern),
++      name = "adbi"
++    )
++  })
++} else if (
+   requireNamespace("DBItest", quietly = TRUE) &&
+     requireNamespace("adbcsqlite", quietly = TRUE)
+ ) {
+   DBItest::make_context(
+     adbi::adbi(pkg = "adbcsqlite"),
+     list(uri = tempfile("DBItest", fileext = ".sqlite")),
+-    tweaks = suppressWarnings(
+-      DBItest::tweaks(
+-        dbitest_version = "1.8.3",
+-        constructor_relax_args = TRUE,
+-        placeholder_pattern = c("?", "$1", "$name", ":name"),
+-        date_cast = function(x) paste0("'", x, "'"),
+-        time_cast = function(x) paste0("'", x, "'"),
+-        timestamp_cast = function(x) paste0("'", x, "'"),
+-        logical_return = function(x) as.integer(x),
+-        date_typed = FALSE,
+-        time_typed = FALSE,
+-        timestamp_typed = FALSE,
+-        strict_identifier = TRUE
+-      )
+-    ),
++    tweaks = dbitest_tweaks(c("?", "$1", "$name", ":name")),
+     name = "adbi"
+   )
+ }
+diff --git a/tests/testthat/test-DBItest.R b/tests/testthat/test-DBItest.R
+index 6f5c87b..098cc8e 100644
+--- a/tests/testthat/test-DBItest.R
++++ b/tests/testthat/test-DBItest.R
+@@ -1,5 +1,9 @@
+ skip_if_not_installed("DBItest")
+-skip_if_not_installed("adbcsqlite")
++# A backend that ADBI_TEST_BACKEND names needs no adbcsqlite,
++# see helper-DBItest.R.
++if (!nzchar(Sys.getenv("ADBI_TEST_BACKEND"))) {
++  skip_if_not_installed("adbcsqlite")
++}
+ 
+ if (
+   identical(Sys.getenv("NOT_CRAN"), "true") &&
+-- 
+2.56.1
+

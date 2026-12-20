@@ -1,0 +1,26 @@
+trying URL 'https://packagemanager.posit.co/cran/__linux__/noble/2026-12-18/src/contrib/adbcpostgresql_0.25.0.tar.gz'
+Content type 'binary/octet-stream' length 569476 bytes (556 KB)
+==================================================
+downloaded 556 KB
+
+* installing *source* package ‘adbcpostgresql’ ...
+** this is package ‘adbcpostgresql’ version ‘0.25.0’
+** package ‘adbcpostgresql’ successfully unpacked and MD5 sums checked
+** using staged installation
+** libs
+using C++ compiler: ‘g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0’
+using C++20
+installing to <work>/deps/00LOCK-adbcpostgresql/00new/adbcpostgresql/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (adbcpostgresql)
+
+The downloaded source packages are in
+	‘<tempdir>/downloaded_packages’

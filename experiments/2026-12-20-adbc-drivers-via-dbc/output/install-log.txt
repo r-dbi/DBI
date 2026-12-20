@@ -1,0 +1,70 @@
+
+Step 1: the tools that the script uses, and PostgreSQL and MariaDB, from Ubuntu's archive; both servers started.
+Installed mariadb-server 1:10.11.14-0ubuntu0.24.04.1, postgresql 16+257build1.1.
+
+Step 2: dbc 0.3.1 with its official script, then the drivers.
+Installed dbc v0.3.1 and the drivers, see output/dbc-install.txt.
+Wrote output/dbc-registry.txt.
+
+Step 3: the R packages from the CRAN snapshot, into <work>/deps.
+Wrote output/adbcpostgresql-without-libpq-dev.txt.
+Installed libpq-dev 16.16-0ubuntu0.24.04.1 and the R packages, see output/r-packages.txt.
+
+Step 4: a role on each server, with a password generated now and kept in <work>/secrets.
+Created the role adbi on PostgreSQL and the user adbi on MariaDB.
+
+Step 5: adbi at ac5d329 with patches, each in a checkout and a private library.
+adbi-1: ac5d329 Merge pull request #126 from r-dbi/111-strict-bigint; cb6d6d4 fix: Blob type for DuckDB, MySQL and MariaDB connections.
+adbi-a: ac5d329 Merge pull request #126 from r-dbi/111-strict-bigint; 45833e2 test: Choose the backend of the DBItest suite with `ADBI_TEST_BACKEND`.
+adbi-b: ac5d329 Merge pull request #126 from r-dbi/111-strict-bigint; cb6d6d4 fix: Blob type for DuckDB, MySQL and MariaDB connections; 912976d test: Choose the backend of the DBItest suite with `ADBI_TEST_BACKEND`.
+
+Step 6: adbi's tests and linters with the first patch, then with both, and R CMD check with both.
+Wrote output/adbi-checks-1.txt.
+Wrote output/adbi-checks-b.txt.
+Wrote output/adbi-checks-1-without-fix.txt.
+Wrote output/adbi-checks-backend-errors.txt.
+Wrote output/r-cmd-check-b.txt.
+R CMD check: Status: OK.
+
+Step 7: versions.
+Wrote output/versions.txt.
+
+Step 8: smoke tests through the Driver Manager names, with adbi-a and adbi-b.
+Wrote output/smoke-a.txt.
+Wrote output/smoke-b.txt.
+Wrote output/numeric-postgresql.txt.
+
+Step 9: adbi's DBItest suite against each backend, one after the other, each in an empty database.
+Wrote output/matrix/a-adbcsqlite.txt.
+  0/0 failed/errors.
+Wrote output/matrix/a-sqlite.txt.
+  1/0 failed/errors.
+Wrote output/matrix/a-duckdb.txt.
+  5/22 failed/errors.
+Wrote output/matrix/a-adbcpostgresql.txt.
+  71/67 failed/errors.
+Wrote output/matrix/a-postgresql.txt.
+  72/67 failed/errors.
+Wrote output/matrix/a-mysql.txt.
+  4/338 failed/errors.
+Wrote output/matrix/a-mysql-old.txt.
+  22/9 failed/errors.
+Wrote output/matrix/b-adbcsqlite.txt.
+  0/0 failed/errors.
+Wrote output/matrix/b-sqlite.txt.
+  1/0 failed/errors.
+Wrote output/matrix/b-duckdb.txt.
+  4/21 failed/errors.
+Wrote output/matrix/b-adbcpostgresql.txt.
+  71/67 failed/errors.
+Wrote output/matrix/b-postgresql.txt.
+  72/67 failed/errors.
+Wrote output/matrix/b-mysql.txt.
+  3/338 failed/errors.
+Wrote output/matrix/b-mysql-old.txt.
+  21/8 failed/errors.
+
+Step 10: the summary.
+Wrote output/summary.txt.
+
+Done.

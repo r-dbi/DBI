@@ -1,0 +1,101 @@
+## System
+
+Ubuntu 24.04.5 LTS, x86_64
+libpq-dev 16.16-0ubuntu0.24.04.1
+mariadb-server 1:10.11.14-0ubuntu0.24.04.1
+postgresql 16+257build1.1
+postgresql-16 16.16-0ubuntu0.24.04.1
+
+## Servers
+
+PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+10.11.14-MariaDB-0ubuntu0.24.04.1	ANSI_QUOTES,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION
+
+## dbc
+
+v0.3.1
+
+## R and R packages, with the library of adbi-b first
+
+R version 4.5.3 (2026-03-11)
+Ubuntu 24.04.5 LTS
+Platform: x86_64-pc-linux-gnu
+
+Libraries:
+  <lib>
+  <work>/deps
+  <work>/user-library
+  <R home>/library
+
+adbi 0.1.4
+  library: <lib>/adbi
+  RemoteSha: 912976d
+  Built: R 4.5.3
+DBI 1.4.0
+  library: <work>/deps/DBI
+  Repository: RSPM
+  Built: R 4.5.0
+DBItest 1.9.1
+  library: <work>/deps/DBItest
+  Repository: RSPM
+  Built: R 4.5.0
+adbcdrivermanager 0.25.0
+  library: <work>/deps/adbcdrivermanager
+  Repository: RSPM
+  Built: R 4.5.0
+adbcsqlite 0.25.0
+  library: <work>/deps/adbcsqlite
+  Repository: RSPM
+  Built: R 4.5.0
+adbcpostgresql 0.25.0
+  library: <work>/deps/adbcpostgresql
+  Repository: RSPM
+  Built: R 4.5.3
+nanoarrow 0.10.0
+  library: <work>/deps/nanoarrow
+  Repository: RSPM
+  Built: R 4.5.0
+arrow 26.0.1.1
+  library: <work>/deps/arrow
+  Repository: RSPM
+  Built: R 4.5.0
+bit64 4.8.6
+  library: <work>/deps/bit64
+  Repository: RSPM
+  Built: R 4.5.0
+blob 1.3.0
+  library: <work>/deps/blob
+  Repository: RSPM
+  Built: R 4.5.0
+withr 3.0.3
+  library: <work>/deps/withr
+  Repository: RSPM
+  Built: R 4.5.0
+testthat 3.3.2
+  library: <work>/deps/testthat
+  Repository: RSPM
+  Built: R 4.5.0
+pkgload 1.5.3
+  library: <work>/deps/pkgload
+  Repository: RSPM
+  Built: R 4.5.0
+devtools 2.5.2
+  library: <work>/deps/devtools
+  Repository: RSPM
+  Built: R 4.5.0
+lintr 3.4.0
+  library: <work>/deps/lintr
+  Repository: RSPM
+  Built: R 4.5.0
+roxygen2 8.1.2
+  library: <work>/deps/roxygen2
+  Repository: RSPM
+  Built: R 4.5.0
+covr 4.1.0
+  library: <work>/deps/covr
+  Repository: RSPM
+  Built: R 4.5.0
+RMariaDB 1.4.0
+  library: <work>/deps/RMariaDB
+  Repository: RSPM
+  Built: R 4.5.0

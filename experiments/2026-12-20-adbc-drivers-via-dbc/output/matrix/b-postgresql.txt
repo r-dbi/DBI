@@ -1,0 +1,235 @@
+Run: b-postgresql
+ADBI_TEST_BACKEND: postgresql
+adbi: 912976d
+Specs: 591
+Passed: 373
+Failed: 72
+Errors: 67
+Skipped: 79
+
+## failed (72)
+
+data_type_driver: `check_data_type(...)` threw an error. / Message: dbDataType for blob objects unknown for type adbc_driver, adbc_xptr / Class: simpleError/error/condition
+send_query_trivial: Expected `check_df(dbFetch(res))[[1]]` to equal 1.5. / Differences: / Types not compatible: character is not double
+fetch_atomic: Expected `rows` to equal `data.frame(a = 1.5)`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+fetch_one_row: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric / Component “b”: Modes: character, numeric / Component “b”: target is character, current is numeric / Component “c”: Modes: character, nu...
+fetch_na_rows: Expected `rows` to equal `data.frame(a = 1.5)`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+fetch_n_good_after_bad: Expected `rows` to equal `data.frame(a = 1.5)`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+fetch_multi_row_single_column: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+fetch_multi_row_multi_column: Expected `rows` to be identical to `data.frame(a = 1:5 + 0.5, b = 4:0 + 0.5)`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric / Component “b”: Modes: character, numeric / Component “b”: target is character, current is numeric
+fetch_n_progressive: Expected `rows` to be identical to `unrowname(result[1:10, , drop = FALSE])`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+fetch_n_multi_row_inf: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+fetch_n_more_rows: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+fetch_n_zero_rows: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+fetch_n_premature_close: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+fetch_row_names: Expected `rows` to be identical to `result`. / Differences: / Component “row_names”: Modes: character, numeric / Component “row_names”: target is character, current is numeric
+get_query_atomic: Expected `rows` to equal `data.frame(a = 1.5)`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+get_query_one_row: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric / Component “b”: Modes: character, numeric / Component “b”: target is character, current is numeric / Component “c”: Modes: character, nu...
+get_query_good_after_bad_n: Expected `rows` to equal `data.frame(a = 1.5)`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+get_query_row_names: Expected `rows` to be identical to `result`. / Differences: / Component “row_names”: Modes: character, numeric / Component “row_names”: target is character, current is numeric
+get_query_multi_row_single_column: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+get_query_multi_row_multi_column: Expected `rows` to be identical to `data.frame(a = 1:5 + 0.5, b = 4:0 + 0.5)`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric / Component “b”: Modes: character, numeric / Component “b”: target is character, current is numeric
+get_query_n_multi_row_inf: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+get_query_n_more_rows: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+get_query_n_zero_rows: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+get_query_n_incomplete: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+get_query_immediate: Expected `eval(test_fun_expr)` not to generate warnings. / Actually generated: / * a: Converting unknown extension arrow.opaque{string} as storage type / Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE) / * a: Converting unknown extension arrow.opaque{string} as storage...
+data_type_create_table: `check_connection_data_type(0)` threw an error. / Message: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE dbit<random> (a DOUBLE)': ERROR: type "double" does not exist / LINE 1: CREATE TABLE dbit<random> (a DOUBLE) / ^ / Class: adbc_status_not_found/adbc_status/simpleError/error/condition
+data_numeric: Expected `rows[[1L]][1L]` to be identical to 1.5. / Differences: / Types not compatible: character is not double
+data_raw: Expected `eval(test_fun_expr)` not to generate warnings. / Actually generated: / * a: Converting unknown extension arrow.opaque{binary} as storage type / Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE) / * a: Converting unknown extension arrow.opaque{binary} as storage...
+data_time_current: Expected `value_or_testfun(rows[[1L]][1L])` to be TRUE. / Differences: / `actual`: FALSE / `expected`: TRUE
+quote_literal_roundtrip: Expected `eval(test_fun_expr)` not to generate warnings. / Actually generated: / * ?column?: Converting unknown extension arrow.opaque{string} as storage type / Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE) / * ?column?: Converting unknown extension arrow.opaque{stri...
+quote_identifier: Expected `unlist(unname(rows))` to be identical to 1.5. / Differences: / Types not compatible: character is not double
+roundtrip_logical: Expected `actual` to be identical to `expected`. / Differences: / Modes: logical, numeric / target is logical, current is numeric
+bind_return_value: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+bind_multi_row: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+bind_repeated: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+bind_repeated_untouched: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_bind_return_value: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_bind_multi_row: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_bind_repeated: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_bind_repeated_untouched: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+stream_bind_return_value: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+stream_bind_multi_row: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+stream_bind_repeated: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+stream_bind_repeated_untouched: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_stream_bind_return_value: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_stream_bind_multi_row: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_stream_bind_repeated: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_stream_bind_repeated_untouched: Expected `rows` to equal `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+is_valid_result_query: Expected `eval(test_fun_expr)` not to generate warnings. / Actually generated: / * a: Converting unknown extension arrow.opaque{string} as storage type / Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE) / * a: Converting unknown extension arrow.opaque{string} as storage...
+has_completed_query: Expected `eval(test_fun_expr)` not to generate warnings. / Actually generated: / * a: Converting unknown extension arrow.opaque{string} as storage type / Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE) / * a: Converting unknown extension arrow.opaque{string} as storage...
+has_completed_query_spec_partial: Expected `eval(test_fun_expr)` not to generate warnings. / Actually generated: / * a: Converting unknown extension arrow.opaque{string} as storage type / Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE) / * a: Converting unknown extension arrow.opaque{string} as storage...
+column_info_consistent: Expected `eval(test_fun_expr)` not to generate warnings. / Actually generated: / * a: Converting unknown extension arrow.opaque{string} as storage type / Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE) / * b: Converting unknown extension arrow.opaque{string} as storage...
+column_info_consistent_unnamed: Expected `data[["a"]]` to equal 2.5. / Differences: / Types not compatible: character is not double
+column_info_consistent_keywords: Expected `data[["for"]]` to equal 1.5. / Differences: / Types not compatible: character is not double
+row_count_query: Expected `eval(test_fun_expr)` not to generate warnings. / Actually generated: / * a: Converting unknown extension arrow.opaque{string} as storage type / Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE) / * a: Converting unknown extension arrow.opaque{string} as storage...
+row_count_query_limited: Expected `eval(test_fun_expr)` not to generate warnings. / Actually generated: / * a: Converting unknown extension arrow.opaque{string} as storage type / Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE) / * a: Converting unknown extension arrow.opaque{string} as storage...
+rows_affected_query: Expected `eval(test_fun_expr)` not to generate warnings. / Actually generated: / * a: Converting unknown extension arrow.opaque{string} as storage type / Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE) / * a: Converting unknown extension arrow.opaque{string} as storage...
+arrow_send_query_trivial: Expected `check_arrow(dbFetchArrow(res))[[1]]` to equal 1.5. / Differences: / Types not compatible: character is not double
+arrow_fetch_arrow_atomic: Expected `rows` to equal `data.frame(a = 1.5)`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_fetch_arrow_one_row: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric / Component “b”: Modes: character, numeric / Component “b”: target is character, current is numeric / Component “c”: Modes: character, nu...
+arrow_fetch_arrow_multi_row_single_column: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_fetch_arrow_multi_row_multi_column: Expected `rows` to be identical to `data.frame(a = 1:5 + 0.5, b = 4:0 + 0.5)`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric / Component “b”: Modes: character, numeric / Component “b”: target is character, current is numeric
+arrow_fetch_arrow_record_batch_reader: Expected `out` to equal `head(result, nrow(out))`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_fetch_arrow_chunk_atomic: Expected `rows` to equal `data.frame(a = 1.5)`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_fetch_arrow_chunk_one_row: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric / Component “b”: Modes: character, numeric / Component “b”: target is character, current is numeric / Component “c”: Modes: character, nu...
+arrow_fetch_arrow_chunk_multi_row_single_column: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_fetch_arrow_chunk_multi_row_multi_column: Expected `rows` to be identical to `data.frame(a = 1:5 + 0.5, b = 4:0 + 0.5)`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric / Component “b”: Modes: character, numeric / Component “b”: target is character, current is numeric
+arrow_fetch_arrow_chunk_array: Expected `out` to equal `head(result, nrow(out))`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_get_query_arrow_atomic: Expected `rows` to equal `data.frame(a = 1.5)`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_get_query_arrow_one_row: Expected `rows` to be identical to `result`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric / Component “b”: Modes: character, numeric / Component “b”: target is character, current is numeric / Component “c”: Modes: character, nu...
+arrow_get_query_arrow_record_batch_reader: Expected `out` to equal `head(result, nrow(out))`. / Differences: / Component “a”: Modes: character, numeric / Component “a”: target is character, current is numeric
+arrow_get_query_arrow_immediate: Expected `eval(test_fun_expr)` not to generate warnings. / Actually generated: / * a: Converting unknown extension arrow.opaque{string} as storage type / Disable warning with options(nanoarrow.warn_unregistered_extension = FALSE) / * a: Converting unknown extension arrow.opaque{string} as storage...
+
+## error (67)
+
+create_table_return: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+create_table_overwrite: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+append_table_return: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+append_table_append_incompatible: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+append_roundtrip_numeric: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+append_roundtrip_blob: INVALID_ARGUMENT: Failed to prepare query: ERROR: column "a" is of type bytea but expression is of type bit / LINE 4: (1, X'000102030405060708090a') / ^ / HINT: You will need to rewrite or cast the expression. / Query was: INSERT INTO "dbit<random>" / ("id", "a") / VALUES / (1, X'0001020304050607...
+append_table_name: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "a" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+append_table_name_quoted: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "a" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+append_table_row_names_false: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "mpg" DOUBLE, / "cyl" DOUBLE, / "disp" DOUBLE, / "hp" DOUBLE, / "drat" DOUBLE, / "wt" DOUBLE, / "qsec" DOUBLE, / "vs" DOUBLE, / "am" DOUBLE, / "gear" DOUBLE, / "carb" DOUBLE / ) / ': ERROR: type "double" does not exist / ...
+append_table_row_names_ignore: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "mpg" DOUBLE, / "cyl" DOUBLE, / "disp" DOUBLE, / "hp" DOUBLE, / "drat" DOUBLE, / "wt" DOUBLE, / "qsec" DOUBLE, / "vs" DOUBLE, / "am" DOUBLE, / "gear" DOUBLE, / "carb" DOUBLE / ) / ': ERROR: type "double" does not exist / ...
+append_table_row_names_non_null: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "mpg" DOUBLE, / "cyl" DOUBLE, / "disp" DOUBLE, / "hp" DOUBLE, / "drat" DOUBLE, / "wt" DOUBLE, / "qsec" DOUBLE, / "vs" DOUBLE, / "am" DOUBLE, / "gear" DOUBLE, / "carb" DOUBLE / ) / ': ERROR: type "double" does not exist / ...
+append_table_value_df: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+append_table_value_shuffle: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE, / "b" DOUBLE, / "c" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE, / ^
+write_table_value_shuffle: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE, / "b" DOUBLE, / "c" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE, / ^
+remove_table_temporary_arg: NOT_FOUND: [libpq] Failed to execute query 'CREATE TEMPORARY TABLE "dbit<random>" ( / "b" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "b" DOUBLE / ^
+bind_integer: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $4 / Query was: SELECT CASE WHEN ($1 = 1) THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 2) THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 3) THEN 1.5 ELSE 2.5 END AS c, CASE WHEN (($4 IS NULL)) THEN 1.5 ELSE 2...
+bind_numeric: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $4 / Query was: SELECT CASE WHEN ($1 = 1.5) THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 2.5) THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 3.5) THEN 1.5 ELSE 2.5 END AS c, CASE WHEN (($4 IS NULL)) THEN 1.5 ...
+bind_logical: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $3 / Query was: SELECT CASE WHEN ($1 = 1) THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 0) THEN 1.5 ELSE 2.5 END AS b, CASE WHEN (($3 IS NULL)) THEN 1.5 ELSE 2.5 END AS c
+bind_character: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $6 / Query was: SELECT CASE WHEN ($1 = 'Кирилл') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 'Müller') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 'Müller') THEN 1.5 ELSE 2.5 END AS c, CASE WHEN ($4 = '我是...
+bind_character_escape: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $10 / Query was: SELECT CASE WHEN ($1 = ' ') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = ' / ') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = ' ') THEN 1.5 ELSE 2.5 END AS c, CASE WHEN ($4 = '') THEN 1.5 E...
+bind_factor: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $6 / Query was: SELECT CASE WHEN ($1 = 'Кирилл') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 'Müller') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 'Müller') THEN 1.5 ELSE 2.5 END AS c, CASE WHEN ($4 = '我是...
+bind_raw: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $3 / Query was: SELECT CASE WHEN ($1 = X'0102030405060708090a') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = X'000000') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN (($3 IS NULL)) THEN 1.5 ELSE 2.5 END AS c
+bind_blob: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $3 / Query was: SELECT CASE WHEN ($1 = X'0102030405060708090a') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = X'000000') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN (($3 IS NULL)) THEN 1.5 ELSE 2.5 END AS c
+arrow_bind_integer: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $4 / Query was: SELECT CASE WHEN ($1 = 1) THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 2) THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 3) THEN 1.5 ELSE 2.5 END AS c, CASE WHEN (($4 IS NULL)) THEN 1.5 ELSE 2...
+arrow_bind_numeric: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $4 / Query was: SELECT CASE WHEN ($1 = 1.5) THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 2.5) THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 3.5) THEN 1.5 ELSE 2.5 END AS c, CASE WHEN (($4 IS NULL)) THEN 1.5 ...
+arrow_bind_logical: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $3 / Query was: SELECT CASE WHEN ($1 = 1) THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 0) THEN 1.5 ELSE 2.5 END AS b, CASE WHEN (($3 IS NULL)) THEN 1.5 ELSE 2.5 END AS c
+arrow_bind_character: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $6 / Query was: SELECT CASE WHEN ($1 = 'Кирилл') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 'Müller') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 'Müller') THEN 1.5 ELSE 2.5 END AS c, CASE WHEN ($4 = '我是...
+arrow_bind_character_escape: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $10 / Query was: SELECT CASE WHEN ($1 = ' ') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = ' / ') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = ' ') THEN 1.5 ELSE 2.5 END AS c, CASE WHEN ($4 = '') THEN 1.5 E...
+arrow_bind_factor: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $6 / Query was: SELECT CASE WHEN ($1 = 'Кирилл') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 'Müller') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 'Müller') THEN 1.5 ELSE 2.5 END AS c, CASE WHEN ($4 = '我是...
+arrow_bind_raw: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $3 / Query was: SELECT CASE WHEN ($1 = X'0102030405060708090a') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = X'000000') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN (($3 IS NULL)) THEN 1.5 ELSE 2.5 END AS c
+arrow_bind_blob: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $3 / Query was: SELECT CASE WHEN ($1 = X'0102030405060708090a') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = X'000000') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN (($3 IS NULL)) THEN 1.5 ELSE 2.5 END AS c
+stream_bind_integer: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $4 / Query was: SELECT CASE WHEN ($1 = 1) THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 2) THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 3) THEN 1.5 ELSE 2.5 END AS c, CASE WHEN (($4 IS NULL)) THEN 1.5 ELSE 2...
+stream_bind_numeric: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $4 / Query was: SELECT CASE WHEN ($1 = 1.5) THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 2.5) THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 3.5) THEN 1.5 ELSE 2.5 END AS c, CASE WHEN (($4 IS NULL)) THEN 1.5 ...
+stream_bind_logical: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $3 / Query was: SELECT CASE WHEN ($1 = 1) THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 0) THEN 1.5 ELSE 2.5 END AS b, CASE WHEN (($3 IS NULL)) THEN 1.5 ELSE 2.5 END AS c
+stream_bind_character: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $6 / Query was: SELECT CASE WHEN ($1 = 'Кирилл') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 'Müller') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 'Müller') THEN 1.5 ELSE 2.5 END AS c, CASE WHEN ($4 = '我是...
+stream_bind_character_escape: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $10 / Query was: SELECT CASE WHEN ($1 = ' ') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = ' / ') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = ' ') THEN 1.5 ELSE 2.5 END AS c, CASE WHEN ($4 = '') THEN 1.5 E...
+stream_bind_factor: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $6 / Query was: SELECT CASE WHEN ($1 = 'Кирилл') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 'Müller') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 'Müller') THEN 1.5 ELSE 2.5 END AS c, CASE WHEN ($4 = '我是...
+stream_bind_blob: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $3 / Query was: SELECT CASE WHEN ($1 = X'0102030405060708090a') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = X'000000') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN (($3 IS NULL)) THEN 1.5 ELSE 2.5 END AS c
+arrow_stream_bind_integer: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $4 / Query was: SELECT CASE WHEN ($1 = 1) THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 2) THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 3) THEN 1.5 ELSE 2.5 END AS c, CASE WHEN (($4 IS NULL)) THEN 1.5 ELSE 2...
+arrow_stream_bind_numeric: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $4 / Query was: SELECT CASE WHEN ($1 = 1.5) THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 2.5) THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 3.5) THEN 1.5 ELSE 2.5 END AS c, CASE WHEN (($4 IS NULL)) THEN 1.5 ...
+arrow_stream_bind_logical: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $3 / Query was: SELECT CASE WHEN ($1 = 1) THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 0) THEN 1.5 ELSE 2.5 END AS b, CASE WHEN (($3 IS NULL)) THEN 1.5 ELSE 2.5 END AS c
+arrow_stream_bind_character: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $6 / Query was: SELECT CASE WHEN ($1 = 'Кирилл') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 'Müller') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 'Müller') THEN 1.5 ELSE 2.5 END AS c, CASE WHEN ($4 = '我是...
+arrow_stream_bind_character_escape: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $10 / Query was: SELECT CASE WHEN ($1 = ' ') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = ' / ') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = ' ') THEN 1.5 ELSE 2.5 END AS c, CASE WHEN ($4 = '') THEN 1.5 E...
+arrow_stream_bind_factor: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $6 / Query was: SELECT CASE WHEN ($1 = 'Кирилл') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = 'Müller') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN ($3 = 'Müller') THEN 1.5 ELSE 2.5 END AS c, CASE WHEN ($4 = '我是...
+arrow_stream_bind_blob: INVALID_ARGUMENT: Failed to prepare query: ERROR: could not determine data type of parameter $3 / Query was: SELECT CASE WHEN ($1 = X'0102030405060708090a') THEN 1.5 ELSE 2.5 END AS a, CASE WHEN ($2 = X'000000') THEN 1.5 ELSE 2.5 END AS b, CASE WHEN (($3 IS NULL)) THEN 1.5 ELSE 2.5 END AS c
+arrow_write_table_arrow_name: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "a" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+arrow_write_table_arrow_name_quoted: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "a" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+arrow_write_table_arrow_value_df: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+arrow_write_table_arrow_value_shuffle: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE, / "b" DOUBLE, / "c" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE, / ^
+arrow_write_table_arrow_overwrite: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "species" TEXT, / "island" TEXT, / "bill_length_mm" DOUBLE, / "bill_depth_mm" DOUBLE, / "flipper_length_mm" INT, / "body_mass_g" INT, / "sex" TEXT, / "year" INT / ) / ': ERROR: type "double" does not exist / LINE 4: "bill...
+arrow_write_table_arrow_overwrite_missing: NOT_FOUND: Failed to prepare query: ERROR: relation "dbit<random>" does not exist / LINE 1: SELECT * FROM "dbit<random>" / ^ / Query was: SELECT * FROM "dbit<random>"
+arrow_write_table_arrow_append: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "species" TEXT, / "island" TEXT, / "bill_length_mm" DOUBLE, / "bill_depth_mm" DOUBLE, / "flipper_length_mm" INT, / "body_mass_g" INT, / "sex" TEXT, / "year" INT / ) / ': ERROR: type "double" does not exist / LINE 4: "bill...
+arrow_write_table_arrow_append_new: NOT_FOUND: Failed to prepare query: ERROR: relation "dbit<random>" does not exist / LINE 1: SELECT * FROM "dbit<random>" / ^ / Query was: SELECT * FROM "dbit<random>"
+arrow_write_table_arrow_temporary_1: NOT_FOUND: [libpq] Failed to execute query 'CREATE TEMPORARY TABLE "dbit08" ( / "species" TEXT, / "island" TEXT, / "bill_length_mm" DOUBLE, / "bill_depth_mm" DOUBLE, / "flipper_length_mm" INT, / "body_mass_g" INT, / "sex" TEXT, / "year" INT / ) / ': ERROR: type "double" does not exist / LINE 4: "...
+arrow_write_table_arrow_visible_in_other_connection_1: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit09" ( / "species" TEXT, / "island" TEXT, / "bill_length_mm" DOUBLE, / "bill_depth_mm" DOUBLE, / "flipper_length_mm" INT, / "body_mass_g" INT, / "sex" TEXT, / "year" INT / ) / ': ERROR: type "double" does not exist / LINE 4: "bill_lengt...
+arrow_write_table_arrow_visible_in_other_connection_2: NOT_FOUND: Failed to prepare query: ERROR: relation "dbit09" does not exist / LINE 1: SELECT * FROM "dbit09" / ^ / Query was: SELECT * FROM "dbit09"
+arrow_write_table_arrow_visible_in_other_connection_3: NOT_FOUND: Failed to prepare query: ERROR: relation "dbit09" does not exist / LINE 1: SELECT * FROM "dbit09" / ^ / Query was: SELECT * FROM "dbit09"
+arrow_write_table_arrow_roundtrip_numeric: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+arrow_create_table_arrow_return: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+arrow_create_table_arrow_overwrite: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+arrow_append_table_arrow_return: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+arrow_append_table_arrow_append_incompatible: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+arrow_append_table_arrow_roundtrip_numeric: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+arrow_append_table_arrow_name: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "a" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+arrow_append_table_arrow_name_quoted: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "a" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+arrow_append_table_arrow_value_df: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE / ^
+arrow_append_table_arrow_value_shuffle: NOT_FOUND: [libpq] Failed to execute query 'CREATE TABLE "dbit<random>" ( / "a" DOUBLE, / "b" DOUBLE, / "c" DOUBLE / ) / ': ERROR: type "double" does not exist / LINE 2: "a" DOUBLE, / ^
+
+## skipped (79)
+
+data_date_typed: Reason: tweak: !date_typed
+data_date_current_typed: Reason: tweak: !date_typed
+data_timestamp_typed: Reason: tweak: !timestamp_typed
+data_timestamp_current_typed: Reason: tweak: !timestamp_typed
+quote_identifier_special: Reason: tweak: strict_identifier
+unquote_identifier_special: Reason: tweak: strict_identifier
+read_table_check_names: Reason: tweak: strict_identifier
+read_table_check_names_false: Reason: tweak: strict_identifier
+create_roundtrip_quotes: Reason: tweak: strict_identifier
+append_roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+append_roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+append_roundtrip_date: Reason: tweak: !date_typed
+append_roundtrip_date_extended: Reason: tweak: !date_typed
+append_roundtrip_time: Reason: tweak: !time_typed
+append_roundtrip_timestamp: Reason: tweak: !timestamp_typed
+append_roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed
+roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+roundtrip_date: Reason: tweak: !date_typed
+roundtrip_date_extended: Reason: tweak: !date_typed
+roundtrip_time: Reason: tweak: !time_typed
+roundtrip_timestamp: Reason: tweak: !timestamp_typed
+roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed
+list_objects_features: Reason: No schemas available
+bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+stream_bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+stream_bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+stream_bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+stream_bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+stream_bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+stream_bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+stream_bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_stream_bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_stream_bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_stream_bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_stream_bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_stream_bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_stream_bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_stream_bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_send_query_schema_stable: Reason: tweak: dbitest_version: required: 1.8.3.6, available: 1.8.3
+arrow_fetch_arrow_schema: Reason: tweak: dbitest_version: required: 1.8.3.1, available: 1.8.3
+arrow_fetch_arrow_chunk_schema: Reason: tweak: dbitest_version: required: 1.8.3.4, available: 1.8.3
+arrow_get_query_arrow_schema: Reason: tweak: dbitest_version: required: 1.8.3.2, available: 1.8.3
+arrow_get_query_arrow_schema_zero_rows: Reason: tweak: dbitest_version: required: 1.8.3.3, available: 1.8.3
+arrow_read_table_arrow_64_bit: Reason: tweak: dbitest_version: required: 1.8.3.5, available: 1.8.3
+arrow_write_table_arrow_roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+arrow_write_table_arrow_roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+arrow_write_table_arrow_roundtrip_64_bit_numeric: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_write_table_arrow_roundtrip_64_bit_character: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_write_table_arrow_roundtrip_64_bit_roundtrip: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_write_table_arrow_roundtrip_date: Reason: tweak: !date_typed
+arrow_write_table_arrow_roundtrip_date_extended: Reason: tweak: !date_typed
+arrow_write_table_arrow_roundtrip_time: Reason: tweak: !time_typed
+arrow_write_table_arrow_roundtrip_timestamp: Reason: tweak: !timestamp_typed
+arrow_write_table_arrow_roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed
+arrow_create_table_arrow_roundtrip_quotes: Reason: tweak: strict_identifier
+arrow_append_table_arrow_roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+arrow_append_table_arrow_roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+arrow_append_table_arrow_roundtrip_64_bit_numeric: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_append_table_arrow_roundtrip_64_bit_character: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_append_table_arrow_roundtrip_64_bit_roundtrip: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_append_table_arrow_roundtrip_date: Reason: tweak: !date_typed
+arrow_append_table_arrow_roundtrip_date_extended: Reason: tweak: !date_typed
+arrow_append_table_arrow_roundtrip_time: Reason: tweak: !time_typed
+arrow_append_table_arrow_roundtrip_timestamp: Reason: tweak: !timestamp_typed
+arrow_append_table_arrow_roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed

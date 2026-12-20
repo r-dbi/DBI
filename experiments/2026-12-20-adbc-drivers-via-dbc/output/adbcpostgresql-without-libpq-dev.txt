@@ -1,0 +1,20 @@
+## R CMD INSTALL adbcpostgresql_0.25.0.tar.gz, without libpq-dev
+
+* installing *source* package ‘adbcpostgresql’ ...
+** this is package ‘adbcpostgresql’ version ‘0.25.0’
+** package ‘adbcpostgresql’ successfully unpacked and MD5 sums checked
+** using staged installation
+Checking for --configure-vars INCLUDE_DIR or LIB_DIR
+Using pg_config to locate libpq headers/libs
+Testing R CMD SHLIB with -I/usr/include/postgresql -Wdate-time -D_FORTIFY_SOURCE=3 -D_GNU_SOURCE -I/usr/include/libxml2  -L/usr/lib/x86_64-linux-gnu -lpq -Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -Wl,-z,relro -Wl,-z,now -Wl,--as-needed -lpgcommon -lpgport -lselinux -lzstd -llz4 -lxslt -lxml2 -lpam -lssl -lcrypto -lgssapi_krb5 -lz -lreadline -lm
+Test compile failed
+using C compiler: ‘gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0’
+ccache gcc -std=gnu2x -I"<R home>/include" -DNDEBUG -I/usr/include/postgresql -Wdate-time -D_FORTIFY_SOURCE=3 -D_GNU_SOURCE -I/usr/include/libxml2   -I/usr/local/include    -fpic  -g -O2  -c tools/test.c -o tools/test.o
+tools/test.c:18:10: fatal error: libpq-fe.h: No such file or directory
+   18 | #include <libpq-fe.h>
+      |          ^~~~~~~~~~~~
+compilation terminated.
+make: *** [<R home>/etc/Makeconf:202: tools/test.o] Error 1
+ERROR: configuration failed for package ‘adbcpostgresql’
+* removing ‘<lib>/adbcpostgresql’
+Exit status: 1

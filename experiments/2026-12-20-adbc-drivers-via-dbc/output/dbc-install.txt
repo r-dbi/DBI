@@ -1,0 +1,54 @@
+$ curl -LsSf https://dbc.columnar.tech/install.sh | sh -s -- --version 0.3.1
+Downloading dbc (0.3.1) for x86_64-unknown-linux-gnu
+Installing to ~/.local/bin:
+  + dbc
+Successfully installed dbc!
+(took 1 s)
+
+$ dbc --version
+v0.3.1
+
+$ dbc install postgresql=1.13.0
+
+Installed postgresql 1.13.0 to ~/.config/adbc/drivers
+
+(took 1 s)
+
+$ dbc install mysql=0.9.0
+
+Installed mysql 0.9.0 to ~/.config/adbc/drivers
+
+(took 2 s)
+
+$ dbc install sqlite=1.13.0
+
+Installed sqlite 1.13.0 to ~/.config/adbc/drivers
+
+(took 0 s)
+
+$ dbc install duckdb=2.0.1
+
+Installed duckdb 2.0.1 to ~/.config/adbc/drivers
+
+(took 2 s)
+
+$ dbc list
+DRIVER     VERSION LEVEL LOCATION
+
+duckdb     2.0.1   user  ~/.config/adbc/drivers
+mysql      0.9.0   user  ~/.config/adbc/drivers
+postgresql 1.13.0  user  ~/.config/adbc/drivers
+sqlite     1.13.0  user  ~/.config/adbc/drivers
+
+# Files that dbc keeps outside the driver directories, by name only
+~/.config/columnar/dbc/uid.uuid
+
+# An older mysql driver and the mariadb driver, each in a directory of its own,
+# where adbcdrivermanager looks first if ADBC_DRIVER_PATH names it.
+$ ADBC_DRIVER_PATH=<work>/drivers-mysql-old dbc install mysql=0.6.1
+
+Installed mysql 0.6.1 to <work>/drivers-mysql-old
+
+$ ADBC_DRIVER_PATH=<work>/drivers-mariadb dbc install mariadb=0.2.0
+
+Installed mariadb 0.2.0 to <work>/drivers-mariadb

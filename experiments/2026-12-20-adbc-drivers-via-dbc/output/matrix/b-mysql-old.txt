@@ -1,0 +1,125 @@
+Run: b-mysql-old
+ADBI_TEST_BACKEND: mysql
+adbi: 912976d
+Specs: 591
+Passed: 483
+Failed: 21
+Errors: 8
+Skipped: 79
+
+## failed (21)
+
+data_type_driver: `check_data_type(...)` threw an error. / Message: dbDataType for blob objects unknown for type adbc_driver, adbc_xptr / Class: simpleError/error/condition
+append_roundtrip_quotes: Expected `actual` to be identical to `expected`. / Differences: / Component “i”: 1 string mismatch / Component “j”: 1 string mismatch / Component “k”: 1 string mismatch / Component “l”: 1 string mismatch / Component “m”: 1 string mismatch
+write_table_append_incompatible: Expected `dbWriteTable(con, table_name, data.frame(b = 2L), append = TRUE)` to throw a error.
+write_table_value_shuffle: Expected `actual` to be identical to `expected`. / Differences: / Component “a”: Mean relative difference: 0.4 / Component “b”: Mean relative difference: 0.2857143 / Component “c”: Mean relative difference: 1.333333
+list_tables_temporary: Expected `table_name %in% tables` to be TRUE. / Differences: / `actual`: FALSE / `expected`: TRUE
+exists_table_temporary: Expected `expect_visible(dbExistsTable(con, table_name))` to be TRUE. / Differences: / `actual`: FALSE / `expected`: TRUE
+remove_table_temporary: Expected `table_name %in% dbListTables(con)` to be TRUE. / Differences: / `actual`: FALSE / `expected`: TRUE
+list_objects_temporary: Expected `dbQuoteIdentifier(con, table_name) %in% quoted_tables` to be TRUE. / Differences: / `actual`: FALSE / `expected`: TRUE
+bind_too_many: Expected `dbBind(res, bind_values_patched)` to throw a error.
+bind_not_enough: Expected `dbBind(res, bind_values_patched)` to throw a error.
+bind_unnamed_param_named_placeholders: Expected `dbBind(res, bind_values_patched)` to throw a error.
+arrow_bind_too_many: Expected `dbBind(res, bind_values_patched)` to throw a error.
+arrow_bind_not_enough: Expected `dbBind(res, bind_values_patched)` to throw a error.
+arrow_bind_unnamed_param_named_placeholders: Expected `dbBind(res, bind_values_patched)` to throw a error.
+stream_bind_not_enough: Expected `dbBindArrow(res, nanoarrow::as_nanoarrow_array_stream(bind_values_patched))` to throw a error.
+stream_bind_unnamed_param_named_placeholders: Expected `dbBindArrow(res, nanoarrow::as_nanoarrow_array_stream(bind_values_patched))` to throw a error.
+arrow_stream_bind_not_enough: Expected `dbBindArrow(res, nanoarrow::as_nanoarrow_array_stream(bind_values_patched))` to throw a error.
+arrow_stream_bind_unnamed_param_named_placeholders: Expected `dbBindArrow(res, nanoarrow::as_nanoarrow_array_stream(bind_values_patched))` to throw a error.
+has_completed_statement: Expected `expect_visible(dbHasCompleted(res))` to be TRUE. / Differences: / `actual`: FALSE / `expected`: TRUE
+arrow_write_table_arrow_roundtrip_quotes: Expected `actual` to be identical to `expected`. / Differences: / Component “i”: 1 string mismatch / Component “j”: 1 string mismatch / Component “k”: 1 string mismatch / Component “l”: 1 string mismatch / Component “m”: 1 string mismatch
+arrow_append_table_arrow_roundtrip_quotes: Expected `actual` to be identical to `expected`. / Differences: / Component “i”: 1 string mismatch / Component “j”: 1 string mismatch / Component “k”: 1 string mismatch / Component “l”: 1 string mismatch / Component “m”: 1 string mismatch
+
+## error (8)
+
+data_logical: INVALID_ARGUMENT: [MySQL] failed to prepare statement: Error 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'SMALLINT) as a, CAST(0 AS SMALLINT) as b' at line 1
+list_fields_temporary: no method for coercing this S4 class to a vector
+bind_return_value_statement: IO: [MySQL] failed to execute statement: sql: expected 1 arguments, got 0
+bind_character_escape: INVALID_ARGUMENT: [MySQL] failed to prepare statement: Error 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''\') THEN 1.5 ELSE 2.5 END AS i, CASE WHEN ((? IS NULL)) THEN 1.5 ELSE 2.5 EN...' at ...
+arrow_bind_character_escape: INVALID_ARGUMENT: [MySQL] failed to prepare statement: Error 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''\') THEN 1.5 ELSE 2.5 END AS i, CASE WHEN ((? IS NULL)) THEN 1.5 ELSE 2.5 EN...' at ...
+stream_bind_return_value_statement: IO: [MySQL] failed to execute statement: sql: expected 1 arguments, got 0
+stream_bind_character_escape: INVALID_ARGUMENT: [MySQL] failed to prepare statement: Error 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''\') THEN 1.5 ELSE 2.5 END AS i, CASE WHEN ((? IS NULL)) THEN 1.5 ELSE 2.5 EN...' at ...
+arrow_stream_bind_character_escape: INVALID_ARGUMENT: [MySQL] failed to prepare statement: Error 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''\') THEN 1.5 ELSE 2.5 END AS i, CASE WHEN ((? IS NULL)) THEN 1.5 ELSE 2.5 EN...' at ...
+
+## skipped (79)
+
+data_date_typed: Reason: tweak: !date_typed
+data_date_current_typed: Reason: tweak: !date_typed
+data_timestamp_typed: Reason: tweak: !timestamp_typed
+data_timestamp_current_typed: Reason: tweak: !timestamp_typed
+quote_identifier_special: Reason: tweak: strict_identifier
+unquote_identifier_special: Reason: tweak: strict_identifier
+read_table_check_names: Reason: tweak: strict_identifier
+read_table_check_names_false: Reason: tweak: strict_identifier
+create_roundtrip_quotes: Reason: tweak: strict_identifier
+append_roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+append_roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+append_roundtrip_date: Reason: tweak: !date_typed
+append_roundtrip_date_extended: Reason: tweak: !date_typed
+append_roundtrip_time: Reason: tweak: !time_typed
+append_roundtrip_timestamp: Reason: tweak: !timestamp_typed
+append_roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed
+roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+roundtrip_date: Reason: tweak: !date_typed
+roundtrip_date_extended: Reason: tweak: !date_typed
+roundtrip_time: Reason: tweak: !time_typed
+roundtrip_timestamp: Reason: tweak: !timestamp_typed
+roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed
+list_objects_features: Reason: No schemas available
+bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+stream_bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+stream_bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+stream_bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+stream_bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+stream_bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+stream_bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+stream_bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_stream_bind_date: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_stream_bind_date_integer: Reason: !isTRUE(ctx$tweaks$date_typed) is TRUE
+arrow_stream_bind_timestamp: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_stream_bind_timestamp_lt: Reason: !isTRUE(ctx$tweaks$timestamp_typed) is TRUE
+arrow_stream_bind_time_seconds: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_stream_bind_time_hours: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_stream_bind_time_minutes_integer: Reason: !isTRUE(ctx$tweaks$time_typed) is TRUE
+arrow_send_query_schema_stable: Reason: tweak: dbitest_version: required: 1.8.3.6, available: 1.8.3
+arrow_fetch_arrow_schema: Reason: tweak: dbitest_version: required: 1.8.3.1, available: 1.8.3
+arrow_fetch_arrow_chunk_schema: Reason: tweak: dbitest_version: required: 1.8.3.4, available: 1.8.3
+arrow_get_query_arrow_schema: Reason: tweak: dbitest_version: required: 1.8.3.2, available: 1.8.3
+arrow_get_query_arrow_schema_zero_rows: Reason: tweak: dbitest_version: required: 1.8.3.3, available: 1.8.3
+arrow_read_table_arrow_64_bit: Reason: tweak: dbitest_version: required: 1.8.3.5, available: 1.8.3
+arrow_write_table_arrow_roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+arrow_write_table_arrow_roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+arrow_write_table_arrow_roundtrip_64_bit_numeric: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_write_table_arrow_roundtrip_64_bit_character: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_write_table_arrow_roundtrip_64_bit_roundtrip: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_write_table_arrow_roundtrip_date: Reason: tweak: !date_typed
+arrow_write_table_arrow_roundtrip_date_extended: Reason: tweak: !date_typed
+arrow_write_table_arrow_roundtrip_time: Reason: tweak: !time_typed
+arrow_write_table_arrow_roundtrip_timestamp: Reason: tweak: !timestamp_typed
+arrow_write_table_arrow_roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed
+arrow_create_table_arrow_roundtrip_quotes: Reason: tweak: strict_identifier
+arrow_append_table_arrow_roundtrip_quotes_table_names: Reason: tweak: strict_identifier
+arrow_append_table_arrow_roundtrip_quotes_column_names: Reason: tweak: strict_identifier
+arrow_append_table_arrow_roundtrip_64_bit_numeric: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_append_table_arrow_roundtrip_64_bit_character: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_append_table_arrow_roundtrip_64_bit_roundtrip: Reason: Internal: Need to enhance test_arrow_roundtrip()
+arrow_append_table_arrow_roundtrip_date: Reason: tweak: !date_typed
+arrow_append_table_arrow_roundtrip_date_extended: Reason: tweak: !date_typed
+arrow_append_table_arrow_roundtrip_time: Reason: tweak: !time_typed
+arrow_append_table_arrow_roundtrip_timestamp: Reason: tweak: !timestamp_typed
+arrow_append_table_arrow_roundtrip_timestamp_extended: Reason: tweak: !timestamp_typed
