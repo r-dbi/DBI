@@ -37,6 +37,10 @@
 #' - `$1` (positional matching by index) in \pkg{RPostgres} and \pkg{RSQLite}
 #' - `:name` and `$name` (named matching) in \pkg{RSQLite}
 #'
+#' Backends handle special numeric values such as `Inf`, `-Inf`, and `NaN` differently.
+#' Some backends reject non-finite values or require an explicit SQL type cast in the query.
+#' When parameters may contain non-finite values, add an explicit cast (such as `$1::float` in PostgreSQL) or consult the backend documentation.
+#'
 #' @section The data retrieval flow:
 #'
 #' This section gives a complete overview over the flow for the execution of queries that return tabular data as data frames.
