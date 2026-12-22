@@ -64,6 +64,10 @@ Known examples are:
 \item \verb{$1} (positional matching by index) in \pkg{RPostgres} and \pkg{RSQLite}
 \item \verb{:name} and \verb{$name} (named matching) in \pkg{RSQLite}
 }
+
+Backends handle special numeric values such as \code{Inf}, \code{-Inf}, and \code{NaN} differently.
+Some backends reject non-finite values or require an explicit SQL type cast in the query.
+When parameters may contain non-finite values, add an explicit cast (such as \verb{$1::float} in PostgreSQL) or consult the backend documentation.
 }
 \section{The data retrieval flow}{
 
