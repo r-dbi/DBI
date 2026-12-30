@@ -11,10 +11,11 @@
 #' @section Connection lifetime in packages:
 #' For a short-lived connection opened inside a function, use
 #' [on.exit()] so it is disconnected even if the function exits with an
-#' error. [withr::defer()] is an alternative when using the withr package. For
-#' applications that need to reuse connections, consider delegating their
-#' lifetime to the [pool package](https://rstudio.github.io/pool/), which
-#' provides `dbPool()` for this use.
+#' error. [`withr::defer()`](https://withr.r-lib.org/reference/defer.html) is
+#' an alternative when using the withr package. For applications that need to
+#' reuse connections, consider delegating their lifetime to the
+#' [pool package](https://rstudio.github.io/pool/), which provides
+#' [`pool::dbPool()`](https://rstudio.github.io/pool/reference/dbPool.html).
 #'
 #' A package that manages a singleton connection can keep it in a
 #' package-level environment and register a finalizer that closes over the

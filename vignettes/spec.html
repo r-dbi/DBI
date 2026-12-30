@@ -294,10 +294,11 @@ dbListTables(con &lt;- dbConnect(RSQLite::SQLite(), ":memory:"))
 <h3>Connection lifetime in packages</h3>
 <p>For a short-lived connection opened inside a function, use
 <code>on.exit()</code> so it is disconnected even if the function exits with an
-error. <code>withr::defer()</code> is an alternative when using the withr package. For
-applications that need to reuse connections, consider delegating their
-lifetime to the <a href="https://rstudio.github.io/pool/">pool package</a>, which
-provides <code>dbPool()</code> for this use.
+error. <a href="https://withr.r-lib.org/reference/defer.html"><code>withr::defer()</code></a> is
+an alternative when using the withr package. For applications that need to
+reuse connections, consider delegating their lifetime to the
+<a href="https://rstudio.github.io/pool/">pool package</a>, which provides
+<a href="https://rstudio.github.io/pool/reference/dbPool.html"><code>pool::dbPool()</code></a>.
 </p>
 <p>A package that manages a singleton connection can keep it in a
 package-level environment and register a finalizer that closes over the

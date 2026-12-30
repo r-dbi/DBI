@@ -23,10 +23,11 @@ This closes the connection, discards all pending work, and frees resources (e.g.
 
 For a short-lived connection opened inside a function, use
 \code{\link[=on.exit]{on.exit()}} so it is disconnected even if the function exits with an
-error. \code{\link[withr:defer]{withr::defer()}} is an alternative when using the withr package. For
-applications that need to reuse connections, consider delegating their
-lifetime to the \href{https://rstudio.github.io/pool/}{pool package}, which
-provides \code{dbPool()} for this use.
+error. \href{https://withr.r-lib.org/reference/defer.html}{\code{withr::defer()}} is
+an alternative when using the withr package. For applications that need to
+reuse connections, consider delegating their lifetime to the
+\href{https://rstudio.github.io/pool/}{pool package}, which provides
+\href{https://rstudio.github.io/pool/reference/dbPool.html}{\code{pool::dbPool()}}.
 
 A package that manages a singleton connection can keep it in a
 package-level environment and register a finalizer that closes over the
