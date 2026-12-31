@@ -20,8 +20,8 @@ aliases[c("STRUCT", "LIST")] <- c("ROW", "ARRAY")
 containers <- c("ROW", "ARRAY", "ENUM")
 
 # `db` is what a back end knows about its database:
-# defaults, aliases, enums, composites, domains, other types,
-# and the precision of numbers that do not declare one
+# defaults, aliases, enums, composites, domains, and other types.
+# Parameters, as in NUMERIC(38, 2), do not matter.
 read_type <- function(type, db) {
   type <- trimws(type)
   pattern <- '^("([^"]|"")+").*'
@@ -32,7 +32,6 @@ read_type <- function(type, db) {
   array <- grepl(brackets, rest)
   rest <- sub(brackets, "", rest)
   has_par <- grepl("[(].+[)]", rest)
-  par <- if (has_par) gsub("^[^(]*[(]|[)][^)]*$| ", "", rest) else NA
   name <- trimws(gsub("\\s+", " ", sub("[(].+[)]", " ", rest)))
   name <- sub(" WITHOUT TIME ZONE$", "", name)
   if (quoted != "") {
@@ -46,22 +45,13 @@ read_type <- function(type, db) {
   }
   if (name %in% names(db$domains)) {
     type <- read_type(db$domains[[name]], db)
-    type$domain <- paste0(db$domains[[name]], if (array) "[]")
     type$array <- type$array || array
+    type$domain <- paste0(type$name, if (type$array) "[]")
     return(type)
   }
-  bound <- if (grepl("^[0-9]+(,-?[0-9]+)?$", par)) sub(",.*", "", par) else NA
   known <- c(names(db$defaults), names(db$enums), names(db$composites))
   known <- name %in% c(known, db$other) && !(array && name %in% containers)
-  # Only types of the database itself may have parameters like `Point`
-  known <- known && (is.na(par) || !is.na(bound) || name %in% db$other)
-  list(
-    name = name,
-    array = array,
-    par = par,
-    bound = as.numeric(bound),
-    known = known
-  )
+  list(name = name, array = array, has_par = has_par, known = known)
 }
 
 kind_of <- function(type, db) {
@@ -78,25 +68,14 @@ kind_of <- function(type, db) {
 
 matches <- function(entry, column, db) {
   if (entry$name %in% containers) {
-    return(entry$name == kind_of(column, db))
+    entry$name == kind_of(column, db)
+  } else {
+    entry$name == column$name && entry$array == column$array
   }
-  if (entry$name != column$name || entry$array != column$array) {
-    return(FALSE)
-  }
-  if (is.na(entry$par) || entry$par %in% column$par) {
-    return(TRUE)
-  }
-  bound <- if (is.na(column$par)) db$precision else column$bound
-  entry$name %in%
-    c("NUMERIC", "DECIMAL", "DECFLOAT") &&
-    isTRUE(bound >= entry$bound)
 }
 
 is_covered <- function(type, earlier, db) {
-  covers <- function(entry) {
-    (is.na(entry$par) || !is.na(type$par)) && matches(entry, type, db)
-  }
-  any(vapply(earlier, covers, NA))
+  any(vapply(earlier, matches, NA, type, db))
 }
 
 # What data.frame() and factor() leave open comes from the database
@@ -142,10 +121,10 @@ fits <- function(prototype, type, db) {
 # dbPrototypes() and the check of `types`
 look_up <- function(type, types, db) {
   read <- function(names) lapply(names, read_type, db)
-  fail_unknown <- function(names, read) {
-    unknown <- names[!vapply(read, `[[`, NA, "known")]
-    if (length(unknown) > 0) {
-      stop("Unknown types: ", paste(unknown, collapse = ", "), call. = FALSE)
+  fail_unknown <- function(names, known) {
+    if (!all(known)) {
+      unknown <- paste(names[!known], collapse = ", ")
+      stop("Unknown types: ", unknown, call. = FALSE)
     }
   }
   names <- as.character(names(types))
@@ -157,7 +136,8 @@ look_up <- function(type, types, db) {
     text <- paste(names[domain], "is", base[domain], collapse = ", ")
     stop("Use the base types of domains: ", text, call. = FALSE)
   }
-  fail_unknown(names, keys)
+  # Entries have no parameters. A back end may allow them.
+  fail_unknown(names, vapply(keys, function(x) x$known && !x$has_par, NA))
   covered <- function(i) is_covered(keys[[i]], keys[seq_len(i - 1)], db)
   stopifnot(
     "This prototype does not fit its type" = as.logical(
@@ -172,7 +152,7 @@ look_up <- function(type, types, db) {
     return(entries)
   }
   columns <- read(type)
-  fail_unknown(type, columns)
+  fail_unknown(type, vapply(columns, `[[`, NA, "known"))
   keys <- c(keys, default_keys[keep])
   out <- lapply(columns, prototype_for, entries, keys, db)
   names(out) <- type
@@ -193,7 +173,7 @@ for (row in cells) {
   }
 }
 
-duck <- list(defaults = base, aliases = aliases, precision = 18)
+duck <- list(defaults = base, aliases = aliases)
 duck$aliases[c("DOUBLE", "FLOAT")] <- c("DOUBLE PRECISION", "REAL")
 duck$defaults[c("NUMERIC", "FLOAT")] <- NULL
 duck$defaults$BIGINT <- bit64::integer64() # The class that BIGINT needs
@@ -291,7 +271,8 @@ setMethod(
       error = function(e) NULL
     )
     if (is.null(columns)) {
-      return(dbSendQuery(raw, statement, params = params, ...)) # Not a query, or an error
+      # Not a query, or an error
+      return(dbSendQuery(raw, statement, params = params, ...))
     }
     types <- if (use_types) conn@types else list()
     prototypes <- look_up(columns$column_type, types, duck)
@@ -521,7 +502,6 @@ texts <- dbConnect(drv, types = as_text)
 some <- list(
   ROW = tibble::tibble(),
   BLOB = blob::blob(),
-  "DECIMAL(16, 0)" = character(),
   DECIMAL = integer(),
   TIME = as.difftime(double(), units = "mins"),
   TIMESTAMP = .POSIXct(double(), "Europe/Zurich"),
@@ -548,10 +528,12 @@ same_class <- function(x) {
   prototype <- dbPrototypes(plain, dbDataType(plain, x))[[1]]
   identical(class(prototype), class(x))
 }
+invisible(dbExecute(plain, "CREATE TYPE late AS ENUM ('b', 'a')"))
 stopifnot(
   identical(unname(lapply(default, class)), unname(lapply(expected, class))),
   vapply(dbGetQuery(texts, all), is.character, NA),
   levels(default$ENUM) == c("b", "a"),
+  levels(query(plain, "'a'::late")) == c("b", "a"), # Created after connecting
   default$UBIGINT == "18446744073709551615",
   vapply(basic, same_class, NA), # For DBItest
   # The text of the database, with the offset that others lose
@@ -561,7 +543,7 @@ stopifnot(
   # Entries match the names that duckdb gives
   inherits(query(some, "{'x': 1}"), "tbl_df"),
   inherits(query(some, "'a'::BLOB"), "blob"),
-  query(some, "1.5::DECIMAL(16, 2)") == "1.50",
+  query(con, "1.5::DECIMAL(16, 2)") == "1.50",
   identical(query(some, "2.7::DECIMAL(15, 2)"), 3L),
   # Attributes of a prototype
   units(query(some, "TIME '12:30:00'")) == "mins",
@@ -617,13 +599,13 @@ stopifnot(
 
 # Types of the user and domains, which duckdb does not have, with the rules of
 # Postgres. The list stands for its catalog.
-pg <- list(defaults = base, aliases = aliases, precision = Inf)
+pg <- list(defaults = base, aliases = aliases)
 pg$aliases[c("DECIMAL", "DEC", "INT8")] <- c("NUMERIC", "NUMERIC", "BIGINT")
 pg$defaults$DECIMAL <- NULL
 pg$enums <- list("\"Mood\"" = c("sad", "ok"), COLOR = c("red", "blue"))
 pg$composites <- list(PLACE = c(name = "TEXT", x = "NUMERIC(9, 6)"))
 pg$composites$ADDRESS <- c(place = "PLACE", tags = "INTEGER[]", c = "color")
-pg$domains <- c(PRICE = "NUMERIC(20, 2)")
+pg$domains <- c(PRICE = "NUMERIC(20, 2)", PRICES = "PRICE[]")
 pg$other <- c("TEXT", "GEOMETRY")
 
 becomes <- function(type, x, types = list()) {
@@ -638,9 +620,6 @@ place <- data.frame(name = character(), x = double())
 address <- data.frame()
 address[c("place", "tags", "c")] <- list(place, list(), colors)
 iv <- structure(character(), class = "iv")
-long <- list("NUMERIC(16, 0)" = character(), NUMERIC = double())
-point <- named("GEOMETRY(Point, 4326)")
-point[[1]] <- iv
 stopifnot(
   # Case, spaces, aliases, qualifiers, and quotes
   becomes(" int8 ", character(), named("BIGINT")),
@@ -652,27 +631,18 @@ stopifnot(
   # Unknown names are one error
   fails(look_up(c("INT", "NUMBER", "Mood"), list(), pg), "NUMBER, Mood"),
   refuses(named("NUMBER", "MONEY"), "NUMBER, MONEY"),
-  refuses(named("NUMERIC(x)"), "NUMERIC(x)"),
+  refuses(named("public.color"), "public.color"),
+  # Parameters: ignored in the name of a column, an error in an entry
+  becomes("NUMERIC(38, 2)", character(), named("NUMERIC")),
+  becomes("DECFLOAT(34)", character(), named("DECFLOAT")),
+  becomes("CHAR(3)", iv, list(CHAR = iv)),
+  becomes("GEOMETRY(Point, 4326)", iv, list(GEOMETRY = iv)),
+  refuses(named("NUMERIC(16, 0)", "CHAR(2)"), "NUMERIC(16, 0), CHAR(2)"),
   # Domains
-  becomes("price", character(), long),
-  refuses(named("price"), "price is NUMERIC(20, 2)"),
-  # The first entry wins, and a declared precision is a lower bound
-  becomes("NUMERIC(15, 2)", double(), long),
-  becomes("NUMERIC(38, 9)", character(), long),
-  becomes("NUMERIC(10, -10)", double(), long),
-  becomes("NUMERIC", character(), long), # Such as max(price), and 1.5
-  becomes("DECFLOAT(34)", character(), list("DECFLOAT(16)" = character())),
-  # In duckdb, DECIMAL is DECIMAL(18, 3)
-  is.character(look_up("DECIMAL", long, duck)[[1]]),
-  is.double(look_up("DECIMAL", list("DECIMAL(19, 0)" = character()), duck)[[
-    1
-  ]]),
-  # For other types, only the same parameter matches
-  becomes("CHAR(3)", character(), list("CHAR(2)" = iv)),
-  becomes("CHAR(2)", iv, list("CHAR(2)" = iv)),
-  becomes("GEOMETRY(Point,4326)", iv, point),
-  becomes("GEOMETRY(Point,2056)", character(), point),
-  refuses(rev(long), "earlier entry"),
+  becomes("price", character(), named("NUMERIC")),
+  becomes("prices", character(), named("NUMERIC[]")),
+  refuses(named("price", "prices"), "price is NUMERIC, prices is NUMERIC[]"),
+  # The first entry wins
   refuses(named("int8", "BIGINT"), "earlier entry"),
   refuses(named("ARRAY", "INTEGER[]"), "earlier entry"),
   # Containers
@@ -699,7 +669,7 @@ stopifnot(
   refuses(list(place = place[2:1]), "does not fit"),
   refuses(list(character()), "needs a name"),
   # The entries of the user come first
-  names(look_up(NULL, long, pg))[1:2] == names(long),
+  names(look_up(NULL, named("DATE", "INT"), pg))[1:2] == c("DATE", "INT"),
   names(look_up(NULL, list(), pg)) == names(pg$defaults)
 )
 

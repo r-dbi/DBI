@@ -26,6 +26,7 @@ Without `types`, the price is `12345678901234568`.
 `dbSendQuery()`, `dbGetQuery()` and `dbReadTable()` take `ptype`.
 Each name must match exactly one column, and each prototype must fit.
 A choice holds for every fetch, also without rows.
+A clone, `dbConnect(con)`, keeps `types` unless it gets its own.
 
 ## `dbPrototypes(conn, type = NULL, ...)`
 
@@ -39,7 +40,8 @@ str(dbPrototypes(con, c("int8", "Numeric(38, 2)")))
 #>  $ Numeric(38, 2): chr(0) 
 ```
 
-One error lists all names unknown to the database, also in `dbConnect()`.
+Parameters do not matter here, so names can be copied from the database.
+One error lists all unknown names, also in `dbConnect()`.
 Known types that nobody lists are `character()`.
 DBI has no default method, so `hasMethod("dbPrototypes", class(con))` tells who knows `types`.
 
@@ -69,6 +71,7 @@ The last column is complete.
 **`BIGINT` is the exception.**
 DBI's specification asks for all 64-bit values, and no base R type for numbers holds them.
 The defaults of duckdb (`double`) and bigrquery (`integer`) do not meet it.
+Existing back ends may keep defaults that lose more than the table until their next major version.
 
 **Other long numbers are rounded by default**, unless the back end has a class for them.
 Who needs all digits writes `types = list(NUMERIC = character())`.
@@ -88,17 +91,15 @@ DBI imports none of these packages, but a class has to follow rules:
 
 - Types ignore case, extra spaces and qualifiers of `INTERVAL`, and quotes work as in the database.
   `VARCHAR` and other short forms are aliases, and a back end adds its own, such as `int8`.
-- The first entry that matches wins, and one without parameters matches every column of its type.
-- `NUMERIC(16, 0)` means 16 digits or more, whatever the scale, and so for `DECIMAL` and `DECFLOAT`.
-  A column without a declared precision matches, too, if the database allows any number of digits there.
-  In Postgres, these are plain `NUMERIC` columns, and results such as `max(price)` and `1.5`.
-  Who wants doubles there uses `ptype` or a cast.
-  In duckdb, a plain `DECIMAL` is a `DECIMAL(18, 3)`.
-- For other types, parameters match exactly, as in `CHAR(2)`.
+- Entries have no parameters: `NUMERIC` matches every `NUMERIC(38, 2)`.
+  A back end may allow names such as `NUMERIC(16, 0)`, and then documents which columns they match.
+  Otherwise, they are an error like unknown names. So are names with a schema, for now.
 - `ROW`, or `STRUCT`, stands for all composite types, `ARRAY`, or `LIST`, for all arrays, and `ENUM` for all enums.
+  The first entry that matches wins, so `INTEGER[]` goes before `ARRAY`.
 - Columns of a `data.frame()` and labels of a `factor()` without levels come from the database.
   Elements of a `list()` follow the entry for their type.
 - A domain counts as its base type, and an entry for it is an error that names the base type.
+- A type created after connecting is looked up when a result first has it.
 
 `dbConnect()` also refuses entries without a name, covered by an earlier one, or with a prototype that does not fit.
 
@@ -151,6 +152,8 @@ DBI has to:
   Otherwise, `types` would reach Arrow.
 - Relax the specification: column types "depend on the data returned", the test for `1.5` wants a plain double,
   and the rules for 64-bit integers do not know a choice of the user.
+- Document an optional column `.sql_type` in `dbColumnInfo()`, so that users know which name to write
+  ([#393](https://github.com/r-dbi/DBI/issues/393)).
 - Test in DBItest `dbPrototypes(con, dbDataType(con, x))`, results without rows, and the rules for classes.
 
 ## Related work
@@ -165,23 +168,6 @@ DBI has to:
 - [#817](https://github.com/r-dbi/DBI/issues/817) is the plan for nested columns, including writing.
 
 **Not covered by the prototype:** SQLite, elements of arrays and fields of composite types, arrays of fixed size,
-arrays in DBI's Arrow method, a later `dbBind()`, `INSERT ... RETURNING`, several statements in one call, writing,
+arrays in DBI's Arrow method, clones, `.sql_type`, a later `dbBind()`, `INSERT ... RETURNING`, several statements in one call, writing,
 a warning about `ptype`, and one for the smallest `INTEGER` and `BIGINT`, which are `NA` in R.
 Rules for Postgres run against a list written by hand, those for duckdb with its own names.
-
-## Open questions
-
-- Should a column without a declared precision only match `NUMERIC`, and not `NUMERIC(16, 0)`?
-  Recommended: no, since losing digits that the user asked for is worse than text for `1.5`.
-  In Postgres, almost every calculation loses its precision.
-  So `NUMERIC(16, 0)` acts like `NUMERIC` there, except for plain columns and casts.
-- May existing back ends keep defaults that lose more than the table?
-  Recommended: until their next major version.
-- How do users find the SQL type of a column ([#393](https://github.com/r-dbi/DBI/issues/393))?
-  Recommended: a column `.sql_type` in `dbColumnInfo()`.
-- Types created after connecting?
-  Recommended: look them up when a result first has one.
-- Names with a schema, as `public.color`?
-  Recommended: an error at first, as for unknown names.
-- Does a clone, `dbConnect(con)`, keep `types`?
-  Recommended: yes.
