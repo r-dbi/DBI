@@ -27,6 +27,9 @@ knit_print.data.frame <- function(x, ...) {
 registerS3method("knit_print", "data.frame", "knit_print.data.frame")
 ```
 
+<!-- The output below chunks with `eval = FALSE` was recorded with the public server on 2026-12-06:
+https://github.com/r-dbi/DBI/issues/818 -->
+
 ## Who this tutorial is for
 
 This tutorial is for you if you need to use a richer set of SQL features
@@ -53,7 +56,9 @@ These functions are:
 
 ```{r}
 library(DBI)
+```
 
+```{r eval = FALSE}
 con <- dbConnect(
   RMariaDB::MariaDB(),
   host = "relational.fel.cvut.cz",
@@ -70,6 +75,29 @@ dbClearResult(res)
 head(df, 3)
 ```
 
+```
+##   film_id            title
+## 1       2   ACE GOLDFINGER
+## 2       4 AFFAIR PREJUDICE
+## 3       5      AFRICAN EGG
+##                                                                                                             description
+## 1                  A Astounding Epistle of a Database Administrator And a Explorer who must Find a Car in Ancient China
+## 2                          A Fanciful Documentary of a Frisbee And a Lumberjack who must Chase a Monkey in A Shark Tank
+## 3 A Fast-Paced Documentary of a Pastry Chef And a Dentist who must Pursue a Forensic Psychologist in The Gulf of Mexico
+##   release_year language_id original_language_id rental_duration rental_rate
+## 1         2006           1                   NA               3        4.99
+## 2         2006           1                   NA               5        2.99
+## 3         2006           1                   NA               6        2.99
+##   length replacement_cost rating               special_features
+## 1     48            12.99      G        Trailers,Deleted Scenes
+## 2    117            26.99      G Commentaries,Behind the Scenes
+## 3    130            22.99      G                 Deleted Scenes
+##           last_update
+## 1 2006-02-15 04:03:42
+## 2 2006-02-15 04:03:42
+## 3 2006-02-15 04:03:42
+```
+
 ## How to read part of a table from a database
 
 If your dataset is large you may want to fetch a limited number of rows at a time.
@@ -78,12 +106,22 @@ where the function `dbHasCompleted()` is used to check for ongoing rows,
 and `dbFetch()` is used with the `n = X` argument, specifying how many rows to return on each iteration.
 Again, we call `dbClearResult()` at the end to release resources.
 
-```{r}
+```{r eval = FALSE}
 res <- dbSendQuery(con, "SELECT * FROM film")
 while (!dbHasCompleted(res)) {
   chunk <- dbFetch(res, n = 300)
   print(nrow(chunk))
 }
+```
+
+```
+## [1] 300
+## [1] 300
+## [1] 300
+## [1] 100
+```
+
+```{r eval = FALSE}
 dbClearResult(res)
 ```
 
@@ -108,29 +146,52 @@ those names or identifiers must also be escaped.
 As there may be DBMS-specific rules for escaping these identifiers,
 DBI provides the function `dbQuoteIdentifier()` to generate a safe string representation.
 
-```{r quote}
-
+```{r quote, eval = FALSE}
 safe_id <- dbQuoteIdentifier(con, "rating")
 safe_param <- dbQuoteLiteral(con, "G")
 
 query <- paste0("SELECT title, ", safe_id, " FROM film WHERE ", safe_id, " = ", safe_param)
 query
+```
 
+```
+## [1] "SELECT title, `rating` FROM film WHERE `rating` = 'G'"
+```
+
+```{r eval = FALSE}
 res <- dbSendQuery(con, query)
 dbFetch(res)
+```
+
+```
+##              title rating
+## 1   ACE GOLDFINGER      G
+## 2 AFFAIR PREJUDICE      G
+## 3      AFRICAN EGG      G
+## Showing 3 out of 178 rows.
+```
+
+```{r eval = FALSE}
 dbClearResult(res)
 ```
 
 The same result can be had by using `glue::glue_sql()`.
 It performs the same safe quoting on any variable or R statement appearing between braces within the query string.
 
-```{r}
+```{r eval = FALSE}
 id <- "rating"
 param <- "G"
 query <- glue::glue_sql("SELECT title, {`id`} FROM film WHERE {`id`} = {param}", .con = con)
 
 df <- dbGetQuery(con, query)
 head(df, 3)
+```
+
+```
+##              title rating
+## 1   ACE GOLDFINGER      G
+## 2 AFFAIR PREJUDICE      G
+## 3      AFRICAN EGG      G
 ```
 
 
@@ -157,27 +218,69 @@ Other parts of the query, e.g. table or column identifiers, still need to be quo
 For a single set of parameters, the `params` argument to `dbSendQuery()` or `dbGetQuery()` can be used.
 It takes a list and its members are substituted in order for the placeholders within the query.
 
-```{r params}
+```{r params, eval = FALSE}
 params <- list("G")
 safe_id <- dbQuoteIdentifier(con, "rating")
 
 query <- paste0("SELECT * FROM film WHERE ", safe_id, " = ?")
 query
+```
 
+```
+## [1] "SELECT * FROM film WHERE `rating` = ?"
+```
+
+```{r eval = FALSE}
 res <- dbSendQuery(con, query, params = params)
 dbFetch(res, n = 3)
+```
+
+```
+##   film_id            title
+## 1       2   ACE GOLDFINGER
+## 2       4 AFFAIR PREJUDICE
+## 3       5      AFRICAN EGG
+##                                                                                                             description
+## 1                  A Astounding Epistle of a Database Administrator And a Explorer who must Find a Car in Ancient China
+## 2                          A Fanciful Documentary of a Frisbee And a Lumberjack who must Chase a Monkey in A Shark Tank
+## 3 A Fast-Paced Documentary of a Pastry Chef And a Dentist who must Pursue a Forensic Psychologist in The Gulf of Mexico
+##   release_year language_id original_language_id rental_duration rental_rate
+## 1         2006           1                   NA               3        4.99
+## 2         2006           1                   NA               5        2.99
+## 3         2006           1                   NA               6        2.99
+##   length replacement_cost rating               special_features
+## 1     48            12.99      G        Trailers,Deleted Scenes
+## 2    117            26.99      G Commentaries,Behind the Scenes
+## 3    130            22.99      G                 Deleted Scenes
+##           last_update
+## 1 2006-02-15 04:03:42
+## 2 2006-02-15 04:03:42
+## 3 2006-02-15 04:03:42
+```
+
+```{r eval = FALSE}
 dbClearResult(res)
 ```
 
 Below is an example query using multiple placeholders with the MariaDB driver.
 The placeholders are supplied as a list of values ordered to match the position of the placeholders in the query.
 
-```{r multi-param}
+```{r multi-param, eval = FALSE}
 q_params <- list("G", 90)
 query <- "SELECT title, rating, length FROM film WHERE rating = ? AND length >= ?"
 
 res <- dbSendQuery(con, query, params = q_params)
 dbFetch(res, n = 3)
+```
+
+```
+##              title rating length
+## 1 AFFAIR PREJUDICE      G    117
+## 2      AFRICAN EGG      G    130
+## 3  ALAMO VIDEOTAPE      G    126
+```
+
+```{r eval = FALSE}
 dbClearResult(res)
 ```
 
@@ -186,38 +289,126 @@ When you wish to perform the same query with different sets of parameter values,
 There are two ways to use `dbBind()`.
 Firstly, it can be used multiple times with same query.
 
-```{r dbbind}
+```{r dbbind, eval = FALSE}
 res <- dbSendQuery(con, "SELECT * FROM film WHERE rating = ?")
 dbBind(res, list("G"))
 dbFetch(res, n = 3)
+```
+
+```
+##   film_id            title
+## 1       2   ACE GOLDFINGER
+## 2       4 AFFAIR PREJUDICE
+## 3       5      AFRICAN EGG
+##                                                                                                             description
+## 1                  A Astounding Epistle of a Database Administrator And a Explorer who must Find a Car in Ancient China
+## 2                          A Fanciful Documentary of a Frisbee And a Lumberjack who must Chase a Monkey in A Shark Tank
+## 3 A Fast-Paced Documentary of a Pastry Chef And a Dentist who must Pursue a Forensic Psychologist in The Gulf of Mexico
+##   release_year language_id original_language_id rental_duration rental_rate
+## 1         2006           1                   NA               3        4.99
+## 2         2006           1                   NA               5        2.99
+## 3         2006           1                   NA               6        2.99
+##   length replacement_cost rating               special_features
+## 1     48            12.99      G        Trailers,Deleted Scenes
+## 2    117            26.99      G Commentaries,Behind the Scenes
+## 3    130            22.99      G                 Deleted Scenes
+##           last_update
+## 1 2006-02-15 04:03:42
+## 2 2006-02-15 04:03:42
+## 3 2006-02-15 04:03:42
+```
+
+```{r eval = FALSE}
 dbBind(res, list("PG"))
 dbFetch(res, n = 3)
+```
+
+```
+##   film_id            title
+## 1       1 ACADEMY DINOSAUR
+## 2       6     AGENT TRUMAN
+## 3      12   ALASKA PHANTOM
+##                                                                                        description
+## 1 A Epic Drama of a Feminist And a Mad Scientist who must Battle a Teacher in The Canadian Rockies
+## 2        A Intrepid Panorama of a Robot And a Boy who must Escape a Sumo Wrestler in Ancient China
+## 3               A Fanciful Saga of a Hunter And a Pastry Chef who must Vanquish a Boy in Australia
+##   release_year language_id original_language_id rental_duration rental_rate
+## 1         2006           1                   NA               6        0.99
+## 2         2006           1                   NA               3        2.99
+## 3         2006           1                   NA               6        0.99
+##   length replacement_cost rating                 special_features
+## 1     86            20.99     PG Deleted Scenes,Behind the Scenes
+## 2    169            17.99     PG                   Deleted Scenes
+## 3    136            22.99     PG      Commentaries,Deleted Scenes
+##           last_update
+## 1 2006-02-15 04:03:42
+## 2 2006-02-15 04:03:42
+## 3 2006-02-15 04:03:42
+```
+
+```{r eval = FALSE}
 dbClearResult(res)
 ```
 
 Secondly, `dbBind()` can be used to execute the same statement with multiple values at once.
 
-```{r bind_quotestring}
+```{r bind_quotestring, eval = FALSE}
 res <- dbSendQuery(con, "SELECT * FROM film WHERE rating = ?")
 dbBind(res, list(c("G", "PG")))
 dbFetch(res, n = 3)
+```
+
+```
+##   film_id            title
+## 1       2   ACE GOLDFINGER
+## 2       4 AFFAIR PREJUDICE
+## 3       5      AFRICAN EGG
+##                                                                                                             description
+## 1                  A Astounding Epistle of a Database Administrator And a Explorer who must Find a Car in Ancient China
+## 2                          A Fanciful Documentary of a Frisbee And a Lumberjack who must Chase a Monkey in A Shark Tank
+## 3 A Fast-Paced Documentary of a Pastry Chef And a Dentist who must Pursue a Forensic Psychologist in The Gulf of Mexico
+##   release_year language_id original_language_id rental_duration rental_rate
+## 1         2006           1                   NA               3        4.99
+## 2         2006           1                   NA               5        2.99
+## 3         2006           1                   NA               6        2.99
+##   length replacement_cost rating               special_features
+## 1     48            12.99      G        Trailers,Deleted Scenes
+## 2    117            26.99      G Commentaries,Behind the Scenes
+## 3    130            22.99      G                 Deleted Scenes
+##           last_update
+## 1 2006-02-15 04:03:42
+## 2 2006-02-15 04:03:42
+## 3 2006-02-15 04:03:42
+```
+
+```{r eval = FALSE}
 dbClearResult(res)
 ```
 
 Use a list of vectors if your query has multiple parameters:
 
-```{r bind-multi-param}
+```{r bind-multi-param, eval = FALSE}
 q_params <- list(c("G", "PG"), c(90, 120))
 query <- "SELECT title, rating, length FROM film WHERE rating = ? AND length >= ?"
 
 res <- dbSendQuery(con, query, params = q_params)
 dbFetch(res, n = 3)
+```
+
+```
+##              title rating length
+## 1 AFFAIR PREJUDICE      G    117
+## 2      AFRICAN EGG      G    130
+## 3  ALAMO VIDEOTAPE      G    126
+```
+
+```{r eval = FALSE}
 dbClearResult(res)
 ```
 
 Always disconnect from the database when done.
 
-```{r disconnect}
+```{r disconnect, eval = FALSE}
 dbDisconnect(con)
 ```
 
