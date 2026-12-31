@@ -105,11 +105,12 @@ DBI imports none of these packages, but a class has to follow rules:
 ## Values
 
 - A value outside the range or the levels of the prototype becomes `NA` with a warning of class `dbi_warning_lossy`.
-  One that is not exact becomes the nearest value.
+  One that is not exact becomes the nearest value, with ties as the back end rounds.
   `character()` is the text of the database.
 - Rounding warns only for `BIGINT`, since most decimals are inexact anyway.
-- `character()` fits every type, numbers fit numbers, and a back end may allow more.
-- Attributes of a prototype, such as `units`, are kept.
+- `character()` fits every type, numbers fit numbers, and a prototype with the class of the default fits its type.
+  A back end may allow more.
+- The class of a prototype and `units` are kept.
   `tzone` changes how a time prints, not the instant.
   A `TIMESTAMP` without time zone is read as UTC, or as an argument such as `timezone` says.
 - `types = list(BIGINT = ...)` replaces the argument `bigint`, which is to leave the specification
@@ -119,9 +120,10 @@ DBI imports none of these packages, but a class has to follow rules:
 
 **SQLite** stores a type with each value, so the table applies to no column.
 Without an entry, the values decide, as today.
-Without rows, it is the declared type, or `logical` for an expression.
+Without rows, the declared type decides, and an expression is `logical`.
 Entries match the declared type, so no name is unknown, and only `ptype` can choose for an expression.
-`dbPrototypes(con)` returns only the entries of the user, and `NULL` for names without one, such as `"DATE"`.
+`dbPrototypes(con)` returns only the entries of the user, and `NULL`, not `character()`, for names without one, such as `"DATE"`.
+DBItest accepts that.
 
 ## Back ends today
 
@@ -163,13 +165,16 @@ DBI has to:
 - [#817](https://github.com/r-dbi/DBI/issues/817) is the plan for nested columns, including writing.
 
 **Not covered by the prototype:** SQLite, elements of arrays and fields of composite types, arrays of fixed size,
-a later `dbBind()`, a warning for -2^31 in an `INTEGER`, and writing.
+arrays in DBI's Arrow method, a later `dbBind()`, `INSERT ... RETURNING`, several statements in one call, writing,
+a warning about `ptype`, and one for the smallest `INTEGER` and `BIGINT`, which are `NA` in R.
 Rules for Postgres run against a list written by hand, those for duckdb with its own names.
 
 ## Open questions
 
 - Should a column without a declared precision only match `NUMERIC`, and not `NUMERIC(16, 0)`?
   Recommended: no, since losing digits that the user asked for is worse than text for `1.5`.
+  In Postgres, almost every calculation loses its precision.
+  So `NUMERIC(16, 0)` acts like `NUMERIC` there, except for plain columns and casts.
 - May existing back ends keep defaults that lose more than the table?
   Recommended: until their next major version.
 - How do users find the SQL type of a column ([#393](https://github.com/r-dbi/DBI/issues/393))?

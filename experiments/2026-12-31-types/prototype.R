@@ -210,7 +210,7 @@ type[known] <- duck$aliases[type[known]]
 names(type) <- toupper(catalog$type_name)
 type <- type[names(type) != type]
 duck$aliases[names(type)] <- type
-duck$other <- catalog$logical_type
+duck$other <- setdiff(catalog$logical_type, names(duck$defaults))
 
 setClass("TypedDriver", contains = "duckdb_driver")
 setClass(
@@ -275,12 +275,23 @@ select <- function(prototype, type, i) {
 setMethod(
   "dbSendQuery",
   c("TypedConnection", "character"),
-  function(conn, statement, ..., ptype = NULL, use_types = TRUE) {
+  function(
+    conn,
+    statement,
+    params = NULL,
+    ...,
+    ptype = NULL,
+    use_types = TRUE
+  ) {
     raw <- as(conn, "duckdb_connection")
     statement <- sub(";\\s*$", "", statement)
-    columns <- tryCatch(describe(raw, statement, ...), error = function(e) NULL)
+    first <- if (!is.null(params)) lapply(params, `[`, 1)
+    columns <- tryCatch(
+      describe(raw, statement, params = first, ...),
+      error = function(e) NULL
+    )
     if (is.null(columns)) {
-      return(dbSendQuery(raw, statement, ...)) # Not a query, or an error
+      return(dbSendQuery(raw, statement, params = params, ...)) # Not a query, or an error
     }
     types <- if (use_types) conn@types else list()
     prototypes <- look_up(columns$column_type, types, duck)
@@ -300,8 +311,8 @@ setMethod(
     value <- Map(select, prototypes, columns$column_type, seq_along(prototypes))
     value <- paste(value, "AS", dbQuoteIdentifier(raw, columns$column_name))
     value <- paste(value, collapse = ", ")
-    statement <- paste0("SELECT ", value, " FROM (", statement, ")")
-    res <- dbSendQuery(raw, statement, ...)
+    statement <- paste0("SELECT ", value, " FROM (", statement, "\n)")
+    res <- dbSendQuery(raw, statement, params = params, ...)
     new("TypedResult", res, prototypes = unname(prototypes))
   }
 )
@@ -349,6 +360,8 @@ convert <- function(x, to) {
     out <- factor(as.character(x), levels, ordered = is.ordered(to))
     warn_lossy(sum(is.na(out) & !is.na(x)))
     x <- out
+  } else if (is.character(to)) {
+    attributes(x) <- attributes(to)
   }
   x
 }
@@ -772,4 +785,14 @@ dbDisconnect(lite)
 for (x in list(raw, plain, con, texts, some)) {
   dbDisconnect(x, shutdown = TRUE)
 }
+my <- structure(character(), class = "json")
+j <- dbConnect(drv, types = list(JSON = my))
+stopifnot(
+  dbGetQuery(j, "SELECT ?::INTEGER AS x", params = list(1:3))$x == 1:3,
+  dbGetQuery(j, "SELECT 5 AS x -- c")$x == 5,
+  fails(dbConnect(drv, types = list("DECIMAL(x)" = "")), "DECIMAL(x)"),
+  class(dbGetQuery(j, "SELECT '{}'::JSON AS x")$x) == "json",
+  class(dbGetQuery(j, "SELECT '{}'::JSON AS x WHERE false")$x) == "json"
+)
+dbDisconnect(j, shutdown = TRUE)
 cat("\nAll claims hold.\n")
