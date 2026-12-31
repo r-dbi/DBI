@@ -20,8 +20,7 @@ aliases[c("STRUCT", "LIST")] <- c("ROW", "ARRAY")
 containers <- c("ROW", "ARRAY", "ENUM")
 
 # `db` is what a back end knows about its database:
-# defaults, aliases, enums, composites, domains, other,
-# and the size that a missing parameter means
+# defaults, aliases, enums, composites, domains, and other types
 read_type <- function(type, db) {
   type <- trimws(type)
   pattern <- '^("([^"]|"")+").*'
@@ -86,11 +85,10 @@ matches <- function(entry, column, db) {
   if (is.na(entry$par) || entry$par %in% column$par) {
     return(TRUE)
   }
-  size <- column$bound
-  if (is.na(column$par)) {
-    size <- if (column$name %in% names(db$size)) db$size[[column$name]] else Inf
-  }
-  isTRUE(size >= entry$bound)
+  # A column without a declared precision has no bound
+  entry$name %in%
+    c("NUMERIC", "DECIMAL") &&
+    isTRUE(column$bound >= entry$bound)
 }
 
 is_covered <- function(type, earlier, db) {
@@ -119,11 +117,13 @@ prototype_for <- function(column, entries, keys, db) {
   out
 }
 
-is_valid <- function(prototype, type, db) {
+# Conversions that every back end has. It may allow more.
+fits <- function(prototype, type, db) {
   if (is.null(prototype) || NROW(prototype) > 0) {
     return(FALSE)
   }
   fields <- names(db$composites[[type$name]])
+  default <- db$defaults[[type$name]]
   is.character(prototype) ||
     switch(
       kind_of(type, db),
@@ -131,7 +131,9 @@ is_valid <- function(prototype, type, db) {
         (length(prototype) == 0 || identical(names(prototype), fields)),
       ARRAY = is.list(prototype) && !is.data.frame(prototype),
       ENUM = is.factor(prototype),
-      !is.data.frame(prototype) && !is.factor(prototype)
+      is.null(default) ||
+        is.numeric(default) && is.numeric(prototype) ||
+        inherits(prototype, class(default)[[1]])
     )
 }
 
@@ -157,7 +159,7 @@ look_up <- function(type, types, db) {
   covered <- function(i) is_covered(keys[[i]], keys[seq_len(i - 1)], db)
   stopifnot(
     "This prototype does not fit its type" = as.logical(
-      Map(is_valid, types, keys, list(db))
+      Map(fits, types, keys, list(db))
     ),
     "An earlier entry covers this one" = !vapply(seq_along(keys), covered, NA)
   )
@@ -191,16 +193,14 @@ for (row in cells) {
 
 duck <- list(defaults = base, aliases = aliases)
 duck$aliases[c("NUMERIC", "DEC", "INT8")] <- c("DECIMAL", "DECIMAL", "BIGINT")
-duck$aliases[["FLOAT"]] <- "REAL"
+duck$aliases[c("FLOAT", "DOUBLE")] <- c("REAL", "DOUBLE PRECISION")
 duck$aliases[["TIMESTAMPTZ"]] <- "TIMESTAMP WITH TIME ZONE"
 duck$defaults[c("NUMERIC", "FLOAT")] <- NULL
-duck$defaults$BIGINT <- bit64::integer64() # A class of the back end
-duck$other <- c("UUID", "HUGEINT")
-duck$size <- c(DECIMAL = 18)
+duck$defaults$BIGINT <- bit64::integer64() # The class that BIGINT needs
+duck$defaults$TINYINT <- integer()
+duck$defaults$HUGEINT <- double()
+duck$other <- c("UUID", "\"NULL\"")
 
-invisible(setGeneric("dbPrototypes", function(conn, type = NULL, ...) {
-  standardGeneric("dbPrototypes")
-}))
 setClass("TypedDriver", contains = "duckdb_driver")
 setClass(
   "TypedConnection",
@@ -213,6 +213,13 @@ setClass(
   slots = c(prototypes = "list")
 )
 
+invisible(setGeneric("dbPrototypes", function(conn, type = NULL, ...) {
+  standardGeneric("dbPrototypes")
+}))
+setMethod("dbPrototypes", "TypedConnection", function(conn, type = NULL, ...) {
+  look_up(type, conn@types, duck)
+})
+
 setMethod("dbConnect", "TypedDriver", function(drv, ..., types = list()) {
   look_up(NULL, types, duck) # Fails before connecting
   drv <- duckdb::duckdb(shared_home = FALSE)
@@ -220,24 +227,49 @@ setMethod("dbConnect", "TypedDriver", function(drv, ..., types = list()) {
   new("TypedConnection", con, types = types)
 })
 
-setMethod("dbPrototypes", "TypedConnection", function(conn, type = NULL, ...) {
-  look_up(type, conn@types, duck)
-})
+# What the generic dbConnect() of DBI could add
+connect <- function(drv, ...) {
+  con <- dbConnect(drv, ...)
+  if ("types" %in% names(list(...)) && !hasMethod("dbPrototypes", class(con))) {
+    warning("This back end ignores `types`.", call. = FALSE)
+  }
+  con
+}
 
-# The database converts to text, so that no digit is lost
+# The types of columns as duckdb names them, without fields and labels
+describe <- function(raw, statement) {
+  columns <- dbGetQuery(raw, paste("DESCRIBE", statement))
+  type <- sub("^(ENUM|STRUCT)[(].*\\]$", "ARRAY", columns$column_type)
+  columns$column_type <- sub("^(ENUM|STRUCT)[(].*", "\\1", type)
+  columns
+}
+
+# `ptype = NULL` ignores `types`, for Arrow.
+# The database converts to text, so that no digit is lost.
 setMethod(
   "dbSendQuery",
   c("TypedConnection", "character"),
   function(conn, statement, ..., ptype = list()) {
     raw <- as(conn, "duckdb_connection")
-    if (!grepl("^\\s*SELECT", statement)) {
+    if (!grepl("^\\s*(SELECT|WITH|FROM)\\b", statement, ignore.case = TRUE)) {
       return(dbSendQuery(raw, statement, ...))
     }
-    columns <- dbGetQuery(raw, paste("DESCRIBE", statement))
+    columns <- describe(raw, statement)
+    types <- if (is.null(ptype)) list() else conn@types
+    prototypes <- look_up(columns$column_type, types, duck)
     at <- lapply(names(ptype), function(x) which(columns$column_name == x))
-    stopifnot("Each name must match exactly one column" = lengths(at) == 1)
-    prototypes <- dbPrototypes(conn, columns$column_type)
-    prototypes[unlist(at)] <- ptype
+    ok <- length(at) == length(ptype) && all(lengths(at) == 1)
+    stopifnot(
+      "Each name must match exactly one column" = ok && !anyDuplicated(at)
+    )
+    at <- unlist(at)
+    keys <- lapply(columns$column_type[at], read_type, duck)
+    stopifnot(
+      "This prototype does not fit its column" = as.logical(
+        Map(fits, ptype, keys, list(duck))
+      )
+    )
+    prototypes[at] <- ptype
     value <- paste0("#", seq_along(prototypes))
     text <- vapply(prototypes, is.character, NA)
     value[text] <- paste0("CAST(", value[text], " AS VARCHAR)")
@@ -269,40 +301,60 @@ setMethod(
   }
 )
 
-# Only the conversions that the checks need
+# Outside of the range is `NA`, inexact is the nearest value.
+# Elements of arrays and fields of structs stay as they are.
 convert <- function(x, to) {
+  if (is.numeric(to)) {
+    return(convert_number(x, to))
+  } else if (inherits(to, "hms")) {
+    x <- hms::as_hms(x)
+  } else if (inherits(to, "difftime")) {
+    units(x) <- units(to)
+  } else if (inherits(to, "POSIXct") && !is.null(attr(to, "tzone"))) {
+    attr(x, "tzone") <- attr(to, "tzone")
+  } else if (inherits(to, "blob")) {
+    x <- blob::as_blob(x)
+  } else if (is.data.frame(to)) {
+    class(x) <- class(to)
+  }
+  x
+}
+
+convert_number <- function(x, to) {
   if (identical(class(x), class(to))) {
     return(x)
   }
-  out <- suppressWarnings(switch(
-    class(to)[[1]],
-    integer = as.integer(x),
-    numeric = as.numeric(x),
-    hms = hms::as_hms(x),
-    stop("No conversion to ", class(to)[[1]], call. = FALSE)
-  ))
-  if (inherits(x, "integer64")) {
-    back <- suppressWarnings(bit64::as.integer64(out))
-    lost <- sum(!is.na(x) & !(back == x) %in% TRUE)
-    text <- if (is.integer(out)) "became `NA`" else "were rounded"
-    if (lost > 0) {
-      warning(warningCondition(
-        paste(lost, "integers", text),
-        class = "dbi_warning_lossy"
-      ))
-    }
+  big <- inherits(x, "integer64")
+  out <- suppressWarnings(as.numeric(x))
+  if (is.integer(to)) {
+    out <- suppressWarnings(as.integer(round(out)))
+  } else if (inherits(to, "integer64")) {
+    out <- suppressWarnings(bit64::as.integer64(out))
+  }
+  range <- sum(is.na(out) & !is.na(x))
+  back <- if (big) suppressWarnings(bit64::as.integer64(out)) else x
+  rounded <- sum(!is.na(x) & !is.na(out) & !(back == x) %in% TRUE)
+  if (range + rounded > 0) {
+    text <- sprintf("%d numbers became `NA`, %d were rounded", range, rounded)
+    warning(warningCondition(text, class = "dbi_warning_lossy"))
   }
   out
 }
 
 # The examples ----------------------------------------------------------------
 
-fails <- function(expr, message = "") {
+fails <- function(expr, message) {
   out <- try(expr, silent = TRUE)
   inherits(out, "try-error") && grepl(message, out, fixed = TRUE)
 }
+# The message of a lossy conversion, or ""
 warns <- function(expr) {
-  tryCatch(is.null(expr), dbi_warning_lossy = function(e) TRUE)
+  message <- ""
+  withCallingHandlers(expr, dbi_warning_lossy = function(e) {
+    message <<- conditionMessage(e)
+    invokeRestart("muffleWarning")
+  })
+  message
 }
 quiet <- suppressWarnings
 
@@ -328,7 +380,9 @@ str(dbPrototypes(con, c("int8", "Numeric(38, 2)")))
 is_like <- function(data, ...) {
   identical(lapply(data, class), lapply(list(...), class))
 }
-digits <- "12345678901234567.89"
+query <- function(con, value, ...) {
+  dbGetQuery(con, paste("SELECT", value, "AS x"), ...)$x
+}
 none <- "SELECT id, start FROM t WHERE false"
 res <- dbSendQuery(con, "SELECT id, price, start FROM t")
 info <- dbColumnInfo(res)
@@ -336,9 +390,6 @@ dbClearResult(res)
 res <- dbSendQuery(con, "SELECT 5::BIGINT AS x FROM range(3)")
 parts <- list(dbFetch(res, 2), dbFetch(res), dbFetch(res))
 dbClearResult(res)
-big <- "SELECT 1234567890123456789 AS x"
-time <- "SELECT TIMETZ '12:34:56+02' AS x"
-dec <- "SELECT 12345678901234567.89::NUMERIC(38, 2) AS x"
 stopifnot(
   is_like(
     dbReadTable(plain, "t"),
@@ -346,8 +397,8 @@ stopifnot(
     price = 1,
     start = base$TIME
   ),
-  as.character(dbReadTable(plain, "t")$price) != digits,
-  dbReadTable(con, "t")$price == digits,
+  dbReadTable(plain, "t")$price == 12345678901234568,
+  dbReadTable(con, "t")$price == "12345678901234567.89",
   is_like(dbReadTable(con, "t"), id = 1, price = "", start = base$TIME),
   # `ptype` wins, also without rows
   is_like(dbGetQuery(con, none, ptype = ptype), id = "", start = hms::hms()),
@@ -357,30 +408,101 @@ stopifnot(
     price = "",
     start = hms::hms()
   ),
-  fails(dbGetQuery(con, none, ptype = list(x = 1L)), "exactly one column"),
-  fails(dbGetQuery(con, "SELECT 1 a, 2 a", ptype = list(a = character()))),
+  fails(query(con, 1, ptype = list(y = 1L[0])), "exactly one column"),
+  fails(query(con, 1, ptype = list(1L[0])), "exactly one column"),
+  fails(query(con, "2 AS x, 1", ptype = list(x = "")), "exactly one column"),
+  fails(query(con, 1, ptype = list(x = 1)), "does not fit"),
+  fails(query(con, 1, ptype = list(x = NULL)), "does not fit"),
   vapply(parts, is_like, NA, x = 1), # Each fetch, the last without rows
   vapply(parts, nrow, 1L) == c(2, 1, 0),
   info$type == c("numeric", "character", "difftime"),
-  # Loss
-  warns(dbGetQuery(con, big)),
-  identical(quiet(dbGetQuery(con, big))$x, 1234567890123456789),
-  warns(dbGetQuery(plain, big, ptype = list(x = integer()))),
-  is.na(quiet(dbGetQuery(plain, big, ptype = list(x = integer())))$x),
-  !warns(dbGetQuery(con, "SELECT 5::BIGINT AS x")),
-  !warns(dbGetQuery(plain, dec)),
-  dbGetQuery(plain, time)$x == "12:34:56+02",
-  # Arrow has the types of the database
-  grepl("^d:38,2", dbGetQueryArrow(con, dec)$get_schema()$children$x$format),
-  # Who knows `types`
-  hasMethod("dbPrototypes", class(con)),
-  !hasMethod("dbPrototypes", "duckdb_connection"),
   fails(dbConnect(drv, types = list(NUMBER = 1, MONEY = 1)), "NUMBER, MONEY")
 )
 
+# Names that duckdb gives, with their defaults, and with entries
+values <- c(
+  BOOLEAN = "TRUE",
+  TINYINT = "1::TINYINT",
+  INTEGER = "1",
+  BIGINT = "count(*)",
+  HUGEINT = "sum(1)",
+  "DOUBLE PRECISION" = "1.5::DOUBLE",
+  REAL = "1.5::REAL",
+  DECIMAL = "1.5",
+  BLOB = "'a'::BLOB",
+  DATE = "DATE '2020-01-01'",
+  TIME = "TIME '12:34:56'",
+  "TIME WITH TIME ZONE" = "TIMETZ '12:34:56+02'",
+  TIMESTAMP = "TIMESTAMP '2020-01-01 12:00:00'",
+  "TIMESTAMP WITH TIME ZONE" = "TIMESTAMPTZ '2020-01-01 12:00:00+02'",
+  INTERVAL = "INTERVAL 1 MONTH",
+  JSON = "'{}'::JSON",
+  ENUM = "'a'::ENUM('b', 'a')",
+  ROW = "{'x': 1, 'y': [2]}",
+  ARRAY = "[{'x': 1}]"
+)
+all <- paste(
+  "SELECT",
+  paste(values, "AS", dbQuoteIdentifier(plain, names(values)), collapse = ", ")
+)
+default <- dbGetQuery(plain, all)
+expected <- look_up(names(values), list(), duck)
+as_text <- lapply(expected, function(x) character())
+texts <- dbConnect(drv, types = as_text)
+some <- list(
+  ROW = tibble::tibble(),
+  BLOB = blob::blob(),
+  "DECIMAL(16, 0)" = character(),
+  DECIMAL = integer(),
+  TIME = as.difftime(double(), units = "mins"),
+  TIMESTAMP = .POSIXct(double(), "Europe/Zurich")
+)
+some <- dbConnect(drv, types = some)
+stopifnot(
+  identical(unname(lapply(default, class)), unname(lapply(expected, class))),
+  vapply(dbGetQuery(texts, all), is.character, NA),
+  levels(default$ENUM) == c("b", "a"),
+  # The text of the database, with the offset that others lose
+  default[["TIME WITH TIME ZONE"]] == "12:34:56+02",
+  default$INTERVAL == "1 month",
+  query(texts, "[1, 2]") == "[1, 2]",
+  # Entries match the names that duckdb gives
+  inherits(query(some, "{'x': 1}"), "tbl_df"),
+  inherits(query(some, "'a'::BLOB"), "blob"),
+  query(some, "1.5::DECIMAL(16, 2)") == "1.50",
+  identical(query(some, "2.7::DECIMAL(15, 2)"), 3L),
+  # Attributes of a prototype
+  units(query(some, "TIME '12:30:00'")) == "mins",
+  query(some, "TIME '12:30:00'") == 750,
+  attr(query(some, "TIMESTAMP '2020-01-01'"), "tzone") == "Europe/Zurich",
+  # Loss: `NA` out of the range, or the nearest value
+  warns(query(con, "1234567890123456789")) ==
+    "0 numbers became `NA`, 1 were rounded",
+  quiet(query(con, "1234567890123456789")) == 1234567890123456789,
+  warns(query(plain, "3000000000", ptype = list(x = integer()))) ==
+    "1 numbers became `NA`, 0 were rounded",
+  is.na(quiet(query(plain, "3000000000", ptype = list(x = integer())))),
+  warns(query(con, "5::BIGINT")) == "",
+  warns(query(plain, "12345678901234567.89::NUMERIC(38, 2)")) == ""
+)
+
+# Arrow through DBI's default method, today and with `ptype = NULL`
+today <- getMethod("dbSendQueryArrow", "DBIConnection")
+planned <- function(conn, statement) {
+  res <- dbSendQuery(conn, statement, ptype = NULL)
+  new("DBIResultArrowDefault", result = res)
+}
+format_of <- function(send) {
+  res <- send(con, "SELECT 1.5 AS x")
+  on.exit(dbClearResult(res))
+  dbFetchArrow(res)$get_schema()$children$x$format
+}
+stopifnot(format_of(today) == "u", format_of(planned) == "g") # Text and double
+
 # Matching --------------------------------------------------------------------
 
-# A database with types of the user, and without limit for NUMERIC
+# Types of the user and domains, which duckdb does not have, with the rules of
+# Postgres. The list stands for its catalog.
 pg <- list(defaults = base, aliases = aliases)
 pg$aliases[c("DECIMAL", "DEC", "INT8")] <- c("NUMERIC", "NUMERIC", "BIGINT")
 pg$defaults$DECIMAL <- NULL
@@ -389,7 +511,6 @@ pg$composites <- list(PLACE = c(name = "TEXT", x = "NUMERIC(9, 6)"))
 pg$composites$ADDRESS <- c(place = "PLACE", tags = "INTEGER[]", c = "color")
 pg$domains <- c(PRICE = "NUMERIC(20, 2)")
 pg$other <- c("TEXT", "GEOMETRY")
-pg$size <- c(CHARACTER = 1)
 
 becomes <- function(type, x, types = list()) {
   identical(look_up(type, types, pg)[[1]], x)
@@ -402,6 +523,7 @@ colors <- factor(levels = c("red", "blue"))
 place <- data.frame(name = character(), x = double())
 address <- data.frame()
 address[c("place", "tags", "c")] <- list(place, list(), colors)
+iv <- structure(character(), class = "iv")
 long <- list("NUMERIC(16, 0)" = character(), NUMERIC = double())
 point <- named("GEOMETRY(Point, 4326)")
 point[[1]] <- list()
@@ -410,7 +532,7 @@ stopifnot(
   becomes(" int8 ", character(), named("BIGINT")),
   becomes("BigInt", character(), named("INT8")),
   becomes("timestamp(3)  with time zone", base$TIMESTAMP),
-  becomes("INTERVAL DAY TO SECOND(6)", double(), list(INTERVAL = double())),
+  becomes("INTERVAL DAY TO SECOND(6)", iv, list(INTERVAL = iv)),
   becomes('"color"', colors),
   becomes('"Mood"', factor(levels = c("sad", "ok"))),
   # Unknown names are one error
@@ -420,11 +542,14 @@ stopifnot(
   # Domains
   becomes("price", character(), long),
   refuses(named("price"), "price is NUMERIC(20, 2)"),
-  # The first entry wins, and an integer parameter is a lower bound
+  # The first entry wins, and a declared precision is a lower bound
   becomes("NUMERIC(15, 2)", double(), long),
   becomes("NUMERIC(38, 9)", character(), long),
-  becomes("NUMERIC", character(), long),
-  becomes("CHAR", character(), list("CHAR(2)" = double())),
+  becomes("NUMERIC(10, -10)", double(), long),
+  becomes("NUMERIC", double(), long), # Such as 1.5, sum(bigint) and avg(int)
+  # For other types, only the same parameter matches
+  becomes("CHAR(3)", character(), list("CHAR(2)" = iv)),
+  becomes("CHAR(2)", iv, list("CHAR(2)" = iv)),
   becomes("GEOMETRY(Point,4326)", list(), point),
   becomes("GEOMETRY(Point,2056)", character(), point),
   refuses(rev(long), "earlier entry"),
@@ -449,6 +574,8 @@ stopifnot(
   refuses(list(BIGINT = 1), "does not fit"),
   refuses(list(BIGINT = NULL), "does not fit"),
   refuses(list(BIGINT = data.frame()), "does not fit"),
+  refuses(list(BIGINT = .Date(double())), "does not fit"),
+  refuses(list(DATE = double()), "does not fit"),
   refuses(list(place = place[2:1]), "does not fit"),
   refuses(list(character()), "needs a name"),
   # The entries of the user come first
@@ -456,48 +583,81 @@ stopifnot(
   names(look_up(NULL, list(), pg)) == names(pg$defaults)
 )
 
-# The base types and the specification ----------------------------------------
+# Classes and today's back ends -----------------------------------------------
 
-# as.numeric() gives the nearest double, as.character() all digits
+# The two conversions for numbers: the nearest double, and all digits
 keeps_digits <- function(x, digits) {
   identical(as.character(x), digits) &&
     identical(quiet(as.numeric(x)), as.numeric(digits))
 }
 digits <- c("1234567890123456789", "-5", NA)
-seconds <- as.difftime(c(45296, NA), units = "secs")
+big <- bit64::as.integer64(digits)
+json <- structure("{}", class = "pq_json")
+times <- as.difftime(c(45296, NA), units = "secs")
+# Reading works as for the base type
+reads <- function(x, y) {
+  identical(class(c(x, x)), class(x)) &&
+    identical(class(x[1]), class(x)) &&
+    identical(as.vector(x[[1]]), as.vector(y[[1]]))
+}
 base_names <- c("logical", "integer", "numeric", "character", "list", "Date")
 base_names <- c(base_names, "difftime", "POSIXct", "factor", "data.frame")
-warned <- tryCatch(as.numeric(bit64::as.integer64(digits)), warning = is.list)
-sqlite <- dbConnect(RSQLite::SQLite(), types = list(BIGINT = character()))
-raw <- dbConnect(
-  duckdb::duckdb(shared_home = FALSE),
-  types = list(BIGINT = character())
-)
-old <- dbGetQuery(sqlite, "SELECT 1234567890123456789 AS a, x'01' AS b")
 stopifnot(
   vapply(base, function(x) class(x)[[1]] %in% base_names, NA),
   vapply(base, NROW, 1L) == 0,
-  keeps_digits(bit64::as.integer64(digits), digits),
-  keeps_digits(digits, digits),
+  keeps_digits(big, digits),
   !keeps_digits(as.numeric(digits), digits),
-  warned, # integer64 warns about the loss
+  grepl(
+    "precision lost",
+    tryCatch(as.numeric(big), warning = conditionMessage)
+  ),
   unclass(bit64::as.integer64(5)) != 5, # Wrong without its methods
-  # Coercible, as the specification says
-  as.character(hms::as_hms(seconds)) %in% c("12:34:56", NA),
-  as.character(hms::as_hms("12:34:56+02")) == "12:34:56",
-  # Code for base types works with the classes
-  as.numeric(hms::hms(45296), units = "secs") == 45296,
-  inherits(hms::hms(1), "difftime"),
-  is.raw(blob::blob(raw(1))[[1]]),
-  is.null(blob::blob(NULL)[[1]]),
-  is.list(vctrs::list_of(1)),
+  # Why code should convert before it calculates
+  big[[1]] > 5,
+  as.numeric(bit64::as.integer64(5) + 1.5) == 6,
+  reads(hms::hms(5), as.difftime(5, units = "secs")),
+  reads(blob::blob(raw(1)), list(raw(1))),
+  reads(vctrs::list_of(1), list(1)),
+  inherits(hms::hms(5), "difftime"),
+  is.list(blob::blob(raw(1))),
+  is.character(json),
   is.data.frame(tibble::tibble()),
-  # Back ends ignore `types` and `ptype` today
-  is_like(old, a = bit64::integer64(), b = blob::blob()),
-  is_like(dbGetQuery(raw, big, ptype = list(x = "")), x = 1)
+  is.data.frame(tibble::tibble(a = 1)[, 1]), # Unlike a data frame
+  # Coercible, as the specification says
+  as.character(hms::as_hms(times)) %in% c("12:34:56", NA),
+  as.character(hms::as_hms("12:34:56+02")) == "12:34:56"
 )
-dbDisconnect(sqlite)
-for (x in list(raw, plain, con)) {
+
+message_of <- function(expr) {
+  tryCatch(
+    {
+      expr
+      ""
+    },
+    warning = conditionMessage
+  )
+}
+bigint <- list(BIGINT = character())
+lite <- quiet(connect(RSQLite::SQLite(), types = bigint))
+raw <- quiet(connect(duckdb::duckdb(shared_home = FALSE), types = bigint))
+invisible(dbExecute(lite, "CREATE TABLE d (day DATE)"))
+invisible(dbExecute(lite, "INSERT INTO d VALUES ('2020-01-01'), (18262)"))
+one <- "SELECT 3000000000 AS x"
+stopifnot(
+  # They ignore `types` and `ptype` silently, but DBI could warn
+  message_of(dbConnect(RSQLite::SQLite(), types = bigint)) == "",
+  grepl("ignores", message_of(connect(RSQLite::SQLite(), types = bigint))),
+  message_of(connect(drv, types = bigint)) == "",
+  is_like(dbGetQuery(lite, one, ptype = list(x = "")), x = bit64::integer64()),
+  is_like(dbGetQuery(raw, one, ptype = list(x = "")), x = 1),
+  existsMethod("dbReadTable", c("SQLiteConnection", "character")),
+  # SQLite: stored values decide, and nothing is left without rows
+  is_like(quiet(dbReadTable(lite, "d")), day = ""),
+  is_like(dbGetQuery(lite, "SELECT day FROM d WHERE day = 18262"), day = 1L),
+  is_like(dbGetQuery(lite, "SELECT 'a' AS x WHERE false"), x = NA)
+)
+dbDisconnect(lite)
+for (x in list(raw, plain, con, texts, some)) {
   dbDisconnect(x, shutdown = TRUE)
 }
 cat("\nAll claims hold.\n")
