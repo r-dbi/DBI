@@ -40,7 +40,7 @@ str(dbPrototypes(con, c("int8", "Numeric(38, 2)")))
 #>  $ Numeric(38, 2): chr(0) 
 ```
 
-Parameters do not matter here, so names can be copied from the database.
+Names can be copied from the database with their parameters, which matter only where the back end allows them in entries.
 One error lists all unknown names, also in `dbConnect()`.
 Known types that nobody lists are `character()`.
 DBI has no default method, so `hasMethod("dbPrototypes", class(con))` tells who knows `types`.
@@ -71,10 +71,11 @@ The last column is complete.
 **`BIGINT` is the exception.**
 DBI's specification asks for all 64-bit values, and no base R type for numbers holds them.
 The defaults of duckdb (`double`) and bigrquery (`integer`) do not meet it.
-Existing back ends may keep defaults that lose more than the table until their next major version.
 
 **Other long numbers are rounded by default**, unless the back end has a class for them.
 Who needs all digits writes `types = list(NUMERIC = character())`.
+
+Existing back ends may keep defaults that lose more than the table until their next major version.
 
 ## Classes of back ends
 
@@ -89,12 +90,12 @@ DBI imports none of these packages, but a class has to follow rules:
 
 ## Matching
 
-- Types ignore case, extra spaces and qualifiers of `INTERVAL`, and quotes work as in the database.
+- Types ignore case, extra spaces, and qualifiers and precision of `INTERVAL`, and quotes work as in the database.
   `VARCHAR` and other short forms are aliases, and a back end adds its own, such as `int8`.
-- Entries have no parameters: `NUMERIC` matches every `NUMERIC(38, 2)`.
+- Entries have no parameters: `NUMERIC` matches every `NUMERIC` column, such as `NUMERIC(38, 2)`.
   A back end may allow names such as `NUMERIC(16, 0)`, and then documents which columns they match.
   Otherwise, they are an error that names the type without parameters.
-  Names with a schema are unknown, for now.
+  Names with a schema are unknown for now, also in `dbPrototypes()`.
 - `ROW`, or `STRUCT`, stands for all composite types, `ARRAY`, or `LIST`, for all arrays, and `ENUM` for all enums.
   The first entry that matches wins, so `INTEGER[]` goes before `ARRAY`.
 - Columns of a `data.frame()` and labels of a `factor()` without levels come from the database.
@@ -146,7 +147,7 @@ Digits are lost before `dbFetch()` returns, so DBI cannot do this.
 DBI has to:
 
 - Add the generic, and warn about `types` and `ptype` if a back end has no method for it.
-- Export the helpers for names, part 1 of `prototype.R`, for back ends.
+- Export the helpers for names, part 1 of `prototype.R`, for back ends whose entries have no parameters.
 - Hand `ptype` on in `dbReadTable()`, as `dbGetQuery()` does.
   RSQLite, RPostgres, RMariaDB and bigrquery have their own methods.
 - Let the default method of `dbSendQueryArrow()` call `dbSendQuery(use_types = FALSE)`, a new argument for this.
@@ -169,6 +170,7 @@ DBI has to:
 - [#817](https://github.com/r-dbi/DBI/issues/817) is the plan for nested columns, including writing.
 
 **Not covered by the prototype:** SQLite, elements of arrays and fields of composite types, arrays of fixed size,
-arrays in DBI's Arrow method, clones, `.sql_type`, a later `dbBind()`, `INSERT ... RETURNING`, several statements in one call,
-writing, a warning about `ptype`, and one for the smallest `INTEGER` and `BIGINT`, which are `NA` in R.
+arrays in DBI's Arrow method, types created after connecting, clones, `.sql_type`, a later `dbBind()`,
+`INSERT ... RETURNING`, several statements in one call, writing, a warning about `ptype`,
+and one for the smallest `INTEGER` and `BIGINT`, which are `NA` in R.
 Rules for Postgres run against a list written by hand, those for duckdb with its own names.

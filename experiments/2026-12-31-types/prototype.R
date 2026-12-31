@@ -534,12 +534,13 @@ same_class <- function(x) {
   prototype <- dbPrototypes(plain, dbDataType(plain, x))[[1]]
   identical(class(prototype), class(x))
 }
+# A named type, which duckdb describes by its labels
 invisible(dbExecute(plain, "CREATE TYPE late AS ENUM ('b', 'a')"))
 stopifnot(
   identical(unname(lapply(default, class)), unname(lapply(expected, class))),
   vapply(dbGetQuery(texts, all), is.character, NA),
   levels(default$ENUM) == c("b", "a"),
-  levels(query(plain, "'a'::late")) == c("b", "a"), # Created after connecting
+  levels(query(plain, "'a'::late")) == c("b", "a"),
   default$UBIGINT == "18446744073709551615",
   vapply(basic, same_class, NA), # For DBItest
   # The text of the database, with the offset that others lose
@@ -643,7 +644,7 @@ stopifnot(
   becomes("DECFLOAT(34)", character(), named("DECFLOAT")),
   becomes("CHAR(3)", iv, list(CHAR = iv)),
   becomes("GEOMETRY(Point, 4326)", iv, list(GEOMETRY = iv)),
-  refuses(named("NUMERIC(16, 0)"), "without parameters: NUMERIC for NUMERIC(16"),
+  refuses(named("NUMERIC(16, 0)"), "parameters: NUMERIC for NUMERIC(16, 0)"),
   refuses(named("DECIMAL(9)[]"), "NUMERIC[] for DECIMAL(9)[]"),
   # Domains
   becomes("price", character(), named("NUMERIC")),
