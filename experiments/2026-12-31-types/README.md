@@ -173,5 +173,10 @@ It has to convert before digits are lost, so DBI cannot do this on top of `dbFet
   Recommended: warn, since the connection is open by then and works.
 - How do users find the SQL type of a column?
   Recommended: an optional column `.sql_type` in `dbColumnInfo()`, with names that `dbPrototypes()` knows, as a separate change.
+- How are arrays and composite values written?
+  Today, DBI and RSQLite refuse them: list columns have to hold raw vectors.
+  And `dbDataType()` of a data frame returns a type for each of its columns, so there is no way to ask for that of a `ROW` column.
+  Recommended: a list column is an array if the back end supports it, and a list of raw vectors stays a blob.
+  Creating a table with a data frame column needs its type from the user, as in `field.types`. Appending does not.
 - Should data frames for `ROW` be tibbles if the result is one, as with bigrquery or #815?
   Recommended: yes, unless `types` has an entry for `ROW`.
