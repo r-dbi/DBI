@@ -93,7 +93,8 @@ DBI imports none of these packages, but a class has to follow rules:
   `VARCHAR` and other short forms are aliases, and a back end adds its own, such as `int8`.
 - Entries have no parameters: `NUMERIC` matches every `NUMERIC(38, 2)`.
   A back end may allow names such as `NUMERIC(16, 0)`, and then documents which columns they match.
-  Otherwise, they are an error like unknown names. So are names with a schema, for now.
+  Otherwise, they are an error that names the type without parameters.
+  Names with a schema are unknown, for now.
 - `ROW`, or `STRUCT`, stands for all composite types, `ARRAY`, or `LIST`, for all arrays, and `ENUM` for all enums.
   The first entry that matches wins, so `INTEGER[]` goes before `ARRAY`.
 - Columns of a `data.frame()` and labels of a `factor()` without levels come from the database.
@@ -168,6 +169,6 @@ DBI has to:
 - [#817](https://github.com/r-dbi/DBI/issues/817) is the plan for nested columns, including writing.
 
 **Not covered by the prototype:** SQLite, elements of arrays and fields of composite types, arrays of fixed size,
-arrays in DBI's Arrow method, clones, `.sql_type`, a later `dbBind()`, `INSERT ... RETURNING`, several statements in one call, writing,
-a warning about `ptype`, and one for the smallest `INTEGER` and `BIGINT`, which are `NA` in R.
+arrays in DBI's Arrow method, clones, `.sql_type`, a later `dbBind()`, `INSERT ... RETURNING`, several statements in one call,
+writing, a warning about `ptype`, and one for the smallest `INTEGER` and `BIGINT`, which are `NA` in R.
 Rules for Postgres run against a list written by hand, those for duckdb with its own names.

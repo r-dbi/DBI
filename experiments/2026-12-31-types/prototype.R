@@ -136,8 +136,14 @@ look_up <- function(type, types, db) {
     text <- paste(names[domain], "is", base[domain], collapse = ", ")
     stop("Use the base types of domains: ", text, call. = FALSE)
   }
-  # Entries have no parameters. A back end may allow them.
-  fail_unknown(names, vapply(keys, function(x) x$known && !x$has_par, NA))
+  fail_unknown(names, vapply(keys, `[[`, NA, "known"))
+  # A back end may allow parameters
+  par <- vapply(keys, `[[`, NA, "has_par")
+  if (any(par)) {
+    bare <- vapply(keys[par], function(x) paste0(x$name, if (x$array) "[]"), "")
+    text <- paste(bare, "for", names[par], collapse = ", ")
+    stop("Name types without parameters: ", text, call. = FALSE)
+  }
   covered <- function(i) is_covered(keys[[i]], keys[seq_len(i - 1)], db)
   stopifnot(
     "This prototype does not fit its type" = as.logical(
@@ -637,7 +643,8 @@ stopifnot(
   becomes("DECFLOAT(34)", character(), named("DECFLOAT")),
   becomes("CHAR(3)", iv, list(CHAR = iv)),
   becomes("GEOMETRY(Point, 4326)", iv, list(GEOMETRY = iv)),
-  refuses(named("NUMERIC(16, 0)", "CHAR(2)"), "NUMERIC(16, 0), CHAR(2)"),
+  refuses(named("NUMERIC(16, 0)"), "without parameters: NUMERIC for NUMERIC(16"),
+  refuses(named("DECIMAL(9)[]"), "DECIMAL[] for DECIMAL(9)[]"),
   # Domains
   becomes("price", character(), named("NUMERIC")),
   becomes("prices", character(), named("NUMERIC[]")),
