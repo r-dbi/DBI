@@ -1,16 +1,16 @@
 # Choosing R types for database types
 
 A proposal: users choose the R types that database types become, in the same way for all back ends.
-DBI names a base R type for each database type, and a back end may return certain classes instead.
+DBI names a base R type for each, and back ends may return certain classes instead.
 
 **No back end has implemented this yet.**
-[`prototype.R`](prototype.R) has the matching of names in base R, and a subclass of duckdb that runs the examples below.
-It ran with R 4.5.3 on Linux: `Rscript experiments/2026-12-31-types/prototype.R`.
+[`prototype.R`](prototype.R) has the matching of names in base R, and a subclass of duckdb that runs the examples.
 
 ## What a user writes
 
 A choice is a prototype, an R vector of length zero.
-`types` names database types for a connection. `ptype` names columns for a query, and wins.
+`types` names database types for a connection.
+`ptype` names columns for a query, and wins.
 
 ```r
 con <- dbConnect(drv, types = list(NUMERIC = character(), BIGINT = double()))
@@ -23,9 +23,9 @@ dbGetQuery(con, "SELECT id, start FROM t", ptype = list(id = character(), start 
 ```
 
 Without `types`, the price is `12345678901234568`.
-
-`dbSendQuery()`, `dbGetQuery()` and `dbReadTable()` take `ptype`, and each name must match exactly one column.
-A choice holds for every fetch, even without rows.
+`dbSendQuery()`, `dbGetQuery()` and `dbReadTable()` take `ptype`.
+Each name must match exactly one column, and each prototype must fit.
+A choice holds for every fetch, also without rows.
 
 ## `dbPrototypes(conn, type = NULL, ...)`
 
@@ -39,13 +39,14 @@ str(dbPrototypes(con, c("int8", "Numeric(38, 2)")))
 #>  $ Numeric(38, 2): chr(0) 
 ```
 
-Names unknown to the database are one error that lists them all, also in `dbConnect()`.
-Types that DBI and the back end do not cover are `character()`.
+One error lists all names unknown to the database, also in `dbConnect()`.
+Known types that nobody lists are `character()`.
 DBI has no default method, so `hasMethod("dbPrototypes", class(con))` tells who knows `types`.
 
 ## Defaults
 
 A back end offers the types below that its database has, and its own.
+The last column is complete.
 
 | Database types | Base R prototype | What it loses | A back end may return |
 |---|---|---|---|
@@ -66,101 +67,116 @@ A back end offers the types below that its database has, and its own.
 | `ARRAY` | `list()` | the element type of a column without values | `vctrs::list_of()` |
 
 **`BIGINT` is the exception.**
-DBI's specification asks for a container for all 64-bit values, and base R has none that calculates.
+DBI's specification asks for all 64-bit values, and no base R type for numbers holds them.
 The defaults of duckdb (`double`) and bigrquery (`integer`) do not meet it.
 
-**Other numbers with many digits are rounded by default**, unless the back end has a class for them.
+**Other long numbers are rounded by default**, unless the back end has a class for them.
 Who needs all digits writes `types = list(NUMERIC = character())`.
 
 ## Classes of back ends
 
-DBI imports none of these packages. A class has to follow these rules:
+DBI imports none of these packages, but a class has to follow rules:
 
 - It keeps the base type: `is.character()`, `is.list()`, `is.data.frame()` or `inherits(x, "difftime")` is still true.
 - A class for numbers has two conversions instead: `as.numeric()` gives the nearest double, and `as.character()` all digits.
-  Comparison and arithmetic work, but the class decides the result: `5 + 1.5` is 6 for an `integer64`.
-  So code for several back ends calls `as.numeric()` first.
-- Reading works as for the base type: `[`, `[[`, and `c()` of vectors of the class. Only `x[, 1]` of a tibble differs.
+  Code for several back ends calls one of them first: with `integer64`, `5 + 1.5` is 6, and `5 == 5.5` is `TRUE`.
+- For other classes, `[`, `[[` and `c()` give the values that the base type gives, except for `x[, 1]` of a tibble.
+  The class may get lost, as for text of class `pq_json` in RPostgres.
 - The back end writes all digits back, and loads the package with the methods.
 
 ## Matching
 
 - Types ignore case, extra spaces and qualifiers of `INTERVAL`, and quotes work as in the database.
-  Short forms such as `VARCHAR` are aliases, and a back end adds its own, such as `int8`.
+  `VARCHAR` and other short forms are aliases, and a back end adds its own, such as `int8`.
 - The first entry that matches wins, and one without parameters matches every column of its type.
-- `NUMERIC(16, 0)` means columns declared with 16 digits or more, whatever their scale. The same holds for `DECIMAL`.
-  Columns without a declared precision, such as `sum()` over `BIGINT` in Postgres, only match `NUMERIC`.
-  For other types, parameters match exactly, as in `CHAR(2)`.
+- `NUMERIC(16, 0)` means 16 digits or more, whatever the scale, and so for `DECIMAL` and `DECFLOAT`.
+  A column without a declared precision matches, too, if the database allows any number of digits there.
+  In Postgres, these are plain `NUMERIC` columns, and results such as `max(price)` and `1.5`.
+  Who wants doubles there uses `ptype` or a cast.
+  In duckdb, a plain `DECIMAL` is a `DECIMAL(18, 3)`.
+- For other types, parameters match exactly, as in `CHAR(2)`.
 - `ROW`, or `STRUCT`, stands for all composite types, `ARRAY`, or `LIST`, for all arrays, and `ENUM` for all enums.
-  An entry for one type, such as `INTEGER[]`, goes before these.
-- Columns of a `data.frame()` and labels of a `factor()` come from the database. Elements of a `list()` follow the entry for their type.
+- Columns of a `data.frame()` and labels of a `factor()` without levels come from the database.
+  Elements of a `list()` follow the entry for their type.
 - A domain counts as its base type, and an entry for it is an error that names the base type.
 
 `dbConnect()` also refuses entries without a name, covered by an earlier one, or with a prototype that does not fit.
 
 ## Values
 
-- A value outside the range of the prototype becomes `NA` with a warning. One that is not exact becomes the nearest value.
+- A value outside the range or the levels of the prototype becomes `NA` with a warning of class `dbi_warning_lossy`.
+  One that is not exact becomes the nearest value.
   `character()` is the text of the database.
-- Rounding warns only for `BIGINT`, since most decimal fractions are not exact anyway. The class is `dbi_warning_lossy`.
-- `character()` fits every type, numbers fit numbers, and the prototype from the table fits its type. A back end may allow more.
-- Attributes of a prototype are kept, such as `tzone` and `units`.
-- `types = list(BIGINT = ...)` replaces the argument `bigint`, which leaves the specification
-  ([DBItest#606](https://github.com/r-dbi/DBItest/issues/606)). Back ends may keep it as a short form.
-- Arrow results ignore `types` and `ptype`.
+- Rounding warns only for `BIGINT`, since most decimals are inexact anyway.
+- `character()` fits every type, numbers fit numbers, and a back end may allow more.
+- Attributes of a prototype, such as `units`, are kept.
+  `tzone` changes how a time prints, not the instant.
+  A `TIMESTAMP` without time zone is read as UTC, or as an argument such as `timezone` says.
+- `types = list(BIGINT = ...)` replaces the argument `bigint`, which is to leave the specification
+  ([DBItest#631](https://github.com/r-dbi/DBItest/pull/631)).
+  Back ends may keep it as a short form.
+- Arrow results ignore `types`, and `ptype` is an error there.
 
-**SQLite** stores a type with each value, and any name can be the declared type of a column, so no name is unknown.
-Entries match the declared type. An expression has none, so only `ptype` can choose for it.
-Without a choice, RSQLite looks at the values, and expressions without rows are `logical`.
+**SQLite** stores a type with each value, so the table applies to no column.
+Without an entry, the values decide, as today.
+Without rows, it is the declared type, or `logical` for an expression.
+Entries match the declared type, so no name is unknown, and only `ptype` can choose for an expression.
+`dbPrototypes(con)` returns only the entries of the user, and `NULL` for names without one, such as `"DATE"`.
 
 ## Back ends today
 
-- RSQLite and duckdb ignore `types` and `ptype` silently. So does RPostgres,
-  except that `types = list(BIGINT = 1)` fails with "invalid connection option".
+- RSQLite and duckdb ignore `types` and `ptype` silently.
+  So does RPostgres, but `types = list(BIGINT = 1)` fails with "invalid connection option".
   odbc puts `types` into the connection string.
 - RSQLite and RMariaDB return `integer` for `BOOLEAN`, and RSQLite the stored text or number for dates and times.
-- RPostgres and duckdb drop the offset of `TIME WITH TIME ZONE`. In duckdb, `INTERVAL` is a `difftime`, with 30 days for a month.
+- RPostgres and duckdb drop the offset of `TIME WITH TIME ZONE`.
+  In duckdb, `INTERVAL` is a `difftime`, and a month 30 days.
 - RPostgres returns text for enums, arrays and composite types, and RMariaDB for enums.
 
-Read or run with RSQLite 3.54.1, RPostgres 1.5.0, RMariaDB 1.4.0, duckdb 2.0.1, odbc 1.7.2 and bigrquery 1.6.3.
+Checked with R 4.5.3, RSQLite 3.54.1, RPostgres 1.5.0, RMariaDB 1.4.0, duckdb 2.0.1, odbc 1.7.2 and bigrquery 1.6.3.
 
 ## What has to change
 
 A back end adds `types`, `ptype`, a method for `dbPrototypes()`, its aliases and the conversions.
-DBI cannot do this for it, because digits are lost before `dbFetch()` returns.
+Digits are lost before `dbFetch()` returns, so DBI cannot do this.
+DBI has to:
 
-In DBI and DBItest:
-
-- Add the generic, and let `dbConnect()` warn if it gets `types` and there is no method for `dbPrototypes()`.
-- Offer the helpers for names, part 1 of `prototype.R`, so that all back ends match alike.
-- Hand `ptype` on in `dbReadTable()`, as `dbGetQuery()` does. RSQLite, RPostgres and RMariaDB have methods of their own.
-- Let the default method of `dbSendQueryArrow()` call `dbSendQuery(ptype = NULL)`, which means: without `types`.
-  It goes through data frames, so `types` would reach Arrow results.
+- Add the generic, and warn about `types` and `ptype` if a back end has no method for it.
+- Export the helpers for names, part 1 of `prototype.R`, for back ends.
+- Hand `ptype` on in `dbReadTable()`, as `dbGetQuery()` does.
+  RSQLite, RPostgres, RMariaDB and bigrquery have their own methods.
+- Let the default method of `dbSendQueryArrow()` call `dbSendQuery(use_types = FALSE)`, a new argument for this.
+  Otherwise, `types` would reach Arrow.
 - Relax the specification: column types "depend on the data returned", the test for `1.5` wants a plain double,
   and the rules for 64-bit integers do not know a choice of the user.
-- Test `dbPrototypes(con, dbDataType(con, x))`, results without rows, and the rules for classes.
+- Test in DBItest `dbPrototypes(con, dbDataType(con, x))`, results without rows, and the rules for classes.
 
 ## Related work
 
 - [#201](https://github.com/r-dbi/DBI/issues/201) asked for this, and was closed for #203,
-  now [dbi3#22](https://github.com/r-dbi/dbi3/issues/22), which is open. The deprecated `dbSetDataMappings()` was an earlier try.
-- [#794](https://github.com/r-dbi/DBI/pull/794) keeps the connection in each result, so any result leads to `dbPrototypes()`.
+  now [dbi3#22](https://github.com/r-dbi/dbi3/issues/22), which is open.
+  The deprecated `dbSetDataMappings()` was an earlier try.
+- [#794](https://github.com/r-dbi/DBI/pull/794) keeps the connection in each result, and with it `dbPrototypes()`.
 - [#800](https://github.com/r-dbi/DBI/pull/800) lets DBI remember its own arguments of `dbConnect()`.
-  `types` is for the back end, but the same code could give the warning.
-- [#815](https://github.com/r-dbi/DBI/issues/815) chooses the class of the whole result. `ROW` only covers data frames inside.
-- [#817](https://github.com/r-dbi/DBI/issues/817) is the plan for nested columns, also for writing them.
+  The same code could give the warning.
+- [#815](https://github.com/r-dbi/DBI/issues/815) chooses the class of the whole result, `ROW` only that of data frames inside.
+- [#817](https://github.com/r-dbi/DBI/issues/817) is the plan for nested columns, including writing.
 
-**Not covered by the prototype:** converting elements of arrays and fields of composite types, enum values outside of the levels, writing.
-The rules for Postgres run against a list written by hand. Only the names from duckdb come from a database.
+**Not covered by the prototype:** SQLite, elements of arrays and fields of composite types, arrays of fixed size,
+a later `dbBind()`, a warning for -2^31 in an `INTEGER`, and writing.
+Rules for Postgres run against a list written by hand, those for duckdb with its own names.
 
 ## Open questions
 
-- May existing back ends keep defaults that lose more than the table? Recommended: until their next major version.
-- Where do the helpers for names live? Recommended: in DBI, exported for back ends. Copies would soon differ.
-- Warn or fail if a back end does not know `types`? Recommended: warn, since the connection is open by then.
+- Should a column without a declared precision only match `NUMERIC`, and not `NUMERIC(16, 0)`?
+  Recommended: no, since losing digits that the user asked for is worse than text for `1.5`.
+- May existing back ends keep defaults that lose more than the table?
+  Recommended: until their next major version.
 - How do users find the SQL type of a column ([#393](https://github.com/r-dbi/DBI/issues/393))?
-  Recommended: an optional column `.sql_type` in `dbColumnInfo()`. Its `type` has other names in each back end today.
-- Should `ROW` be a tibble if the result is one? Recommended: yes, unless `types` has an entry for `ROW`.
-- Types created after connecting? Recommended: look them up when a result first has one.
-- Names with a schema, as `public.color`? Recommended: an error at first, as for unknown names.
-- Does a clone, `dbConnect(con)`, keep `types`? Recommended: yes.
+  Recommended: a column `.sql_type` in `dbColumnInfo()`.
+- Types created after connecting?
+  Recommended: look them up when a result first has one.
+- Names with a schema, as `public.color`?
+  Recommended: an error at first, as for unknown names.
+- Does a clone, `dbConnect(con)`, keep `types`?
+  Recommended: yes.
