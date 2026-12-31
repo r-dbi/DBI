@@ -16,6 +16,9 @@ knitr::opts_chunk$set(
 )
 ```
 
+<!-- The output below chunks with `eval = FALSE` was recorded with the public server on 2026-12-06:
+https://github.com/r-dbi/DBI/issues/818 -->
+
 ## Who this tutorial is for
 
 This tutorial is for you if you want to access or manipulate data in a database
@@ -54,7 +57,9 @@ The database represents a fictional movie rental business and includes tables de
 
 ```{r}
 library(DBI)
+```
 
+```{r eval = FALSE}
 con <- dbConnect(
   RMariaDB::MariaDB(),
   host = "relational.fel.cvut.cz",
@@ -65,6 +70,16 @@ con <- dbConnect(
 )
 
 dbListTables(con)
+```
+
+```
+##  [1] "country"       "city"          "customer"      "address"      
+##  [5] "film_actor"    "store"         "film_category" "inventory"    
+##  [9] "actor"         "film_text"     "payment"       "category"     
+## [13] "film"          "rental"        "language"      "staff"
+```
+
+```{r eval = FALSE}
 dbDisconnect(con)
 ```
 
@@ -105,7 +120,7 @@ We can list the column names for a table with the function `dbListFields()`.
 It takes as arguments a database connection and a table name and returns a character vector of the column names in order.
 
 
-```{r}
+```{r eval = FALSE}
 con <- dbConnect(
   RMariaDB::MariaDB(),
   host = "relational.fel.cvut.cz",
@@ -117,6 +132,14 @@ con <- dbConnect(
 dbListFields(con, "film")
 ```
 
+```
+##  [1] "film_id"              "title"                "description"         
+##  [4] "release_year"         "language_id"          "original_language_id"
+##  [7] "rental_duration"      "rental_rate"          "length"              
+## [10] "replacement_cost"     "rating"               "special_features"    
+## [13] "last_update"
+```
+
 ## Read a table into a data frame
 
 The function `dbReadTable()` reads an entire table and returns it as a data frame.
@@ -124,9 +147,32 @@ It is equivalent to the SQL query `SELECT * FROM <name>`.
 The columns of the returned data frame share the same names as the columns in the table.
 DBI and the database backends do their best to coerce data to equivalent R data types.
 
-```{r}
+```{r eval = FALSE}
 df <- dbReadTable(con, "film")
 head(df, 3)
+```
+
+```
+##   film_id            title
+## 1       1 ACADEMY DINOSAUR
+## 2       2   ACE GOLDFINGER
+## 3       3 ADAPTATION HOLES
+##                                                                                            description
+## 1     A Epic Drama of a Feminist And a Mad Scientist who must Battle a Teacher in The Canadian Rockies
+## 2 A Astounding Epistle of a Database Administrator And a Explorer who must Find a Car in Ancient China
+## 3     A Astounding Reflection of a Lumberjack And a Car who must Sink a Lumberjack in A Baloon Factory
+##   release_year language_id original_language_id rental_duration rental_rate
+## 1         2006           1                   NA               6        0.99
+## 2         2006           1                   NA               3        4.99
+## 3         2006           1                   NA               7        2.99
+##   length replacement_cost rating                 special_features
+## 1     86            20.99     PG Deleted Scenes,Behind the Scenes
+## 2     48            12.99      G          Trailers,Deleted Scenes
+## 3     50            18.99  NC-17          Trailers,Deleted Scenes
+##           last_update
+## 1 2006-02-15 04:03:42
+## 2 2006-02-15 04:03:42
+## 3 2006-02-15 04:03:42
 ```
 
 ## Read only selected rows and columns into a data frame
@@ -139,9 +185,20 @@ and which rows (records) we are interested in.
 Here we retrieve films released in the year 2006.
 
 
-```{r}
+```{r eval = FALSE}
 df <- dbGetQuery(con, "SELECT film_id, title, description FROM film WHERE release_year = 2006")
 head(df, 3)
+```
+
+```
+##   film_id            title
+## 1       1 ACADEMY DINOSAUR
+## 2       2   ACE GOLDFINGER
+## 3       3 ADAPTATION HOLES
+##                                                                                            description
+## 1     A Epic Drama of a Feminist And a Mad Scientist who must Battle a Teacher in The Canadian Rockies
+## 2 A Astounding Epistle of a Database Administrator And a Explorer who must Find a Car in Ancient China
+## 3     A Astounding Reflection of a Lumberjack And a Car who must Sink a Lumberjack in A Baloon Factory
 ```
 
 We could also retrieve movies released in 2006 that are rated "G".
@@ -150,9 +207,20 @@ As the query itself is contained within double quotes, we use single quotes arou
 See `dbQuoteLiteral()` for programmatically converting arbitrary R values to SQL.
 This is covered in more detail in `vignette("DBI-advanced", package = "DBI")`.
 
-```{r}
+```{r eval = FALSE}
 df <- dbGetQuery(con, "SELECT film_id, title, description FROM film WHERE release_year = 2006 AND rating = 'G'")
 head(df, 3)
+```
+
+```
+##   film_id            title
+## 1       2   ACE GOLDFINGER
+## 2       4 AFFAIR PREJUDICE
+## 3       5      AFRICAN EGG
+##                                                                                                             description
+## 1                  A Astounding Epistle of a Database Administrator And a Explorer who must Find a Car in Ancient China
+## 2                          A Fanciful Documentary of a Frisbee And a Lumberjack who must Chase a Monkey in A Shark Tank
+## 3 A Fast-Paced Documentary of a Pastry Chef And a Dentist who must Pursue a Forensic Psychologist in The Gulf of Mexico
 ```
 
 
@@ -160,7 +228,7 @@ The equivalent operation using `dplyr` reconstructs the SQL query using three fu
 to specify the table (`tbl()`), the subset of the rows (`filter()`), and the columns we require (`select()`).
 Note that dplyr takes care of the quoting.
 
-```{r message=FALSE}
+```{r message=FALSE, eval = FALSE}
 library(dplyr)
 
 lazy_df <-
@@ -170,6 +238,16 @@ lazy_df <-
 head(lazy_df, 3)
 ```
 
+```
+## # A query:  ?? x 3
+## # Database: mysql  [guest@relational.fel.cvut.cz:3306/sakila]
+##   film_id title            description                                          
+##     <int> <chr>            <chr>                                                
+## 1       2 ACE GOLDFINGER   A Astounding Epistle of a Database Administrator And…
+## 2       4 AFFAIR PREJUDICE A Fanciful Documentary of a Frisbee And a Lumberjack…
+## 3       5 AFRICAN EGG      A Fast-Paced Documentary of a Pastry Chef And a Dent…
+```
+
 If you want to perform other data manipulation queries such as `UPDATE`s and `DELETE`s,
 see `dbSendStatement()` in `vignette("DBI-advanced", package = "DBI")`.
 
@@ -177,7 +255,7 @@ see `dbSendStatement()` in `vignette("DBI-advanced", package = "DBI")`.
 
 When finished accessing the DBMS, always close the connection using `dbDisconnect()`.
 
-```{r}
+```{r eval = FALSE}
 dbDisconnect(con)
 ```
 
