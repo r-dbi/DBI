@@ -644,7 +644,7 @@ stopifnot(
   becomes("CHAR(3)", iv, list(CHAR = iv)),
   becomes("GEOMETRY(Point, 4326)", iv, list(GEOMETRY = iv)),
   refuses(named("NUMERIC(16, 0)"), "without parameters: NUMERIC for NUMERIC(16"),
-  refuses(named("DECIMAL(9)[]"), "DECIMAL[] for DECIMAL(9)[]"),
+  refuses(named("DECIMAL(9)[]"), "NUMERIC[] for DECIMAL(9)[]"),
   # Domains
   becomes("price", character(), named("NUMERIC")),
   becomes("prices", character(), named("NUMERIC[]")),
